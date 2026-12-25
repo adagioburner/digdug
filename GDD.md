@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in. Nothing here is implemented. The tech stack is agreed (Q36). The build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) is proposed and not agreed yet.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he changed it at 19:38 and 19:40. Nothing here is implemented. The tech stack is agreed (Q36). The build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) is proposed and not agreed yet.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -56,13 +56,17 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
 
-[SOURCE chat, 2026-12-25, Q17] The hexes have flat sides up ("let's say B"): columns are straight and rows zigzag, so the top edge is uneven.
+[SOURCE chat, 2026-12-25, Q17] The hexes have points up: rows are straight, and every other row is set off by half a hex. Andrei first said flat sides up, at 19:27 UTC, and changed it at 19:38: "actually I think more hexes will fit horizontally if we have them pointy side up, so we should choose that".
 
-[INFERRED ¶1, Q17] `board_width` counts columns and `board_height` counts the hexes in each column.
+[SOURCE chat, 2026-12-25, Q17] The hexes can be drawn "pretty flat, almost as bricks overlayed by half their length" (19:40 UTC). How flat is not a number yet.
 
-[INFERRED Q2, Q17] The top hex of every column is on the surface, the ones that sit half a hex lower included: nothing is above them.
+[INFERRED Q17] However flat it is drawn, a hex touches six others: two in its own row, two in the row above and two in the row below.
 
-[OPEN Q41] Which columns sit half a hex lower.
+[INFERRED ¶1, Q17] `board_width` counts the hexes in a row and `board_height` counts the rows.
+
+[INFERRED Q2, Q17] The surface is the top row.
+
+[OPEN Q42] Whether every row has the same number of hexes.
 
 ---
 
@@ -202,6 +206,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Price drop each turn | 1 coin | ¶5 |
 | Price at which a market tool is replaced | 0 | ¶5 |
 | How likely each rock is when a market tool is drawn | equal, for now | Q39 |
+| How flat a hex is drawn | not a number yet: "pretty flat, almost as bricks" | Q17 |
 | Average distance between gold nuggets | about 2 to 4 hexes | Q15 |
 | Width a rock cluster typically blocks | a quarter to half of the board's width | Q15 |
 
