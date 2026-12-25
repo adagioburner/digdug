@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **proposed on 2026-12-25, not agreed.** No code exists. Coding starts only once Andrei has agreed this plan. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phase 0 is built. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -12,7 +12,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 
 | Phase | What lands | What Andrei can look at | Waits for |
 |---|---|---|---|
-| [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | This plan agreed |
+| [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | Nothing: built |
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Phase 0 |
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Phase 1 |
 | [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43 |
@@ -40,55 +40,19 @@ The rules are built and tested in phase 2, before any game screen exists in phas
 
 ## 3. The tech stack: agreed (Q36)
 
-The project's rules leave the stack open until the game's rules are known. They are now. GDD §11.8 fixes the hosting, and Andrei agreed the rest on 2026-12-25 ("36 yes"): AdventureGame's stack with one change.
-
-| Choice | Decision | Why |
-|---|---|---|
-| Language | TypeScript everywhere, strict settings | One rules engine is then the same code in the page, on the server, in the computer player and in the tools. What a page offers a player to tap is the very check the server will make. |
-| Workspace | pnpm, with `packages/`, `apps/` and `tools/` | As AdventureGame. The lockfile pins every tool, so a pull request and Andrei's preview run the same code. |
-| Tests | Vitest, with committed reference files in `golden/` | As AdventureGame. A board or a game is an exact function of its seed, so a committed copy is the cheapest alarm there is. |
-| Pages | Vite and React | As AdventureGame. Setup screens, lists and panels are ordinary forms. |
-| The board on screen | **SVG, not PixiJS** | See below. |
-| Online games | Cloudflare Workers and Durable Objects, behind adapters | Decided: GDD §11.8. |
-
-**Why SVG for the board.** AdventureGame draws about 240 map spaces with layered art under constant panning and zooming, which is what PixiJS is for. It came at a price: that repository carries a patch to the library for a lost graphics context, and a special import so that it runs under a strict security policy. Digdug's board is a few hundred hexes that change one at a time:
-
-- a tall board scrolls with the phone's own scrolling, so there is no camera to write;
-- each hex is its own element, so tapping one needs no hit-testing code, and tests can find a hex by its position;
-- the seven textures are SVG patterns, colour plus pattern (Q29), kept as text in the repository;
-- it stays sharp at any zoom.
-
-The board sits behind one component, so it can be redrawn on a canvas later if a phone ever struggles.
+AdventureGame's stack with one change, the board drawn as SVG and not with PixiJS. Andrei agreed it on 2026-12-25 ("36 yes"). Phase 0 moved it to [`STACK.md`](./STACK.md), which is kept up from then on.
 
 ---
 
 ## 4. The shape of the code
 
-```
-packages/
-  config/     Every number of GDD §9, under Andrei's names. Depends on nothing.
-  core/       The hex grid, the board, the state of a game, and the rules engine.
-  boardgen/   generateBoard(seed, config).
-  ai/         The computer player.
-  protocol/   The messages between a page and the server, as plain data.
-  session/    Online: who may do what, and in what order. Setting up a game.
-apps/
-  web/        The pages, for one device and for online play.
-  server/     The Cloudflare Worker and its Durable Objects.
-tools/
-  harness/    Command-line tools: draw a board, play a game, run batches.
-golden/       Committed reference outputs.
-```
+Phase 0 moved the layout and the five rules that hold it together to [`ARCHITECTURE.md`](./ARCHITECTURE.md), which is kept up from then on. The rules, by the numbers this plan cites them by:
 
-Five rules hold it together. Each comes from the project's rules.
-
-1. **The rules of the game live in `core` and nowhere else.** The pages, the server, the computer player and the tools all import it. A page and the server disagreeing about a move is then a bug, never a difference of opinion.
-2. **Randomness and time are passed in.** Nothing in `packages/` calls the clock or the system's random numbers; a test scans the source to keep it so. A board comes from `(seed, config)`, and a game replays exactly from its seed, its actions and the market draws recorded with them.
-3. **Every design number is in `config`.** A number Andrei has not given has no default: reading it fails and names its question. Numbers that are only engineering (the generator's inner knobs, for one) are kept in a separate part, so what Andrei specified and what the code added cannot be confused.
-4. **Hosting sits behind adapters.** `session` imports no network, storage or timer. It reaches them through a few named ports, its tests run on in-memory ones, and Durable Objects are one set of adapters in `apps/server`.
-5. **The engine does not know who is the game master or who is a computer.** Authority belongs to `session`; the engine only plays actions.
-
-Phase 0 moves §3 and §4 into `docs/STACK.md` and `docs/ARCHITECTURE.md` as agreed, and those two are kept up from then on.
+1. The rules of the game live in `core` and nowhere else.
+2. Randomness and time are passed in.
+3. Every design number is in `config`.
+4. Hosting sits behind adapters.
+5. The engine does not know who is the game master or who is a computer.
 
 ---
 
@@ -105,7 +69,7 @@ Phase 0 moves §3 and §4 into `docs/STACK.md` and `docs/ARCHITECTURE.md` as agr
 
 ## Phase 0: the workspace, the checks and the preview site
 
-Small, and everything after it reports into it.
+Small, and everything after it reports into it. Its detailed plan is [`plans/PHASE_0.md`](./plans/PHASE_0.md).
 
 1. The pnpm workspace and strict TypeScript settings, with the layout of §4 as empty packages.
 2. `config`: every row of GDD §9 under Andrei's names. `board_width` and `board_height` have no value yet and say so when read.
@@ -115,9 +79,19 @@ Small, and everything after it reports into it.
 6. The deploy workflow of §5, proven with a placeholder page that names the commit it was built from. The site's address uses the repository's name, digdug, unless Andrei asks for another; the game's own name, Dig It Up as it stands (Q18), goes on the pages.
 7. `docs/STACK.md` and `docs/ARCHITECTURE.md`, and a README that says how to look at the work.
 
-**Waits for:** this plan agreed. The two secrets are set.
+**Waits for:** nothing. This plan is agreed and the two secrets are set.
 
 **Done when:** a pull request shows two green checks and a preview link that opens on a phone, and merging it updates the live address.
+
+### What actually landed
+
+All seven items. Where it differs from the list above or from the detailed plan, or adds to them:
+
+- **The page also lists every number of GDD §9** beside the value the code holds, so the numbers can be checked on a phone. Phase 1 replaces it with the board page.
+- **A test ties the config to the GDD.** It reads §9 out of `GDD.md` and fails when a row and the config differ.
+- **The type check is four programs, not three.** With the tests in the same program as the packages, Vitest's own types let a package use Node unnoticed. The tests now have a program of their own.
+- **A deploy proves itself.** The workflow opens the new address and looks for the commit it has just built before it posts the link.
+- **The random number generator is AdventureGame's**, and gives the same numbers for the same seed.
 
 ---
 
@@ -261,11 +235,9 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
-To start phase 0:
+Nothing is needed to start phases 1 and 2. One thing is his to do when he likes: make the Typecheck and Test checks required on main, in the repository's settings (§5).
 
-1. Agree this plan, or say what to change. Merging its pull request is taken as agreeing it.
-
-Nothing else is needed for phases 0 to 2. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
+The plan was agreed on 2026-12-25 by merging its pull request. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
 
 Four questions are open, and each waits for its phase: which columns sit lower (Q41), the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
 
@@ -291,7 +263,7 @@ The register's first table says which phase needs which.
 | Randomness and time are passed in; boards and games replay from a seed | §4, rule 2; phases 1 and 2 |
 | Every design number in the config | §4, rule 3; phase 0 |
 | Hosting swappable behind adapters | §4, rule 4; phase 5 |
-| The stack is chosen once the rules are known | §3, agreed as Q36 |
+| The stack is chosen once the rules are known | [`STACK.md`](./STACK.md), agreed as Q36 |
 | A phased plan agreed first; rules built and tested before any screens | This file; phases 2 and 3 |
 | Type checks and tests on every pull request; a changed reference file explained | §2, §5; phase 0 |
 | Review without installing anything; previews for pull requests, main goes live | §5; phase 0 |
