@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q14, Q15 and Q20 to Q24 the same day. Nothing here is implemented, and no tech stack or build plan has been chosen.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15 and Q20 to Q24 the same day. Nothing here is implemented, and no tech stack or build plan has been chosen.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -19,7 +19,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶6] The goal of the game is to end up with the most money when all gold nuggets have been dug out.
 
-[OPEN Q13] How many players a game takes. [OPEN Q16] Whether there are computer players or play on one device, and whether turns are timed. [OPEN Q18] Whether Digdug is the game's name.
+[SOURCE chat, 2026-12-25, Q13] A game takes 2 to 6 players.
+
+[OPEN Q16] Whether there are computer players or play on one device, and whether turns are timed. [OPEN Q18] Whether Digdug is the game's name.
 
 ---
 
@@ -31,13 +33,17 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶1] Rocks of the same kind tend to cluster.
 
+[SOURCE chat, 2026-12-25, Q13] The board's width is set "so it fits comfortably into the screen of a phone, with hexes still clickable", and its depth is "enough to work for a 10-15 round game". No numbers are fixed yet.
+
+[SOURCE chat, 2026-12-25, Q13] These are starting values: "We will probably change all these numbers but we need to start with something".
+
 [SOURCE chat, 2026-12-25, Q15] Which rock types are more common changes with depth: "it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt."
 
 [SOURCE chat, 2026-12-25, Q15] Clusters "should be big enough to typically block a quarter to half width, though it should still be possible to dig around them."
 
 [SOURCE chat, 2026-12-25, Q15] Gold nuggets are common, "about 2-4 hexes apart on average". The aim: "There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game."
 
-[OPEN Q26] Whether sand, clay, sandstone, granite and basalt are the full list of rock types, and their order by depth. [OPEN Q27] Whether nuggets may touch each other, and whether their spacing changes with depth.
+[OPEN Q26] Which two rock types join sand, clay, sandstone, granite and basalt to make 7, and the order of all 7 by depth. [OPEN Q27] Whether nuggets may touch each other, and whether their spacing changes with depth.
 
 [SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
 
@@ -156,12 +162,13 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 
 | Parameter | Value | Source |
 |---|---|---|
-| `board_width` | [OPEN Q13] | ¶1 |
-| `board_height` | [OPEN Q13] | ¶1 |
-| `n_rock_types` | [OPEN Q13] | ¶1 |
-| `n_tools_max` | [OPEN Q13] | ¶2 |
-| `starting_money` | [OPEN Q13] | ¶4 |
-| `market_size` | [OPEN Q13] | ¶5 |
+| `board_width` | not a number yet: fits comfortably on a phone screen with hexes still clickable | ¶1, Q13 |
+| `board_height` | not a number yet: deep enough for a game of 10 to 15 rounds | ¶1, Q13 |
+| `n_rock_types` | 7 | ¶1, Q13 |
+| `n_tools_max` | 3 | ¶2, Q13 |
+| `starting_money` | [OPEN Q28] | ¶4 |
+| `market_size` | 5 | ¶5, Q13 |
+| Players in a game | 2 to 6 | Q13 |
 | Tools a player starts with | 1 | ¶4 |
 | Fee for using someone else's excavator | 1 coin | ¶2 |
 | Tools a player may buy in a turn | no limit | Q8 |

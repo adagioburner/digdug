@@ -4,9 +4,9 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q12, Q14, Q15 and Q20 to Q24, all on 2026-12-25.
+**Answered:** Q1 to Q15 and Q20 to Q24, all on 2026-12-25.
 
-**Outstanding: 8.** Q13, Q26 and Q27 are needed before a full game can be tried out. Q16 to Q19 and Q25 can wait.
+**Outstanding: 8.** Q26 to Q28 are needed before a full game can be tried out. Q16 to Q19 and Q25 can wait.
 
 ---
 
@@ -145,7 +145,11 @@ GDD §7.
 
 ## B. Numbers and the board
 
-### Q13. What are the starting numbers?
+### Q13. ~~What are the starting numbers?~~ **Answered 2026-12-25: 2 to 6 players; a board as wide as fits comfortably on a phone with hexes still clickable, and deep enough for 10 to 15 rounds; `n_tools_max` 3; `market_size` 5; `n_rock_types` 7; `starting_money` not given (Q28)**
+
+Andrei, 2026-12-25 at 17:45 UTC: *"number of players: 2 to 6, board_width: so it fis comfortably into the screen of a phone, eith hexes still clickable, and depth enough to work for a 10-15 round game, tools_max: let's start with 3, and market size of 5. n_rock_types can start at 7. We will probably change all these numbers but we need to start with something"*.
+
+The board's width and height are given as aims, not numbers. The numbers have to come from measuring: a width from a phone mock-up, a depth from played-out games, both for Andrei to confirm. The question as asked:
 
 GDD §1 and §9. These are only first values to try, and live in the config.
 
@@ -266,12 +270,9 @@ GDD §6, from Q11. "A different random tool" could mean a tool for a different r
 GDD §7, from Q14. The goal mentions only money, which suggests no.
 
 <a id="q26"></a>
-### Q26. Are sand, clay, sandstone, granite and basalt the full list of rocks?
+### Q26. Which two rocks join sand, clay, sandstone, granite and basalt?
 
-GDD §2, from Q15. If so, `n_rock_types` is 5.
-
-- A: Yes, these five, in this order from the top down.
-- B: There are others in between. Which?
+GDD §2, from Q15 and Q13. Andrei named five rocks and then set `n_rock_types` to 7 (the question first asked whether the five were the full list). Which are the other two, and what is the order of all seven from the top down?
 
 <a id="q27"></a>
 ### Q27. May nuggets touch, and do they get denser with depth?
@@ -280,3 +281,8 @@ GDD §2 and §5, from Q6 and Q15. Touching nuggets are collected together in a c
 
 - May two nuggets touch: yes or no?
 - Spacing: the same at every depth, or closer together deeper down?
+
+<a id="q28"></a>
+### Q28. What is `starting_money`?
+
+GDD §3 and §9, from Q13, which gave every other starting value. For scale: a market tool starts at 10 coins, a nugget pays 5, and using someone else's tool costs 1.
