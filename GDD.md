@@ -1,13 +1,13 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25. Nothing here is implemented, and no tech stack or build plan has been chosen.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12 the same day. Nothing here is implemented, and no tech stack or build plan has been chosen.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
 |---|---|
 | `[SOURCE ¶n]` | Andrei's rules message of 2026-12-25, paragraph n. The message is kept word for word in §10. |
-| `[SOURCE chat]` | Something else Andrei said in the project chat, with its date. |
+| `[SOURCE chat, date, Qn]` | Something else Andrei said in the project chat, with its date. Qn is the question in the register that it answers, where his words are quoted. |
 | `[INFERRED ¶n]` | Not said outright, but follows from paragraph n. Andrei can strike any of these. |
 | `[OPEN Qn]` | Not decided. The question is in [`docs/OPEN_QUESTIONS.md`](./docs/OPEN_QUESTIONS.md); do not fill it in. |
 
@@ -33,7 +33,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [OPEN Q15] How strongly rocks cluster, how common each type is, and how many nuggets there are and where they go.
 
-[OPEN Q4] Whether players see the whole board from the start.
+[SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
 
 [OPEN Q17] Which way the hexes point, and how a row's ends line up.
 
@@ -47,11 +47,11 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶4] Players start with an excavator and one tool of their choice, plus `starting_money`.
 
-[OPEN Q9] Whether the starting tool is free, who chooses first, and whether two players may choose the same one.
+[SOURCE chat, 2026-12-25, Q9] The starting tool is free and of any type, and two players may choose the same.
 
-[OPEN Q3] Whether an excavator has a position on the board.
+[SOURCE chat, 2026-12-25, Q3] An excavator has no place on the board. Any player can dig any exposed hex anywhere.
 
-[OPEN Q11] Whether an excavator may hold two tools for the same rock.
+[SOURCE chat, 2026-12-25, Q11] An excavator may hold two tools for the same rock.
 
 ---
 
@@ -61,15 +61,19 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶2] You can only clear "exposed hexes" that are reachable from the surface. Clearing hexes exposes new ones.
 
-[OPEN Q2] Which sides of the board are the surface.
+[SOURCE chat, 2026-12-25, Q2] The surface is the top edge of the board only.
 
 [SOURCE ¶2] One tool can be used only once during each player's turn.
 
-[OPEN Q1] Whether that is the only limit on how much a player digs in a turn.
+[SOURCE chat, 2026-12-25, Q1] That is the only limit. In one turn a player can use each of their own tools once, plus each of everyone else's tools once if they pay.
+
+[OPEN Q20] Whether a tool someone else used on their turn is still free for its owner's own turn.
 
 [SOURCE ¶2] Players can use their own excavators as well as others'. When you use someone else's excavator, you pay that person 1 coin.
 
-[OPEN Q5] Whether the coin is paid per dig or per excavator per turn.
+[SOURCE chat, 2026-12-25, Q5] The coin is paid for each dig with someone else's tool.
+
+[OPEN Q21] Whether the owner can refuse.
 
 ---
 
@@ -79,7 +83,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED ¶1, ¶3] No tool digs a nugget: a nugget is not rock, and it is collected by clearing a hex next to it.
 
-[OPEN Q6] What the nugget's own hex becomes, and what happens to other nuggets next to it.
+[SOURCE chat, 2026-12-25, Q6] A collected nugget's hex becomes empty, and any nugget touching it is collected too, and so on along a chain. Andrei is "not sure if we will allow this situation": whether nuggets may touch at all is part of [OPEN Q15].
+
+[OPEN Q22] Whether clearing one hex next to two nuggets collects both.
 
 ---
 
@@ -97,7 +103,15 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶5] If a player's excavator has reached its maximum size, they need to first get rid of one tool to install a new one.
 
-[OPEN Q7] What counts as a turn for the price drop. [OPEN Q8] How many tools a player may buy in a turn, and whether a new tool works at once. [OPEN Q10] What happens to a tool a player gets rid of. [OPEN Q11] What "different" means, and whether the market may hold duplicates.
+[SOURCE chat, 2026-12-25, Q7] Prices drop after every player's turn.
+
+[SOURCE chat, 2026-12-25, Q8] A player may buy any number of tools in a turn, and can use them the same turn. Andrei: "we may introduce a cap later, but I think having excavators of limited capacity will be enough"; no cap is decided.
+
+[SOURCE chat, 2026-12-25, Q10] A tool a player gets rid of is gone, for nothing.
+
+[SOURCE chat, 2026-12-25, Q11] The market may hold two tools for the same rock at the same time.
+
+[OPEN Q23] Whether all market tools start the game at 10. [OPEN Q24] Whether a sold tool's replacement may be for the same rock as the one just sold.
 
 ---
 
@@ -107,7 +121,11 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED ¶3, ¶6] A nugget counts as dug out when it is collected.
 
-[OPEN Q12] What happens if nuggets are left and nobody can, or wants to, dig. [OPEN Q14] What happens on a tie, and whether tools count for anything.
+[SOURCE chat, 2026-12-25, Q12] The game also ends when every player passes in a row, and the most money wins. Andrei expects this to be rare: "hopefully one can always dig out a nugget by using everyone's tools, especially in the endgame when tools are plenty, and still turn a profit."
+
+[INFERRED Q12] A player may pass their turn.
+
+[OPEN Q14] What happens on a tie, and whether tools count for anything.
 
 ---
 
@@ -134,6 +152,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | `market_size` | [OPEN Q13] | ¶5 |
 | Tools a player starts with | 1 | ¶4 |
 | Fee for using someone else's excavator | 1 coin | ¶2 |
+| Tools a player may buy in a turn | no limit | Q8 |
 | Reward for a gold nugget | 10 coins | ¶3 |
 | Starting price of a market tool | 10 coins | ¶5 |
 | Price drop each turn | 1 coin | ¶5 |

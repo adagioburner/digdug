@@ -4,36 +4,50 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Outstanding: all 19.** Q1 to Q12 decide how the game plays. Q13 to Q15 are needed before a full game can be tried out. Q16 to Q19 can wait.
+**Answered:** Q1 to Q12, on 2026-12-25. Five of them left a smaller follow-up open, listed in section D as Q20 to Q24.
+
+**Outstanding: 12.** Q13 to Q15 are needed before a full game can be tried out. Q16 to Q19 can wait. Q20 to Q24 are the follow-ups.
 
 ---
 
-## A. How the game plays
+## A. How the game plays: all answered
 
-### Q1. How much can a player dig in one turn?
+Andrei answered Q1 to Q12 in one message, 2026-12-25 at 16:14 UTC, quoted here in full and cited below as "the answers":
+
+> 1a 2a 3a 4a, but hiding some far parts of the board can be an option later 5a 6b, though I'm not sure if we will allow this situation 7a 8a, we may introduce a cap later, but I think having excavators of limited capacity will be enough 9a 10a 11 yes 12a, hopefully one can always dig out a nugget by using everyone's tools, especially in the endgame when tools are plenty,  and still turn a profit.
+
+<a id="q1"></a>
+### Q1. ~~How much can a player dig in one turn?~~ **Answered 2026-12-25: each of their own tools once, plus each of everyone else's tools once if they pay; no other cap**
 
 GDD §4. The rules say each tool can be used once during each player's turn, and give no other limit.
 
 - A: As much as they like: each of their own tools once, plus each of everyone else's tools once if they pay.
-- B: There is also a cap on digs per turn. What is it?
+- B: There is also a cap on digs per turn.
 
-Also: if someone uses my tool on their turn, can I still use it on mine? The wording suggests yes.
+**Answered:** A ("1a"). Follow-up: [Q20](#q20).
 
-### Q2. Which sides of the board are the surface?
+<a id="q2"></a>
+### Q2. ~~Which sides of the board are the surface?~~ **Answered 2026-12-25: the top edge only**
 
-GDD §4. This decides which hexes can be dug at the start.
+GDD §4.
 
 - A: The top edge only.
 - B: All four sides.
 
-### Q3. Does an excavator have a place on the board?
+**Answered:** A ("2a").
 
-GDD §3. The rules mention no movement.
+<a id="q3"></a>
+### Q3. ~~Does an excavator have a place on the board?~~ **Answered 2026-12-25: no, any player can dig any exposed hex anywhere**
+
+GDD §3.
 
 - A: No. Any player can dig any exposed hex anywhere.
-- B: Yes. It stands somewhere and has to move. How?
+- B: Yes. It stands somewhere and has to move.
 
-### Q4. Can players see the whole board from the start?
+**Answered:** A ("3a").
+
+<a id="q4"></a>
+### Q4. ~~Can players see the whole board from the start?~~ **Answered 2026-12-25: yes, all rocks and all nuggets; hiding far parts may be an option later, not decided**
 
 GDD §2.
 
@@ -41,16 +55,20 @@ GDD §2.
 - B: Rocks yes, but nuggets are hidden until reached.
 - C: Only the exposed hexes; the rest is hidden.
 
-### Q5. Is the 1 coin paid per dig, or once per turn?
+**Answered:** A, "but hiding some far parts of the board can be an option later". The option is recorded in the GDD as not decided.
+
+<a id="q5"></a>
+### Q5. ~~Is the 1 coin paid per dig, or once per turn?~~ **Answered 2026-12-25: per dig**
 
 GDD §4.
 
 - A: 1 coin for each dig with someone else's tool.
 - B: 1 coin per excavator per turn, then any of its tools.
 
-Also: can the owner refuse? The rules mention no permission.
+**Answered:** A ("5a"). Follow-up: [Q21](#q21).
 
-### Q6. What happens to a nugget's hex once it is collected?
+<a id="q6"></a>
+### Q6. ~~What happens to a nugget's hex once it is collected?~~ **Answered 2026-12-25: it becomes empty and any nugget touching it is collected too, along a chain; whether nuggets may touch at all is not settled (Q15)**
 
 GDD §5.
 
@@ -58,56 +76,70 @@ GDD §5.
 - B: It becomes empty, and any nugget touching it is collected too, and so on along a chain.
 - C: Something else.
 
-Also: does clearing one hex next to two nuggets collect both? The wording suggests yes.
+**Answered:** B, "though I'm not sure if we will allow this situation". Whether nuggets may touch stays open under [Q15](#q15). Follow-up: [Q22](#q22).
 
-### Q7. When do market prices drop?
+<a id="q7"></a>
+### Q7. ~~When do market prices drop?~~ **Answered 2026-12-25: after every player's turn**
 
-GDD §6. "Each turn" can be read two ways. With 4 players, A makes prices fall four times as fast as B.
+GDD §6.
 
 - A: After every player's turn.
 - B: Once per round, when everyone has had a turn.
 
-Also: at the start of the game, do all market tools cost 10, so that they fall together, or are the prices staggered?
+**Answered:** A ("7a"). Follow-up: [Q23](#q23).
 
-### Q8. How many tools can a player buy in one turn, and can they use them at once?
+<a id="q8"></a>
+### Q8. ~~How many tools can a player buy in one turn, and can they use them at once?~~ **Answered 2026-12-25: any number, usable the same turn; a cap may come later, not decided**
 
 GDD §6.
 
 - A: Any number, usable the same turn.
 - B: One per turn, usable the same turn.
-- C: Usable only from the next turn. How many per turn?
+- C: Usable only from the next turn.
 
-### Q9. How do players choose their starting tool?
+**Answered:** A, "we may introduce a cap later, but I think having excavators of limited capacity will be enough". No cap is decided.
+
+<a id="q9"></a>
+### Q9. ~~How do players choose their starting tool?~~ **Answered 2026-12-25: free, any type, and two players may choose the same**
 
 GDD §3.
 
 - A: Free, any type, and two players may choose the same.
-- B: Free, but each player must choose a different type. Who chooses first?
+- B: Free, but each player must choose a different type.
 
-### Q10. What happens to a tool a player gets rid of?
+**Answered:** A ("9a").
+
+<a id="q10"></a>
+### Q10. ~~What happens to a tool a player gets rid of?~~ **Answered 2026-12-25: it is gone, for nothing**
 
 GDD §6.
 
 - A: It is gone, for nothing.
-- B: The player gets some money back. How much?
+- B: The player gets some money back.
 - C: It goes to the market.
 
-### Q11. Can there be two tools for the same rock?
+**Answered:** A ("10a").
 
-GDD §3 and §6. "A different random tool" can mean different from the one just sold, or different from everything on the market.
+<a id="q11"></a>
+### Q11. ~~Can there be two tools for the same rock?~~ **Answered 2026-12-25: yes, on one excavator and on the market**
+
+GDD §3 and §6.
 
 - On one excavator, which would dig that rock twice a turn: yes or no?
 - On the market at the same time: yes or no?
 
-### Q12. What if nuggets are left but nobody digs?
+**Answered:** "11 yes", read as yes to both parts. Follow-up: [Q24](#q24).
 
-GDD §7. The game ends only when all nuggets are out. That can fail in two ways: nobody has a tool for any exposed rock or a coin to buy or borrow one; or everybody prefers to wait, because digging that doesn't reach a nugget earns nothing and can open the way for the next player.
+<a id="q12"></a>
+### Q12. ~~What if nuggets are left but nobody digs?~~ **Answered 2026-12-25: the game ends when everyone passes in a row, and the most money wins**
+
+GDD §7.
 
 - A: The game ends when everyone passes in a row, and the most money wins.
 - B: A player who can dig must dig.
 - C: Something else.
 
-Also: is passing a turn allowed?
+**Answered:** A, "hopefully one can always dig out a nugget by using everyone's tools, especially in the endgame when tools are plenty, and still turn a profit". That a player may pass their turn follows from A and is marked `[INFERRED]` in the GDD.
 
 ---
 
@@ -131,6 +163,7 @@ GDD §7. The goal mentions only money.
 - A: Shared victory, and tools are worth nothing.
 - B: A tie-break. Which?
 
+<a id="q15"></a>
 ### Q15. How is the board filled?
 
 GDD §2.
@@ -170,3 +203,40 @@ GDD §8. Excavators of different size, and lava hexes.
 
 - A: Leave both out until the basic game works.
 - B: Include one or both. Prices, sizes and how lava refills would then need rules.
+
+---
+
+## D. Follow-ups to the answers
+
+Small points the answers to Q1 to Q12 left open. Each has a reading the rules' wording suggests; none is decided.
+
+<a id="q20"></a>
+### Q20. If someone uses my tool on their turn, can I still use it on mine?
+
+GDD §4, from Q1. "One tool can be used only once during each player's turn" suggests yes: the limit starts again every turn.
+
+<a id="q21"></a>
+### Q21. Can an owner refuse to let others use their excavator?
+
+GDD §4, from Q5. The rules mention no permission, which suggests no.
+
+<a id="q22"></a>
+### Q22. Does clearing one hex next to two nuggets collect both?
+
+GDD §5, from Q6. The wording suggests yes, for 20 coins.
+
+<a id="q23"></a>
+### Q23. Do all market tools start the game at 10?
+
+GDD §6, from Q7. If so, they all fall together and all reach 0 on the same turn unless bought.
+
+- A: Yes, all at 10.
+- B: Staggered. How?
+
+<a id="q24"></a>
+### Q24. Can a sold tool's replacement be for the same rock?
+
+GDD §6, from Q11. "A different random tool" could mean a tool for a different rock than the one just sold, or simply another tool.
+
+- A: Any rock, the same one included.
+- B: A different rock from the one just sold.
