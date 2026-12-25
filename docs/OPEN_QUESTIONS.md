@@ -4,9 +4,9 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q15, Q20 to Q24 and Q26 to Q28, all on 2026-12-25.
+**Answered:** Q1 to Q15, Q20 to Q24 and Q26 to Q29, all on 2026-12-25.
 
-**Outstanding: 6,** none of them needed before a game can be tried out: Q16 to Q19, Q25 and Q29.
+**Outstanding: 5,** none of them needed before a game can be tried out: Q16 to Q19 and Q25.
 
 **A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.
 
@@ -296,10 +296,12 @@ Andrei, 2026-12-25 at 17:58 UTC: *"We can be generous, so people don't feel that
 GDD §3 and §9, from Q13, which gave every other starting value. For scale: a market tool starts at 10 coins, a nugget pays 5, and using someone else's tool costs 1.
 
 <a id="q29"></a>
-### Q29. Does ice replace sandstone or limestone?
+### Q29. ~~Does ice replace sandstone or limestone?~~ **Answered 2026-12-25: ice replaces sandstone, in its place: sand, clay, ice, limestone, slate, granite, basalt**
 
 GDD §2, from Q26. Andrei, 2026-12-25 at 18:06 UTC: *"maybe if we use ice instead of sandstone or limestone, it will be easy to draw? We need sevel textures that would be easy to tell apart, bu cilir and pattern"*. The need for seven textures easy to tell apart by color and pattern is recorded in the GDD. Sandstone is the closest in color to sand; limestone is a pale grey near slate and granite.
 
 - A: Ice replaces sandstone, in its place: sand, clay, ice, limestone, slate, granite, basalt.
 - B: Ice replaces limestone: sand, clay, sandstone, ice, slate, granite, basalt.
 - C: Ice goes somewhere else in the order. Where?
+
+**Answered** at 18:08 UTC: *"A sounds good"*.

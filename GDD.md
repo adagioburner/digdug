@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q28 the same day, with the one-place rule of §4 he added at 17:58 UTC. Nothing here is implemented, and no tech stack or build plan has been chosen.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. Nothing here is implemented, and no tech stack or build plan has been chosen.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -43,11 +43,11 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q15] Gold nuggets are common, "about 2-4 hexes apart on average". The aim: "There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game."
 
-[SOURCE chat, 2026-12-25, Q26] The seven rock types, from the top down: sand, clay, sandstone, limestone, slate, granite, basalt. Sand, clay, sandstone, granite and basalt are Andrei's. Limestone and slate, and their place in the order, were chosen by Claude at his request ("Please improvise") and are his to change.
+[SOURCE chat, 2026-12-25, Q26] The seven rock types, from the top down: sand, clay, ice, limestone, slate, granite, basalt. Sand, clay, granite and basalt are Andrei's. Limestone and slate, and their place in the order, were chosen by Claude at his request ("Please improvise") and are his to change.
+
+[SOURCE chat, 2026-12-25, Q29] Ice takes the place of sandstone, which Andrei named in Q15 and is no longer a rock type.
 
 [SOURCE chat, 2026-12-25, Q29] The rock types need seven textures "that would be easy to tell apart, by color and pattern".
-
-[OPEN Q29] Whether ice replaces sandstone or limestone, and where it sits in the order.
 
 [SOURCE chat, 2026-12-25, Q27] Nuggets may touch each other "from time to time".
 
@@ -172,7 +172,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 |---|---|---|
 | `board_width` | not a number yet: fits comfortably on a phone screen with hexes still clickable | ¶1, Q13 |
 | `board_height` | not a number yet: deep enough for a game of 10 to 15 rounds | ¶1, Q13 |
-| `n_rock_types` | 7: sand, clay, sandstone, limestone, slate, granite, basalt | ¶1, Q13, Q26 |
+| `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
 | `n_tools_max` | 3 | ¶2, Q13 |
 | `starting_money` | 50 | ¶4, Q28 |
 | `market_size` | 5 | ¶5, Q13 |
