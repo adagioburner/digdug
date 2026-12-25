@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. Nothing here is implemented, and no tech stack or build plan has been chosen.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. Nothing here is implemented. A build plan and a tech stack are proposed in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) and are not agreed yet.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -8,7 +8,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 |---|---|
 | `[SOURCE ¶n]` | Andrei's rules message of 2026-12-25, paragraph n. The message is kept word for word in §10. |
 | `[SOURCE chat, date, Qn]` | Something else Andrei said in the project chat, with its date. Qn is the question in the register that it answers, where his words are quoted. |
-| `[INFERRED ¶n]` | Not said outright, but follows from paragraph n. Andrei can strike any of these. |
+| `[SOURCE chat, date, Qn; AG x]` | The same, where what Andrei said was to do as AdventureGame does (his message is in §12). `AG x` is where that game decided it: `AG §x` is a section of its `GDD.md`, `AG Qn` a question in its `docs/OPEN_QUESTIONS.md` and `AG STACK` its `docs/STACK.md`, all as they stood in `adagioburner/AdventureGame` at commit `4012534` of 2026-11-04. |
+| `[INFERRED ¶n]`, `[INFERRED Qn]` | Not said outright, but follows from paragraph n, or from the answer to Qn. Andrei can strike any of these. |
 | `[OPEN Qn]` | Not decided. The question is in [`docs/OPEN_QUESTIONS.md`](./docs/OPEN_QUESTIONS.md); do not fill it in. |
 
 ---
@@ -21,7 +22,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q13] A game takes 2 to 6 players.
 
-[OPEN Q16] Whether there are computer players or play on one device, and whether turns are timed. [OPEN Q18] Whether Digdug is the game's name.
+[SOURCE chat, 2026-12-25, Q16; AG §1] The game supports computer players alongside people, and is playable online or on one device, passed from player to player (hot seat). §11 has all of it.
+
+[OPEN Q18] Whether Digdug is the game's name.
 
 ---
 
@@ -187,6 +190,24 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Average distance between gold nuggets | about 2 to 4 hexes | Q15 |
 | Width a rock cluster typically blocks | a quarter to half of the board's width | Q15 |
 
+The numbers of §11, carried over from AdventureGame (Q16). None of them has a name from Andrei.
+
+| Parameter | Value | Source |
+|---|---|---|
+| Seconds a computer player thinks for a move | 10 to start with; set for each computer seat, 1 to 60 | Q16; AG §9, AG Q41 |
+| Seconds the computer thinks for a seat someone resigned | 10 | Q16; AG Q56 |
+| Exploration constant of the computer player's search | √2 | Q16; AG §12 |
+| Days an online game lasts | 1, 3, 7 or 14, chosen when it is created; 3 to start with | Q16; AG Q55 |
+| Longest an online game can be extended to | 14 days from its creation, a day at a time | Q16; AG Q55 |
+| Days a finished or cancelled game is kept | 7 | Q16; AG Q55 |
+| Seconds between the signals an open page sends | 20 | Q16; AG Q54 |
+| Seconds of silence before a player shows as away | 60 | Q16; AG Q54 |
+| Longest post on a message board | 500 characters | Q16; AG Q56, AG §6.1 |
+| Days a post stays on the site's message board | 14 | Q16; AG §6.1 |
+| Length of a username | 3 to 20 letters, digits or underscores | Q16; AG Q48 |
+| Shortest password | 8 characters | Q16; AG Q48 |
+| Days a login lasts | 30 | Q16; AG Q48 |
+
 ---
 
 ## 10. Source: Andrei's message, 2026-12-25
@@ -208,3 +229,190 @@ Word for word, typos included. The paragraph marks are added.
 > **¶7** Possible additional rules: escavators of different size, available to purchase; special "lava" hexes that, when dug out, fill in a number of already cleared neighboring hexes with new rock.
 
 "hold nuggets" in ¶6 is read as "gold nuggets" [INFERRED ¶6].
+
+---
+
+## 11. Who Plays, and How
+
+Andrei, 2026-12-25 at 18:57 UTC (§12): for "decisions regarding multiplayer, hot seat and computer players", look at AdventureGame; "I am happy with the decisions made there and ready to have the same setup here". This section is those decisions, and it answers Q16. They were read from that game's `GDD.md`, `docs/STACK.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md` and `docs/OPEN_QUESTIONS.md` at commit `4012534`.
+
+Three things were kept to in carrying them over:
+
+- A decision is here only if it is about who plays and how: seats, setting up a game, accounts, playing online, the game master, playing on one device, computer players, and where it all runs. That game's own rules, map, art and screen layouts are not here.
+- Where a decision names something of that game's, Digdug's own thing stands in for it in four cases only: its map is the board (§2); its gold, as what decides the winner, is money (§7); its dice, as the only chance during play, are the market's random tools (§6); and its 2 to 5 players are Digdug's 2 to 6 (Q13). Each use is marked `[INFERRED Q16]`.
+- A decision that does not fit Digdug as it stands is not adapted. It is in §11.9, and where Digdug needs an answer it is a question in the register.
+
+[INFERRED Q16] How AdventureGame's screens look and what their buttons say is not copied here (its Q48 to Q58, Q85 and Q165 hold dozens of such details). It is the starting point when Digdug's screens are built, and anything in it that does not fit Digdug is asked.
+
+### 11.1 Seats and turn order
+
+[SOURCE chat, 2026-12-25, Q16; AG §6] Turn order is fixed at the start of the game and never changes.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q165] Seat 1 moves first. Seats go in the order they are set up. Online the game master is in seat 1, and each person accepted takes the first free seat kept for a person (AG Q48, AG Q51).
+
+[SOURCE chat, 2026-12-25, Q16; AG Q165] The setup screen has a "Shuffle seats" switch, on one device and online alike. With it on, every seat, the game master's too, is drawn at random when the game starts, so nobody sees the order before then. Online the server makes the draw, so nobody can foresee or redo it; on one device the browser's secure random source does.
+
+### 11.2 Setting up a game
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1, AG Q51] One setup screen serves a game on one device and an online game, with a "Play online" switch. Andrei there: "Can we unify these screens, with a simple toggle that tells us whether the game we create is stored?"
+
+[SOURCE chat, 2026-12-25, Q16; AG Q51] A game on one device takes as many players as an online one. [INFERRED Q16] That is 2 to 6 (Q13).
+
+[SOURCE chat, 2026-12-25, Q16; AG Q41, AG Q51] Every seat has Human and Computer buttons and starts as Human. Any seat, or every seat, can be the computer's.
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1] Online, the setup screen lets the game master choose the number of players, lets other players ask to join, and lets the game master accept or reject them. The number is never below the seats already filled (AG Q48).
+
+[SOURCE chat, 2026-12-25, Q16; AG Q51] With "Play online" on, the game is stored and listed at once and has a name. Seat 1 is the game master's. Every other Human seat is kept for someone who asks to join, and a request can be accepted only while one is free. The creator types the game's name, filled in as "<username>'s game" (AG Q48).
+
+[SOURCE chat, 2026-12-25, Q16; AG Q51] Turning the switch off before the start removes the game. If anyone has asked to join or taken a seat, the game master is asked first, and those people are told it was cancelled.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q51] Two people cannot yet share one device in an online game.
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1, AG Q48] The game master may start before every seat is filled, and with nobody else joined. Computers play the empty seats. Andrei there: "the game master should be able to start the game before all seats are filled. The unfilled seats are played by the ai." They are named "Computer 1", "Computer 2" and so on, and the game master may rename them before the start.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q48] [INFERRED Q16: the board for its map] The game master picks the board by its seed, with a preview of it, and everyone else in the game sees it as it changes.
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1, AG Q48] Each player picks a name. It is chosen when asking to join, filled in from the username, and can be changed until the start. [OPEN Q30] What else a player picks. In AdventureGame it is one of six figures.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q48] A declined player is told and may ask again. Anyone can withdraw a request or leave before the start. The game master can cancel a game before it starts, which takes it off the list.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q49] When two people's actions cross, the one that reaches the server first counts and the others are told. Andrei there: "What conflict resolution happens by default doesn't matter as long as such races are properly detected and resolved and the players are notified and allowed to act on it."
+
+[OPEN Q35] How and when each player chooses their starting tool (§3). AdventureGame has nothing like it.
+
+### 11.3 Accounts and the game list
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1] Logged-in users see a list of games in progress and can join one or start a new one.
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1] Logging in is by username and password in the first version. The part that checks who someone is must be built so that stronger security can be swapped in later without a rewrite.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q48] A username is 3 to 20 letters, digits or underscores, and capitals don't make a different name. A password is at least 8 characters, with nothing else required. There is no email address, so a forgotten password cannot be reset in the first version. A login lasts 30 days on that browser, and there is a Log out button.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q48] The game list has two parts. "Your games" is every game you are in, waiting or started, and a finished one for 7 days. "Open games" is the games still waiting for players, each with its name, its game master, how many seats are filled, and a button to ask to join.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q48, AG Q51] The game list has one New game button, which opens the setup screen with "Play online" on. The login page has "Play on one device", which opens it without the switch and needs no account.
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1] The game list page has a message board, for players to arrange games. Only logged-in players read and post. Every post is checked before anyone sees it, by two checks: Meta's Llama Guard, and a general model asked about slurs and insults. A post either one flags is not put on the board, and while a check cannot run every post is refused. Swearing in passing and friendly teasing about the game are let through; an insult to a person or a group is not. An account can be marked as a moderator's, and Andrei's is. A moderator can delete a post and can stop its writer from posting. A post is up to 500 characters, cannot be edited, and goes 14 days after it was posted.
+
+[INFERRED Q16] Digdug has its own site, with its own accounts and game list, built the same way. Nothing is shared with AdventureGame's site.
+
+### 11.4 Playing online
+
+[SOURCE chat, 2026-12-25, Q16; AG Q54] The whole game lives on the server. An open page reconnects by itself, a closed one reopens the game from "Your games", and on opening a page gets the whole game.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q56] [INFERRED Q16: the market's random tools for its dice] The server plays every turn. Online, the market's random tools are drawn by the server from an unpredictable source with no seed, so no player can work them out ahead, and every draw is in the turn log.
+
+[OPEN Q34] Whether every player sees everything. AdventureGame has no hidden information (AG §1), so its server sends every player the whole game and one screen can show it all. Digdug's board is open to all (§2, Q4); its players' money and tools are not mentioned.
+
+[SOURCE chat, 2026-12-25, Q16; AG §12] "The game cannot proceed for a player that cannot establish connection with the game state server." The game waits on an absent player's turn.
+
+[SOURCE chat, 2026-12-25, Q16; AG §7.3] There is no time limit on a turn. How long to wait for a player is entirely at the game master's discretion (§11.5).
+
+[SOURCE chat, 2026-12-25, Q16; AG Q54] A player with no connection shows as "Away". Each open page sends a small signal every 20 seconds, and a player whose pages have all been silent for a minute, or who closed the game, is away. The game says so when it is waiting for a player who is away, and when it is waiting for the game master.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q54] The turn log shows every turn of the game, the ones played while a player was away included. The server keeps a record of each turn, so a reload does not empty anyone's log.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q54] While it is your turn the browser tab's title says so, and "Your games" marks that game "Your turn". There are no emails.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q54] One person may have a game open on several devices. Whichever acts first counts, and the others see the result.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q55] An online game has a lifetime, chosen on the setup screen while "Play online" is on: 1, 3, 7 or 14 days from its creation, 3 to start with, and changeable until the start. Andrei there: "I'd make the lifetime explicit when a game is created, with probably a shorter default (few people want a game to last more than 3 days), and a possibility to extend the lifetime to 14 days." The time left is shown in the game lists and in the game.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q55] [INFERRED Q16: money for its gold] When the time runs out during a game, the game ends and the player with the most money wins, a tie shared. A game whose time runs out before it starts is cancelled.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q55] A finished or cancelled game stays in "Your games" for 7 days and is then deleted from the server.
+
+[SOURCE chat, 2026-12-25, Q16; AG §7.3, AG Q56] A person may resign at any time, and is asked first. The computer then plays that seat so the game goes on, thinking 10 seconds a move, and the person can still watch and post. Only the game master can hand the seat back to a person.
+
+[SOURCE chat, 2026-12-25, Q16; AG §7.1, AG §12] An online game has a message board, where the people playing post messages everyone in the game sees. "The message board should be part of the game state and as such persistent along with the rest of the game." Everyone holding a seat can post from the start until the game is removed, after it ends too. A post is up to 500 characters and cannot be edited. The computer never posts (AG Q56).
+
+[OPEN Q32] Whether a player online can plan their turn while others play. In AdventureGame they can, and the planned move is kept on the server (AG §7.1).
+
+### 11.5 The game master
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1] The game master is the person who created the game on the game's site. The role cannot be passed to anyone else in the first version.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q48] The game master plays in the game.
+
+[SOURCE chat, 2026-12-25, Q16; AG §7.3] If a player takes too long, the game master can move them on. There is no fixed time after which this happens: it is entirely at the game master's discretion. [OPEN Q31] What moving a player on does in Digdug. In AdventureGame it plays the move the player had planned, or a rest if there is none, and Digdug has neither.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q85] The game master can resign the player on turn, after being asked to confirm. It works as the player's own resignation does: the computer plays the seat from then on. It can be done to any seat a person still plays but the game master's own.
+
+[SOURCE chat, 2026-12-25, Q16; AG §7.3] The game master may switch any player between a person's control and the computer's at will.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q55] The game master can extend the game's lifetime at any time before it ends, a day at a time, up to 14 days from its creation. Everyone sees the new end.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q85] [INFERRED Q16: money for its gold] The game master can end a game in progress, after being asked to confirm. The player with the most money wins, a tie shared, as when the time runs out.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q85] The game master can delete a post from the game's message board. The post keeps its place, writer and time, its words are replaced by a line saying it was deleted, and they are erased from the server.
+
+[SOURCE chat, 2026-12-25, Q16; AG §12] "If the game master disconnects there is no one to force the next turn so the game stalls as well." There is no fallback: the game waits for the game master.
+
+[SOURCE chat, 2026-12-25, Q16; AG STACK] Because the board is made and the computer players think on the game master's machine (§11.8), a game master who is away also stops every computer player's turn and the start of a game. An online game with only computers in it cannot advance without the game master online.
+
+### 11.6 Playing on one device
+
+[SOURCE chat, 2026-12-25, Q16; AG §7.2] The same device shows the game's controls to each participant in turn, in turn order. The current player's name is prominently displayed.
+
+[SOURCE chat, 2026-12-25, Q16; AG §7.2] Nobody plans out of turn on one device.
+
+[SOURCE chat, 2026-12-25, Q16; AG §7.2, AG Q41] Any seat can be played by the computer. With every seat the computer's, the game plays itself.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q56] A game on one device survives a reload: it is kept in that browser. Another device does not see it.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q48] It needs no account.
+
+### 11.7 Computer players
+
+[SOURCE chat, 2026-12-25, Q16; AG §9] The computer player is implemented via MCTS (Monte Carlo tree search): it tries out moves by playing many games in its head.
+
+[SOURCE chat, 2026-12-25, Q16; AG §12] "For everything else please use sensible defaults that are recommended for standard MCTS implementations": the search picks what to look at next by UCT with an exploration constant of √2, and the move played is the one it looked at most.
+
+[OPEN Q33] What the search weighs on a turn, how the games it imagines are played out, and how it scores them. In AdventureGame all three are built on that game's map, and nothing of them carries over.
+
+[SOURCE chat, 2026-12-25, Q16; AG §9, AG Q21] The computer thinks for a set time per move, 10 seconds to start with, counted in seconds and not in games imagined. Andrei there: "Let's stick to the seconds budget for AI, the purpose of this game is fun, not the strongest and most consistent AI." Its strength therefore depends on the machine it thinks on.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q41] Each computer seat has its own thinking time on the setup screen: whole seconds from 1 to 60, starting at 10.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q41] A computer seat's name is chosen as a person's is, and nothing in the game marks it as a computer except its thinking.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q42] While it thinks, the game reads "<name> is thinking…" over a bar that fills across its thinking time, and the turn's buttons are hidden. Its move then plays out as a person's does.
+
+[INFERRED Q16] Computer players follow the same rules as people. That includes choosing a starting tool (§3).
+
+### 11.8 Where it runs
+
+[SOURCE chat, 2026-12-25, Q16; AG §12] "We confirm using Durable Objects, with flexible architecture to swap it for something else if DO don't fit the bill. Everything else, i.e. map generation and player AI, runs on the game master's machine."
+
+[INFERRED Q16: the board for its map] So online games are held by Cloudflare Durable Objects, built so that another host can take their place, and making the board and the computer players' thinking run on the game master's machine. On one device both run in that browser.
+
+[SOURCE chat, 2026-12-25, Q16; AG Q15] [INFERRED Q16: the board for its map] The finished board is sent to every player, not made again on each device: "Let[']s send the map over to all players, this is less error prone."
+
+[SOURCE chat, 2026-12-25, Q16; AG Q285] [INFERRED Q16: the board for its map] The server refuses a board made with other rules than its own, and the game waits for an up-to-date page to start it.
+
+Whether the rest of AdventureGame's tech stack is Digdug's too is [OPEN Q36].
+
+### 11.9 Not carried over
+
+Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug as they stand. None of them has been adapted.
+
+| In AdventureGame | Why it does not carry over | Here |
+|---|---|---|
+| Each player picks one of six figures, their piece on the map and their picture on screen, and no two players share one. Rules settle who gets a figure two players want. | Digdug has no pieces on the board (§3, Q3) and no such art. | [OPEN Q30] |
+| The game master's "move on" plays the move the player had planned, or a rest if none. | Digdug has no planned move and no rest. | [OPEN Q31] |
+| Online, a player may plan their next move while others play; it is kept on the server and played in one click on their turn. | A Digdug turn is several digs and purchases, and the board and market change with every turn before it. | [OPEN Q32] |
+| The computer's search weighs the 10 closest sites or a rest, imagines games in which each player heads for one of their closest sites, and scores them by the lead in gold. | All three are built on that game's map and stats. | [OPEN Q33] |
+| There is no hidden information, so the server sends every player the whole game. | Digdug says the board is open (Q4) and says nothing about money and tools. | [OPEN Q34] |
+| Later seats start with more stamina. | A rule of that game. Every Digdug player starts alike (§3, ¶4), and nothing else is decided. | Not a question. Andrei can say if later seats should get something. |
+| Games of 4 and 5 players get a larger map. | A rule of that game's map. Digdug's board has its own aims (Q13). | Not a question yet: whether one depth suits every number of players is asked when depths are measured. |
+| The Track button, the map following a walk, rings and edge markers for figures, fight notices, and the layout of player cards. | Screens of that game. | Not copied. |
+
+---
+
+## 12. Source: Andrei's message on who plays and how, 2026-12-25
+
+Word for word, typo included, sent in the project chat at 18:57 UTC.
+
+> For decisions regarding multiplayer, hot seat and computer players, you can look at what was done in agagioburner/AdventureGame . I am happy with the decisions made there and ready to have the same setup here
+
+"agagioburner/AdventureGame" is read as the repository `adagioburner/AdventureGame` [INFERRED Q16].
