@@ -1,6 +1,8 @@
-# Game Design Document: Digdug
+# Game Design Document: Dig It Up
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35. Nothing here is implemented. The tech stack is agreed (Q36). The build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) is proposed and not agreed yet.
+Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
+
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). Nothing here is implemented. The tech stack is agreed (Q36). The build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) is proposed and not agreed yet.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -24,7 +26,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q16; AG §1] The game supports computer players alongside people, and is playable online or on one device, passed from player to player (hot seat). §11 has all of it.
 
-[SOURCE chat, 2026-12-25, Q18] The name should remind of two games Andrei played when he was small: "I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name." [OPEN Q18] The name itself. He has asked for suggestions "in the same vein", and Digdug stays the working title until he picks one.
+[SOURCE chat, 2026-12-25, Q18] The name should remind of two games Andrei played when he was small: "I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name."
+
+[SOURCE chat, 2026-12-25, Q18] The name, as it stands, is Dig It Up. Andrei at 20:00 UTC: "dig it up, maybe?" The capitals are not his, and the "maybe" is: he may yet change it.
 
 ---
 

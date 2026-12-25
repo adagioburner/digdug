@@ -1,6 +1,6 @@
-# Digdug
+# Dig It Up
 
-An online multiplayer game. The design is in progress, and no code exists yet.
+An online multiplayer game. The design is in progress, and no code exists yet. Dig It Up is the name as it stands; Digdug was the working title and is still the repository's name.
 
 | Document | What it holds |
 |---|---|

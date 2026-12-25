@@ -4,14 +4,14 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q17, Q19 to Q32 and Q34 to Q40, all on 2026-12-25. **Withdrawn:** Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40, all on 2026-12-25. **Withdrawn:** Q42.
 
-**Outstanding: 5.** Q18, the name; Q33, how the computer chooses its move; Q41, from the answer to Q17; and Q43 and Q44, from the answers to Q30 and Q31. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md), which is a proposal until Andrei agrees it:
+**Outstanding: 4.** Q33, how the computer chooses its move; Q41, from the answer to Q17; and Q43 and Q44, from the answers to Q30 and Q31. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md), which is a proposal until Andrei agrees it:
 
 | Needed before | Questions |
 |---|---|
 | The board is finished (phase 1) | [Q41](#q41), which matters only if `board_width` is odd |
-| The first game screens (phase 3) | [Q43](#q43), and [Q18](#q18) for the name on the page |
+| The first game screens (phase 3) | [Q43](#q43) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
 
@@ -253,13 +253,16 @@ What follows from the answer, marked `[INFERRED]` in GDD §2 for Andrei to strik
 Follow-up: [Q41](#q41).
 
 <a id="q18"></a>
-### Q18. Is Digdug the game's name, or a working title?
+### Q18. ~~Is Digdug the game's name, or a working title?~~ **Answered 2026-12-25: a working title; the name as it stands is Dig It Up ("dig it up, maybe?")**
 
 GDD §1. Dig Dug is also the name of a well-known Namco arcade game.
 
-Needed before the first game screens (phase 3), which carry the name. Until then the preview site and the code use "digdug" as a working name.
+**Answered** in two messages on 2026-12-25:
 
-**Not answered yet.** Andrei, 2026-12-25 at 19:56 UTC: *"I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name. Please suggest a name that would sound in the same vein"*. What the name should do is recorded in GDD §1. Names are being suggested to him in the project chat, and this question closes when he picks one.
+- 19:56 UTC, on what the name should do: *"I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name. Please suggest a name that would sound in the same vein"*.
+- 20:00 UTC, after names were suggested to him in the project chat, "Dig It" among them: *"dig it up, maybe?"*
+
+So the name as it stands is Dig It Up. The capitals are not his, and with "maybe" he may yet change it. The game's screens carry this name. The repository, the code and the preview site's address keep "digdug", the working title, unless Andrei asks to change them.
 
 <a id="q19"></a>
 ### Q19. ~~Are the possible additional rules in the first version?~~ **Answered 2026-12-25: no, both are left out until the basic game works**

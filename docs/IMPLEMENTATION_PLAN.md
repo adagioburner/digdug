@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **proposed on 2026-12-25, not agreed.** No code exists. Coding starts only once Andrei has agreed this plan. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q19, Q30 to Q32, Q34, Q35).
+Status: **proposed on 2026-12-25, not agreed.** No code exists. Coding starts only once Andrei has agreed this plan. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -15,7 +15,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 | [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | This plan agreed |
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Phase 0 |
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Phase 1 |
-| [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43, Q18 |
+| [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43 |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
 | [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
 | [6](#phase-6-playing-online) | Online play from start to end, with the game master's controls | A full online game between two devices | Q44, phase 4 |
@@ -112,7 +112,7 @@ Small, and everything after it reports into it.
 3. A seeded random number generator in `core`, and the test that keeps the clock and the system's random numbers out of `packages/`.
 4. Vitest, tests beside the code they cover, and `golden/` with a README on when updating a reference file is legitimate. The first reference file is the generator's number stream, since every later one rests on it.
 5. The checks: Typecheck and Test on every pull request and on main.
-6. The deploy workflow of §5, proven with a placeholder page that names the commit it was built from.
+6. The deploy workflow of §5, proven with a placeholder page that names the commit it was built from. The site's address uses the repository's name, digdug, unless Andrei asks for another; the game's own name, Dig It Up as it stands (Q18), goes on the pages.
 7. `docs/STACK.md` and `docs/ARCHITECTURE.md`, and a README that says how to look at the work.
 
 **Waits for:** this plan agreed. The two secrets are set.
@@ -175,7 +175,7 @@ It opens with the details page of §2. Among the things that page will ask, none
 5. **The game survives a reload:** it is kept in that browser as its seed and actions and replayed (GDD §11.6).
 6. **One screen for both kinds of game.** The play screen takes its game from a source: here, the engine in the page; from phase 6, the server. Online play then adds no second screen.
 
-**Waits for:** [Q43](./OPEN_QUESTIONS.md#q43), the excavator pictures, which goes on this phase's details page; and [Q18](./OPEN_QUESTIONS.md#q18) for the name on the page.
+**Waits for:** [Q43](./OPEN_QUESTIONS.md#q43), the excavator pictures, which goes on this phase's details page. The page carries the name as it stands, Dig It Up (Q18).
 
 **Tests:** the screen's logic against the engine; a scripted game played through the built page in a headless browser, start to end, as part of the Test check.
 
@@ -267,7 +267,7 @@ To start phase 0:
 
 Nothing else is needed for phases 0 to 2. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
 
-Five questions are open, and each waits for its phase: the name (Q18), which columns sit lower (Q41), the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
+Four questions are open, and each waits for its phase: which columns sit lower (Q41), the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
 
 The register's first table says which phase needs which.
 
