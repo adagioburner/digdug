@@ -4,9 +4,16 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q15, Q20 to Q24 and Q26 to Q29, all on 2026-12-25.
+**Answered:** Q1 to Q32 and Q34 to Q40, all on 2026-12-25. **Withdrawn:** Q42.
 
-**Outstanding: 5,** none of them needed before a game can be tried out: Q16 to Q19 and Q25.
+**Outstanding: 4.** Q33, how the computer chooses its move; Q41, from the answer to Q17; and Q43 and Q44, from the answers to Q30 and Q31. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md), which is a proposal until Andrei agrees it:
+
+| Needed before | Questions |
+|---|---|
+| The board is finished (phase 1) | [Q41](#q41), which matters only if `board_width` is odd |
+| The first game screens (phase 3) | [Q43](#q43) |
+| Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
+| Online play (phase 6) | [Q44](#q44) |
 
 **A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.
 
@@ -190,9 +197,27 @@ GDD §2.
 
 ---
 
-## C. Can wait
+## C. Who plays, the hexes, the name and the extra rules
 
-### Q16. Who plays, and how?
+This section was "Can wait" in the first draft. Q16 is answered, and each of the others now says when it is needed.
+
+<a id="q16"></a>
+### Q16. ~~Who plays, and how?~~ **Answered 2026-12-25: as in AdventureGame. Computer players and play on one device: yes. No time limit on a turn, and an online game lasts 1, 3, 7 or 14 days. Seat 1 goes first, seats in the order set up or drawn at random**
+
+Andrei, 2026-12-25 at 18:57 UTC: *"For decisions regarding multiplayer, hot seat and computer players, you can look at what was done in agagioburner/AdventureGame . I am happy with the decisions made there and ready to have the same setup here"*.
+
+The decisions were read from `adagioburner/AdventureGame` at commit `4012534` of 2026-11-04 (its `GDD.md`, `docs/STACK.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md` and `docs/OPEN_QUESTIONS.md`) and are recorded in GDD §11, each tagged with where that game decided it. The four parts of the question:
+
+- **Computer players:** yes. Any seat can be the computer's, each with its own thinking time, and computers play the seats left empty when an online game starts (GDD §11.2, §11.7).
+- **Several people on one device:** yes, with no account needed (GDD §11.6).
+- **Time limit:** none on a turn. Online, the game master may move a slow player on at their own discretion, and a game lasts 1, 3, 7 or 14 days, after which the most money wins (GDD §11.4, §11.5).
+- **Who goes first:** seat 1. Turn order is fixed at the start. Seats go in the order set up, with the game master in seat 1 online, or are drawn at random with "Shuffle seats" on (GDD §11.1).
+
+**How "the same setup" was read,** so Andrei can narrow it. Taken as part of it: accounts and the game list, the game master and their controls, the lifetime of online games, resigning to the computer, the message board in each online game, the checked message board on the game list page, and hosting on Durable Objects with the board made and the computers thinking on the game master's machine. Not taken as part of it: how AdventureGame's screens look and what their buttons say, which is the starting point when Digdug's screens are built, and the rest of its tech stack, which is [Q36](#q36).
+
+**Four stand-ins,** each marked `[INFERRED Q16]` in the GDD: AdventureGame's map is Digdug's board; its gold, as what decides the winner, is money; its dice, as the only chance during play, are the market's random tools; and its 2 to 5 players are Digdug's 2 to 6 (Q13).
+
+**What does not carry over** is in GDD §11.9 and has not been adapted. Follow-ups: [Q30](#q30) to [Q36](#q36). The question as asked:
 
 GDD §1. Andrei has said "online multiplayer" (project chat, 2026-12-25).
 
@@ -201,23 +226,53 @@ GDD §1. Andrei has said "online multiplayer" (project chat, 2026-12-25).
 - Is there a time limit on a turn, or can a game run over days?
 - Who goes first?
 
-### Q17. Which way do the hexes point?
+<a id="q17"></a>
+### Q17. ~~Which way do the hexes point?~~ **Answered 2026-12-25: flat sides up, after a change to points up and back; 10 across is the width to try first**
 
 GDD §2. With points up, rows are straight and columns zigzag. With flat sides up, columns are straight and rows zigzag, so the top edge is uneven.
 
 - A: Points up.
 - B: Flat sides up.
 
-### Q18. Is Digdug the game's name, or a working title?
+**Answered:** B. Andrei gave four messages on 2026-12-25, and the last stands:
+
+- 19:27 UTC, B: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
+- 19:38 UTC, changed to A: *"actually I think more hexes will fit horizontally if we have them pointy side up, so we should choose that"*.
+- 19:40 UTC, on drawing hexes with points up: *"we actually can draw them pretty flat, almost as bricks overlayed by half their length"*.
+- 19:48 UTC, back to B: *"point taken, let's go back to flat side up, so we can fit 10 across"*.
+
+**What came between the last two.** His reason for points up was checked and put to him with a picture (`design/hex-orientation.png` in the project's files). On a phone screen 360 wide, with every hex 40 across at its narrowest: points up fits 8 across, or 9 in the long rows if every other row is one hex short; flat sides up fits 10, because its columns lock into each other. Points up fits more rows down the screen, 18 against 16, and 23 when drawn 32 tall like bricks, and it gives a straight top edge.
+
+What follows from the answer, marked `[INFERRED]` in GDD §2 for Andrei to strike:
+
+- 10 across is the first `board_width` to try, and is not fixed until he has held it on his phone (Q13).
+- `board_width` counts columns and `board_height` the hexes in each column.
+- The top hex of every column is on the surface, the columns that sit half a hex lower included, since nothing is above them.
+- The drawing "pretty flat, almost as bricks" was said of hexes with points up and is not carried over to flat sides up.
+
+Follow-up: [Q41](#q41).
+
+<a id="q18"></a>
+### Q18. ~~Is Digdug the game's name, or a working title?~~ **Answered 2026-12-25: a working title; the name as it stands is Dig It Up ("dig it up, maybe?")**
 
 GDD §1. Dig Dug is also the name of a well-known Namco arcade game.
 
-### Q19. Are the possible additional rules in the first version?
+**Answered** in two messages on 2026-12-25:
+
+- 19:56 UTC, on what the name should do: *"I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name. Please suggest a name that would sound in the same vein"*.
+- 20:00 UTC, after names were suggested to him in the project chat, "Dig It" among them: *"dig it up, maybe?"*
+
+So the name as it stands is Dig It Up. The capitals are not his, and with "maybe" he may yet change it. The game's screens carry this name. The repository, the code and the preview site's address keep "digdug", the working title, unless Andrei asks to change them.
+
+<a id="q19"></a>
+### Q19. ~~Are the possible additional rules in the first version?~~ **Answered 2026-12-25: no, both are left out until the basic game works**
 
 GDD §8. Excavators of different size, and lava hexes.
 
 - A: Leave both out until the basic game works.
 - B: Include one or both. Prices, sizes and how lava refills would then need rules.
+
+**Answered:** A ("19 A"), in Andrei's message of 2026-12-25 at 19:56 UTC, quoted in full at the head of [section E](#e-follow-ups-to-q16-where-adventuregames-setup-does-not-fit-as-it-stands).
 
 ---
 
@@ -267,7 +322,9 @@ GDD §6, from Q11. "A different random tool" could mean a tool for a different r
 - B: A different rock from the one just sold.
 
 <a id="q25"></a>
-### Q25. Do tools count for anything at the end of the game?
+### Q25. ~~Do tools count for anything at the end of the game?~~ **Answered 2026-12-25: no**
+
+Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
 
 GDD §7, from Q14. The goal mentions only money, which suggests no.
 
@@ -305,3 +362,201 @@ GDD §2, from Q26. Andrei, 2026-12-25 at 18:06 UTC: *"maybe if we use ice instea
 - C: Ice goes somewhere else in the order. Where?
 
 **Answered** at 18:08 UTC: *"A sounds good"*.
+
+---
+
+## E. Follow-ups to Q16: where AdventureGame's setup does not fit as it stands
+
+Q30 to Q34 are decisions of AdventureGame's that touch who plays and how and cannot be carried over unchanged (GDD §11.9). None has been adapted. Q35 and Q36 are two things the same setup left undecided here. "Recommended" marks the option Claude would have built if asked to choose; it was not a decision.
+
+All are answered but [Q33](#q33). Q36 was answered at 19:27 UTC. Andrei, 2026-12-25 at 19:56 UTC, answered the rest in one message, quoted here in full and cited below as "the answers of 19:56":
+
+> 18. I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name. Please suggest a name that would sound in the same vein
+> 19 A
+> 30 B
+> 31 the AI should make a move for them
+> 32 A
+> 34 yes
+> 35 A
+
+<a id="q30"></a>
+### Q30. ~~What does a player choose besides a name?~~ **Answered 2026-12-25: a picture of an excavator, one each**
+
+GDD §11.2. In AdventureGame each player picks one of six figures: it is their piece on the map and their picture on screen, and no two players share one. Digdug has no pieces on the board (Q3).
+
+- A: A colour, one each, used wherever that player is shown. Needs no art. Recommended.
+- B: A picture of an excavator, one each. Needs six pictures.
+- C: Only a name.
+
+**Answered:** B ("30 B"), in the answers of 19:56. With pictures in place of figures, what AdventureGame decided about choosing a figure fits again and is in GDD §11.2: the picture is chosen with the name, can be changed until the start, and one that someone else holds cannot be taken. Follow-up: [Q43](#q43).
+
+<a id="q31"></a>
+### Q31. ~~What does the game master's "move on" do to a player who is taking too long?~~ **Answered 2026-12-25: the computer makes the move for them**
+
+GDD §11.5. In AdventureGame it plays the move the player had planned, or a rest if there is none. Digdug has no planned move and no rest.
+
+- A: It ends the player's turn as it stands. What they already dug and bought this turn stays, and nothing more is done for them. Recommended.
+- B: Something else. What?
+
+**Answered:** B, in the answers of 19:56: *"the AI should make a move for them"*. Marked `[INFERRED Q31]` in GDD §11.5, for Andrei to strike: it is for that one turn, and the seat stays the person's, which is what tells moving a player on from resigning them. Follow-up: [Q44](#q44).
+
+<a id="q32"></a>
+### Q32. ~~Online, can a player plan their turn while others play?~~ **Answered 2026-12-25: no**
+
+GDD §11.4. In AdventureGame a player online may draw their next move while the others play, and one click plays it when their turn comes. On one device nobody plans out of turn. In Digdug the board and the market change with every turn before yours, so a plan can go stale.
+
+- A: No. You can look at everything while you wait, and act only on your turn. Recommended to start with.
+- B: Yes. You line up digs and purchases, and on your turn the ones still possible are offered to play.
+
+**Answered:** A ("32 A"), in the answers of 19:56.
+
+<a id="q33"></a>
+### Q33. How does the computer player choose its move?
+
+GDD §11.7. Carried over: it is MCTS with the standard defaults, thinking for a set number of seconds. Not carried over, because in AdventureGame each is built on that game's map:
+
+- what the search weighs on a turn (there: the 10 closest sites, or a rest);
+- how the games it imagines are played out (there: each player heads for a random one of their closest sites);
+- how an imagined game is scored (there: by the lead in gold).
+
+Nothing to answer now. A proposal for all three comes at the start of the computer player phase (phase 4), for Andrei to rule on, as happened in AdventureGame.
+
+Added 2026-12-25, from Q35: starting tools are set on the setup screen. The same proposal asks whether a computer seat's starting tool is chosen by the computer or by whoever sets up the game.
+
+<a id="q34"></a>
+### Q34. ~~Can every player see everyone's money and tools at all times?~~ **Answered 2026-12-25: yes**
+
+GDD §11.4. The board is open to all (Q4), and other players' tools have to be seen to be used (GDD §4). Money is not mentioned. AdventureGame has no hidden information at all, and its online play and its one-device play both rest on that: the server sends everyone the whole game, and one screen shows it all.
+
+- A: Yes, everything is open. The wording so far suggests this.
+- B: Money is hidden. Play on one device then needs a way to hide it between turns, and the server must send each player a different view.
+
+**Answered:** A ("34 yes"), in the answers of 19:56. Nothing in the game is hidden from any player, so AdventureGame's way carries over: the server sends everyone the whole game (GDD §11.4).
+
+<a id="q35"></a>
+### Q35. ~~How and when does each player choose their starting tool?~~ **Answered 2026-12-25: on the setup screen, with the board in view, changeable until the start, and everyone sees the choices**
+
+GDD §3 and §11.2. ¶4 gives each player "one tool of their choice", free, of any type, and two players may choose the same (Q9). AdventureGame has nothing like it. The rules engine takes the starting tools as given, whichever way they are chosen.
+
+- A: On the setup screen, with the board in view. Each player sets theirs and may change it until the game starts, and everyone sees the choices. The least to build.
+- B: In turn order once the game starts, each player seeing the choices made before theirs. Gives later seats something for moving later.
+- C: All at once and in secret, shown together.
+
+**Answered:** A ("35 A"), in the answers of 19:56. It is in GDD §3 and §11.2. Who chooses for a computer seat is asked under [Q33](#q33).
+
+<a id="q36"></a>
+### Q36. ~~Is the rest of the tech stack AdventureGame's too?~~ **Answered 2026-12-25: yes, as proposed, with the board drawn as SVG**
+
+GDD §11.8 carries over the hosting: Durable Objects, swappable, with the board made and the computers thinking on the game master's machine. The project's rules say the rest of the stack is chosen once the game's rules are known. The plan's proposal ([`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) §3): the same as AdventureGame (TypeScript throughout with one shared rules engine, a pnpm workspace, Vitest for tests, Vite and React for the pages, Cloudflare Workers), with one change: the board is drawn as SVG, not with PixiJS.
+
+- A: As proposed.
+- B: Something else. What?
+
+**Answered:** A ("36 yes"). Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*. It is in GDD §11.8.
+
+---
+
+## F. Raised by drafting the build plan: what the rules engine needs
+
+Small points the rules leave open that the engine cannot be written without. All four are answered.
+
+<a id="q37"></a>
+### Q37. ~~What counts as a pass?~~ **Answered 2026-12-25: a turn in which the player does nothing at all**
+
+GDD §7, from Q12: the game ends when every player passes in a row.
+
+- A: A turn with no dig. Buying or getting rid of a tool does not change that.
+- B: A turn in which the player does nothing at all.
+
+Q12 was asked as "what if nuggets are left but nobody digs?", which suggests A.
+
+**Answered:** B ("37 b"). Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*. So a turn with a purchase and no dig is not a pass, which is marked `[INFERRED Q37]` in GDD §7.
+
+<a id="q38"></a>
+### Q38. ~~Does a tool that comes onto the market during a turn drop in price at the end of that turn?~~ **Answered 2026-12-25: no, the next player sees it at 10**
+
+GDD §6. A tool bought is replaced at once by another at 10, and prices drop by 1 after every player's turn (Q7).
+
+- A: Yes, with the rest. The next player sees it at 9, and only the buyer could have had it at 10.
+- B: No. The next player sees it at 10.
+
+"Drops by 1 each turn" suggests A.
+
+**Answered:** B ("38 b"). Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
+
+<a id="q39"></a>
+### Q39. ~~Are market tools drawn with every rock equally likely?~~ **Answered 2026-12-25: yes, for now**
+
+GDD §6: a replacement is "chosen randomly". ¶5 says there are always `market_size` tools, so the first five are drawn too.
+
+- A: Yes. Each of the seven rocks is equally likely, for the first five and for every replacement.
+- B: Some rocks are likelier. Which, and how much?
+
+The wording suggests A.
+
+**Answered:** A, "for now, yes". Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
+
+<a id="q40"></a>
+### Q40. ~~When the last nugget is collected, does the game end at once?~~ **Answered 2026-12-25: at once**
+
+GDD §7, ¶6: the game ends "when all gold nuggets have been dug out".
+
+- A: At once, in the middle of that player's turn.
+- B: At the end of the round, so that every player has had the same number of turns.
+
+The wording suggests A.
+
+**Answered:** A, "there's no point continuing". Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
+
+---
+
+## G. Follow-ups to Q17
+
+<a id="q41"></a>
+### Q41. With flat sides up, which columns sit half a hex lower?
+
+GDD §2, from Q17. Every other column sits half a hex lower than its neighbours. Counting the leftmost column as the first:
+
+- A: The even columns sit lower, so the first column is a high one.
+- B: The odd columns sit lower, so the first column is a low one.
+
+With an even `board_width` the two are mirror images and nothing depends on the choice. That includes 10, the width to try first (Q17). With an odd one they differ: under A both edge columns are high ones, under B both are low ones. Nothing has to be answered now: if the width ends up odd, the board page of phase 1 shows both, for Andrei to pick by looking.
+
+This question was withdrawn at 19:38 UTC, when Q17 changed to points up, and reopened at 19:48, when it changed back. It has not been answered.
+
+<a id="q42"></a>
+### Q42. ~~With points up, does every row have the same number of hexes?~~ **Withdrawn 2026-12-25: Q17 went back to flat sides up, so no row is set off**
+
+It was asked while Q17 stood at points up, between 19:38 and 19:48 UTC, and never answered. The question as asked:
+
+GDD §2, from Q17. Every other row is set off by half a hex, "as bricks overlayed by half their length".
+
+- A: Every row has `board_width` hexes. The board's two sides then zigzag by half a hex, and it needs half a hex more room across.
+- B: Every other row is one hex short. The board's sides stay straight, and at the same hex size one more hex fits across in the long rows. Then: is the top row a long one or a short one?
+
+---
+
+## H. Follow-ups to the answers of 19:56
+
+Two details the answers left open. Neither needs answering now: each goes on the details page that opens its phase.
+
+<a id="q43"></a>
+### Q43. How many excavator pictures are there, who draws them, and who gets one that two seats want?
+
+GDD §11.2, from Q30. A game takes up to 6 players, so at least six pictures are needed.
+
+- How many: six, or more than six so that one is always free?
+- Who draws them: Claude, as simple drawings for Andrei to approve, or Andrei supplies them?
+- Clashes: AdventureGame's rules (its Q49) are that a person who wants a figure a computer holds gets it and the computer switches to a free one, and that of two people asking to join with the same figure, the first to be accepted gets it and the other picks again. The first rule counts on a figure always being free, which six figures for five seats guaranteed there. With six pictures and six seats it is not guaranteed here.
+
+Needed before the first game screens (phase 3).
+
+<a id="q44"></a>
+### Q44. When the game master moves a player on, how long does the computer think, and from where does it carry on?
+
+GDD §11.5, from Q31.
+
+- Thinking time: the 10 seconds a resigned seat gets (GDD §11.4), or another number?
+- If the player had already dug or bought something in that turn: does the computer carry on from there, keeping what was done?
+
+Needed before online play (phase 6).
