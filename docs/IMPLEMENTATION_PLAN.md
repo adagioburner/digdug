@@ -125,20 +125,20 @@ Small, and everything after it reports into it.
 
 Delivers a board that is reproducible from `(seed, config)`, and the means to judge it.
 
-1. **The hex grid** in `core`, with points up (Q17): positions, the six hexes each one touches, the straight rows with every other one set off by half a hex, and the top row as the surface (GDD §2). Whether every row has the same number of hexes is a setting until Q42 is answered. How flat a hex is drawn is not the grid's business: it changes the picture and nothing else.
+1. **The hex grid** in `core`, with flat sides up (Q17): positions, the six hexes each one touches, the straight columns, and the uneven top edge, where the top hex of every column is on the surface (GDD §2). Which columns sit half a hex lower is a setting (Q41).
 2. **The board:** each hex is one of the seven rocks or a nugget (GDD §2).
 3. **`generateBoard(seed, config)`**, meeting Andrei's aims as he gave them: the mix of rocks shifts with depth in the order sand, clay, ice, limestone, slate, granite, basalt (Q15, Q26, Q29); clusters typically block a quarter to half of the width and can be dug around (Q15); nuggets are about 2 to 4 hexes apart on average and touch from time to time (Q15, Q27). How clusters are grown and how the mix shifts is engineering, written up in this phase's own plan. Every knob it needs goes in the engineering part of the config, and anything that is a matter of taste is shown to Andrei as boards, not chosen for him.
 4. **The measuring report:** over many seeds, each rock's share at each depth, how wide clusters are as a share of the board, how far each nugget is from its nearest neighbour, and how often two touch. It turns the aims into numbers that can be checked, and its checks become tests.
-5. **The board page** on the preview site: type a seed and see that board, with the seven textures told apart by colour and by pattern (Q29), and three switches so Andrei can hold each choice on his phone: candidate widths, how flat the hexes are drawn ("pretty flat, almost as bricks", Q17), and the two ways the rows' ends can line up (Q42). Nothing on it is playable.
+5. **The board page** on the preview site: type a seed and see that board, with the seven textures told apart by colour and by pattern (Q29), and a switch between candidate widths so Andrei can hold each on his phone, starting from the 10 across he named (Q17). Nothing on it is playable.
 6. **A reference board** committed as text.
 
 **Waits for:** phase 0.
 
-**Andrei decides here:** `board_width` and how flat the hexes are drawn, from the candidates on his phone; whether every row has the same number of hexes ([Q42](./OPEN_QUESTIONS.md#q42)); and whether the boards and the textures look right.
+**Andrei decides here:** `board_width`, from the candidates on his phone, 10 first; if it comes out odd, which columns sit lower ([Q41](./OPEN_QUESTIONS.md#q41)); and whether the boards and the textures look right.
 
 **Tests:** the same seed gives the same board; every aim of item 3 holds across a batch of seeds; the reference board.
 
-**Done when:** any seed draws its board on the preview site, the batch numbers meet the aims, and `board_width`, the hexes' shape and Q42 are settled.
+**Done when:** any seed draws its board on the preview site, the batch numbers meet the aims, and `board_width` has a number.
 
 ---
 

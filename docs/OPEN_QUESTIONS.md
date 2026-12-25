@@ -4,13 +4,13 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q17, Q20 to Q29 and Q36 to Q40, all on 2026-12-25. **Withdrawn:** Q41.
+**Answered:** Q1 to Q17, Q20 to Q29 and Q36 to Q40, all on 2026-12-25. **Withdrawn:** Q42.
 
-**Outstanding: 9.** Q18 and Q19 from the first draft, Q30 to Q35 from the answer to Q16, and Q42 from the answer to Q17. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md), which is a proposal until Andrei agrees it:
+**Outstanding: 9.** Q18 and Q19 from the first draft, Q30 to Q35 from the answer to Q16, and Q41 from the answer to Q17. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md), which is a proposal until Andrei agrees it:
 
 | Needed before | Questions |
 |---|---|
-| The board is finished (phase 1) | [Q42](#q42), settled by looking at both on the board page |
+| The board is finished (phase 1) | [Q41](#q41), which matters only if `board_width` is odd |
 | The first game screens (phase 3) | [Q30](#q30), [Q34](#q34), [Q35](#q35), and [Q18](#q18) for the name on the page |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q31](#q31), [Q32](#q32) |
@@ -228,24 +228,30 @@ GDD §1. Andrei has said "online multiplayer" (project chat, 2026-12-25).
 - Who goes first?
 
 <a id="q17"></a>
-### Q17. ~~Which way do the hexes point?~~ **Answered 2026-12-25: points up, drawn pretty flat, almost as bricks; first answered flat sides up and changed 11 minutes later**
+### Q17. ~~Which way do the hexes point?~~ **Answered 2026-12-25: flat sides up, after a change to points up and back; 10 across is the width to try first**
 
 GDD §2. With points up, rows are straight and columns zigzag. With flat sides up, columns are straight and rows zigzag, so the top edge is uneven.
 
 - A: Points up.
 - B: Flat sides up.
 
-**Answered:** A, after B. Andrei gave three messages on 2026-12-25:
+**Answered:** B. Andrei gave four messages on 2026-12-25, and the last stands:
 
 - 19:27 UTC, B: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
 - 19:38 UTC, changed to A: *"actually I think more hexes will fit horizontally if we have them pointy side up, so we should choose that"*.
-- 19:40 UTC, on how they are drawn: *"we actually can draw them pretty flat, almost as bricks overlayed by half their length"*.
+- 19:40 UTC, on drawing hexes with points up: *"we actually can draw them pretty flat, almost as bricks overlayed by half their length"*.
+- 19:48 UTC, back to B: *"point taken, let's go back to flat side up, so we can fit 10 across"*.
 
-So the hexes have points up, every other row set off by half a hex, and they can be drawn flatter than a regular hex. How flat is not a number yet; phase 1's board page shows candidates on a phone.
+**What came between the last two.** His reason for points up was checked and put to him with a picture (`design/hex-orientation.png` in the project's files). On a phone screen 360 wide, with every hex 40 across at its narrowest: points up fits 8 across, or 9 in the long rows if every other row is one hex short; flat sides up fits 10, because its columns lock into each other. Points up fits more rows down the screen, 18 against 16, and 23 when drawn 32 tall like bricks, and it gives a straight top edge.
 
-What follows from it, marked `[INFERRED]` in GDD §2 for Andrei to strike: however flat it is drawn, a hex touches six others; `board_width` counts the hexes in a row and `board_height` the rows; and the surface is the top row. Follow-up: [Q42](#q42).
+What follows from the answer, marked `[INFERRED]` in GDD §2 for Andrei to strike:
 
-**Checked against his reason, and put to him with a picture straight after.** On a phone screen 360 wide, with every hex 40 across at its narrowest: points up fits 8 across, or 9 in the long rows if every other row is one hex short; flat sides up fits 10, because its columns lock into each other. Points up fits more rows down the screen: 18 against 16, and 23 when drawn 32 tall, like bricks. It also gives a straight top edge. Points up stands unless Andrei changes it.
+- 10 across is the first `board_width` to try, and is not fixed until he has held it on his phone (Q13).
+- `board_width` counts columns and `board_height` the hexes in each column.
+- The top hex of every column is on the surface, the columns that sit half a hex lower included, since nothing is above them.
+- The drawing "pretty flat, almost as bricks" was said of hexes with points up and is not carried over to flat sides up.
+
+Follow-up: [Q41](#q41).
 
 <a id="q18"></a>
 ### Q18. Is Digdug the game's name, or a working title?
@@ -491,21 +497,23 @@ The wording suggests A.
 ## G. Follow-ups to Q17
 
 <a id="q41"></a>
-### Q41. ~~With flat sides up, which columns sit half a hex lower?~~ **Withdrawn 2026-12-25: Q17 changed to points up, so no column sits lower**
-
-It was asked between Andrei's first answer to Q17 (flat sides up, 19:27 UTC) and his change of it (points up, 19:38 UTC), and never answered. [Q42](#q42) takes its place. The question as asked:
+### Q41. With flat sides up, which columns sit half a hex lower?
 
 GDD §2, from Q17. Every other column sits half a hex lower than its neighbours. Counting the leftmost column as the first:
 
 - A: The even columns sit lower, so the first column is a high one.
 - B: The odd columns sit lower, so the first column is a low one.
 
+With an even `board_width` the two are mirror images and nothing depends on the choice. That includes 10, the width to try first (Q17). With an odd one they differ: under A both edge columns are high ones, under B both are low ones. Nothing has to be answered now: if the width ends up odd, the board page of phase 1 shows both, for Andrei to pick by looking.
+
+This question was withdrawn at 19:38 UTC, when Q17 changed to points up, and reopened at 19:48, when it changed back. It has not been answered.
+
 <a id="q42"></a>
-### Q42. With points up, does every row have the same number of hexes?
+### Q42. ~~With points up, does every row have the same number of hexes?~~ **Withdrawn 2026-12-25: Q17 went back to flat sides up, so no row is set off**
+
+It was asked while Q17 stood at points up, between 19:38 and 19:48 UTC, and never answered. The question as asked:
 
 GDD §2, from Q17. Every other row is set off by half a hex, "as bricks overlayed by half their length".
 
 - A: Every row has `board_width` hexes. The board's two sides then zigzag by half a hex, and it needs half a hex more room across.
 - B: Every other row is one hex short. The board's sides stay straight, and at the same hex size one more hex fits across in the long rows. Then: is the top row a long one or a short one?
-
-Nothing has to be answered now: the board page of phase 1 shows both, for Andrei to pick by looking.
