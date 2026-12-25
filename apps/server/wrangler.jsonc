@@ -1,0 +1,17 @@
+{
+  // The site's one Worker on Cloudflare (docs/STACK.md). For now it serves the
+  // built pages and has no code of its own; the server joins it in phase 5.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "digdug",
+  "compatibility_date": "2026-12-01",
+  // The live address, and one address for each preview.
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "../web/dist"
+  },
+  // Each pull request gets a preview of its own (.github/workflows/deploy.yml).
+  // A preview takes none of the settings above but the pages; whatever the
+  // server needs there is listed here once it exists.
+  "previews": {}
+}
