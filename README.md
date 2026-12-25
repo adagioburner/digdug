@@ -7,7 +7,7 @@ The rules are decided, and the game is being built in phases. There is nothing t
 ## Looking at the work, with nothing to install
 
 - **A pull request** has a comment with the address of its own preview site, which follows every push to it. Under it are two checks, Typecheck and Test.
-- **The live site** is updated by every merge to main. Its address is in the summary of the latest [Deploy run](https://github.com/adagioburner/digdug/actions/workflows/deploy.yml?query=branch%3Amain).
+- **The live site** is <https://digdug.aburago.workers.dev>, updated by every merge to main.
 - **Reference files** in [`golden/`](./golden/README.md) are what the code makes from a fixed seed, as plain text to read here.
 
 ## Documents
