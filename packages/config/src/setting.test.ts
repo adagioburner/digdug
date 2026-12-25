@@ -12,6 +12,7 @@ describe('read', () => {
   it.each([
     [GAME_CONFIG, 'board_width', 'Q13'],
     [GAME_CONFIG, 'board_height', 'Q13'],
+    [GAME_CONFIG, 'lower_columns', 'Q41'],
     [PLAY_CONFIG, 'excavator_pictures', 'Q43'],
   ] as const)('refuses a number that is not decided, naming it and its question (%#)', (part, key, question) => {
     const attempt = (): unknown => read(part as object, key as never);

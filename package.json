@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:update-golden": "vitest run -u",
+    "board": "node tools/harness/src/cli.ts board",
+    "board:batch": "node tools/harness/src/cli.ts batch",
     "dev": "pnpm --filter @digdug/web dev",
     "build": "pnpm --filter @digdug/web build"
   },

@@ -1,5 +1,5 @@
 import type { Setting } from './setting.ts';
-import type { RockType } from './vocabulary.ts';
+import type { LowerColumns, RockType } from './vocabulary.ts';
 
 /** A range of whole numbers or shares, both ends included. */
 export interface Range {
@@ -18,6 +18,8 @@ export interface GameConfig {
   readonly board_width: Setting<number>;
   /** Hexes in each column of the board (GDD §2). */
   readonly board_height: Setting<number>;
+  /** Which columns sit half a hex lower (GDD §2, Q41). */
+  readonly lower_columns: Setting<LowerColumns>;
   readonly n_rock_types: number;
   /** The rock types themselves, from the top of the board down. */
   readonly rock_types: readonly RockType[];
@@ -83,12 +85,59 @@ export interface PlayConfig {
   readonly excavator_pictures: Setting<number>;
 }
 
+/** The board generator's knobs. */
+export interface BoardgenKnobs {
+  /**
+   * Steps a nugget keeps other nuggets away. Between two whole numbers, each
+   * nugget draws the one below or the one above.
+   */
+  readonly nugget_spacing: number;
+  /** For each hex, the chance of a nugget that keeps no distance (Q27). */
+  readonly nugget_stray_chance: number;
+  /** How far a rock strays from its home depth, as a share of the board's depth. */
+  readonly layer_spread: number;
+  /** Boards thrown away before giving up. */
+  readonly max_attempts: number;
+}
+
+/** How the report turns Andrei's words about the board into checks (GDD §2). */
+export interface BoardChecks {
+  /** The share of the rows that counts as the top, and as the bottom. */
+  readonly depth_band_share: number;
+  /** How many rocks, from the first, are "mostly" at the top (Q15, Q29). */
+  readonly top_rocks: number;
+  /** How many rocks, from the last, the board "goes down to" (Q15). */
+  readonly bottom_rocks: number;
+  /** "Mostly" is more than this share. */
+  readonly mostly_share: number;
+  /** "Typically" is at least this share. */
+  readonly typical_share: number;
+  /** "From time to time" is no more than this share of nuggets, and not none. */
+  readonly touching_share_max: number;
+  /** Boards in a batch. */
+  readonly report_boards: number;
+}
+
+/** What the board page offers to try. None of it is a decision. */
+export interface BoardPage {
+  readonly width_candidates: readonly number[];
+  readonly height_candidates: readonly number[];
+  readonly height_start: number;
+  /** How tall a hex is drawn, as a share of a regular one's height. */
+  readonly hex_height_shares: readonly number[];
+  readonly nugget_spacing_candidates: readonly number[];
+  readonly layer_spread_candidates: readonly number[];
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
- * that what Andrei decided and what the code added cannot be confused. The
- * board generator's inner knobs will be the first (phase 1).
+ * that what Andrei decided and what the code added cannot be confused.
  */
-export type EngineeringConfig = Readonly<Record<string, never>>;
+export interface EngineeringConfig {
+  readonly boardgen: BoardgenKnobs;
+  readonly board_checks: BoardChecks;
+  readonly board_page: BoardPage;
+}
 
 export interface Config {
   readonly game: GameConfig;

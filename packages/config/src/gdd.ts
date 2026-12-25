@@ -35,6 +35,13 @@ export const GDD_ROWS: readonly GddRow[] = [
   },
   {
     part: 'game',
+    parameter: 'Columns that sit half a hex lower',
+    value: 'not decided; it matters only if `board_width` is odd',
+    source: 'Q17, Q41',
+    keys: ['lower_columns'],
+  },
+  {
+    part: 'game',
     parameter: '`n_rock_types`',
     value: '7: sand, clay, ice, limestone, slate, granite, basalt',
     source: '¶1, Q13, Q26, Q29',

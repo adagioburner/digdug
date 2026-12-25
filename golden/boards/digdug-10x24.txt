@@ -1,0 +1,52 @@
+# The board for the seed "digdug", 10 wide and 24 deep, the even columns lower.
+# 26 nuggets, 25 clusters, made in 1 attempt.
+# A size to look at, not a decision (Q13, Q41). How to read it: docs/ARCHITECTURE.md.
+
+sa    cl    Au    sa    sa
+   Au    cl    sa    sa    Au
+sa    cl    cl    sa    sa
+   Au    cl    sa    sa    cl
+sa    ic    ic    sa    sa
+   ic    ic    sa    sa    cl
+sa    ic    ic    Au    ic
+   Au    ic    sa    ic    ic
+cl    ic    ic    ic    ic
+   ic    ic    cl    ic    ic
+cl    ic    ic    ic    Au
+   ic    ic    cl    ic    ic
+cl    sa    cl    ic    ic
+   sa    sa    cl    li    li
+Au    sa    Au    li    li
+   sa    sa    ic    li    li
+ic    sa    ic    li    Au
+   sa    sa    ic    li    li
+ic    Au    ic    li    li
+   ic    ic    Au    li    li
+li    li    li    sl    ic
+   li    li    sl    sl    Au
+sl    sl    li    sl    ic
+   sl    li    sl    sl    ic
+sl    Au    li    sl    ic
+   sl    li    Au    sl    ic
+sl    sl    li    gr    Au
+   sl    li    gr    gr    gr
+li    li    li    sl    gr
+   li    Au    sl    sl    gr
+Au    gr    gr    sl    gr
+   gr    gr    sl    sl    gr
+sl    gr    gr    sl    gr
+   gr    gr    sl    Au    gr
+sl    gr    gr    ba    gr
+   gr    gr    ba    ba    gr
+Au    gr    Au    ba    sl
+   sl    gr    ba    ba    sl
+sl    sl    ba    ba    sl
+   sl    ba    ba    ba    sl
+sl    sl    ba    sl    sl
+   sl    ba    Au    sl    Au
+sl    gr    ba    sl    ba
+   Au    ba    sl    ba    ba
+gr    gr    gr    sl    ba
+   gr    gr    sl    ba    ba
+gr    gr    gr    ba    Au
+   gr    gr    Au    ba    ba

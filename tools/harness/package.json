@@ -6,6 +6,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
-    "@digdug/config": "workspace:*"
+    "@digdug/boardgen": "workspace:*",
+    "@digdug/config": "workspace:*",
+    "@digdug/core": "workspace:*"
   }
 }

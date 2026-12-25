@@ -8,6 +8,7 @@ import { ROCK_TYPES } from './vocabulary.ts';
 export const GAME_CONFIG: GameConfig = {
   board_width: { not_decided: true, question: 'Q13', first_to_try: 10 },
   board_height: { not_decided: true, question: 'Q13' },
+  lower_columns: { not_decided: true, question: 'Q41' },
   n_rock_types: 7,
   rock_types: ROCK_TYPES,
   n_tools_max: 3,

@@ -33,8 +33,8 @@ export class NotDecidedError extends Error {
 
 /**
  * The value of `part[key]`. A number that is not decided has no default: this
- * throws and names its question. To try a candidate, pass a copy of the part
- * with that row replaced.
+ * throws and names its question. To try a candidate, pass a copy with that row
+ * replaced (`withGameValues`).
  */
 export function read<Part extends object, Key extends keyof Part & string>(
   part: Part,

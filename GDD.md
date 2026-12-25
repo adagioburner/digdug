@@ -201,6 +201,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 |---|---|---|
 | `board_width` | not fixed yet: fits comfortably on a phone screen with hexes still clickable; 10 to try first | ¶1, Q13, Q17 |
 | `board_height` | not a number yet: deep enough for a game of 10 to 15 rounds | ¶1, Q13 |
+| Columns that sit half a hex lower | not decided; it matters only if `board_width` is odd | Q17, Q41 |
 | `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
 | `n_tools_max` | 3 | ¶2, Q13 |
 | `starting_money` | 50 | ¶4, Q28 |
