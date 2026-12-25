@@ -2,7 +2,7 @@
 
 Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). No rule here is implemented yet; the numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). The board of §2 is built and can be looked at on the site, no other rule is yet, and the numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -46,9 +46,15 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q15] Which rock types are more common changes with depth: "it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt."
 
+[INFERRED Q15, Q26, Q29] "Mostly" is read as more than half: at the top of the board, sand, clay and ice, which took sandstone's place, are together more than half of the rock, and at the bottom granite and basalt are. Each rock lies deeper on average than the one before it in the order below.
+
 [SOURCE chat, 2026-12-25, Q15] Clusters "should be big enough to typically block a quarter to half width, though it should still be possible to dig around them."
 
+[INFERRED Q15] A cluster is a group of hexes of one rock, each touching another of the group. The width it blocks is the number of columns it stands in, and "typically" is counted by how much of the rock is in clusters of that width, not by how many clusters there are. "Possible to dig around them" is read as a rule every board keeps: no cluster reaches from one side of the board to the other.
+
 [SOURCE chat, 2026-12-25, Q15] Gold nuggets are common, "about 2-4 hexes apart on average". The aim: "There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game."
+
+[INFERRED Q15] The distance is counted in steps from a hex to one it touches, so two nuggets that touch are 1 apart. It is measured from each nugget to the nearest other one, and the average of those is what lies between 2 and 4.
 
 [SOURCE chat, 2026-12-25, Q26] The seven rock types, from the top down: sand, clay, ice, limestone, slate, granite, basalt. Sand, clay, granite and basalt are Andrei's. Limestone and slate, and their place in the order, were chosen by Claude at his request ("Please improvise") and are his to change.
 
@@ -57,6 +63,10 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [SOURCE chat, 2026-12-25, Q29] The rock types need seven textures "that would be easy to tell apart, by color and pattern".
 
 [SOURCE chat, 2026-12-25, Q27] Nuggets may touch each other "from time to time".
+
+[INFERRED Q27] How far apart nuggets are does not depend on depth. Andrei was asked whether they should lie closer together deeper down, and answered only that they may touch.
+
+[OPEN Q45] Whether a nugget may lie in the top row. Until it is answered they can, since nothing says otherwise.
 
 [SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
 
@@ -195,7 +205,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 ## 9. Configuration Parameters
 
-Every number lives in the config, never inline in the code. Names in `code` are Andrei's; the rows without one are numbers he gave without naming them.
+Every number lives in the config, never inline in the code. Names in `code` are Andrei's; the rows without one are numbers he gave without naming them, except the columns that sit lower, which are a choice he has not made yet.
 
 | Parameter | Value | Source |
 |---|---|---|

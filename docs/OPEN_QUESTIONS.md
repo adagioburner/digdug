@@ -6,11 +6,11 @@ When a question is answered, its heading is struck through and gains the answer 
 
 **Answered:** Q1 to Q32 and Q34 to Q40, all on 2026-12-25. **Withdrawn:** Q42.
 
-**Outstanding: 4.** Q33, how the computer chooses its move; Q41, from the answer to Q17; and Q43 and Q44, from the answers to Q30 and Q31. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 5.** Q33, how the computer chooses its move; Q41, from the answer to Q17; Q43 and Q44, from the answers to Q30 and Q31; and Q45, raised by building the board. None stops the building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
-| The board is finished (phase 1) | [Q41](#q41), which matters only if `board_width` is odd |
+| The board is finished (phase 1) | [Q41](#q41), which matters only if `board_width` is odd; [Q45](#q45). Both can be answered by looking at the board page |
 | The first game screens (phase 3) | [Q43](#q43) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
@@ -520,7 +520,7 @@ GDD §2, from Q17. Every other column sits half a hex lower than its neighbours.
 - A: The even columns sit lower, so the first column is a high one.
 - B: The odd columns sit lower, so the first column is a low one.
 
-With an even `board_width` the two are mirror images and nothing depends on the choice. That includes 10, the width to try first (Q17). With an odd one they differ: under A both edge columns are high ones, under B both are low ones. Nothing has to be answered now: if the width ends up odd, the board page of phase 1 shows both, for Andrei to pick by looking.
+With an even `board_width` the two are mirror images and nothing depends on the choice. That includes 10, the width to try first (Q17). With an odd one they differ: under A both edge columns are high ones, under B both are low ones. Nothing has to be answered now: if the width ends up odd, the board page of phase 1 shows both, for Andrei to pick by looking. It does: with 9 or 11 across, the page has a switch between a high and a low first column.
 
 This question was withdrawn at 19:38 UTC, when Q17 changed to points up, and reopened at 19:48, when it changed back. It has not been answered.
 
@@ -560,3 +560,18 @@ GDD §11.5, from Q31.
 - If the player had already dug or bought something in that turn: does the computer carry on from there, keeping what was done?
 
 Needed before online play (phase 6).
+
+---
+
+## I. Raised by building the board
+
+<a id="q45"></a>
+### Q45. May a nugget lie in the top row?
+
+GDD §2 and §5. Q15 asked whether nuggets can be anywhere or only below some depth, and the answer did not say. Nothing rules it out, so on the boards made now nuggets can be anywhere. A board 10 across has two in the top row on average, and one board in 25 has none (200 boards measured). Such a nugget can be collected on the very first turn, by clearing any hex beside it.
+
+- A: Yes, anywhere. This is how boards are made now.
+- B: Not in the top row.
+- C: Only below some depth. How deep?
+
+Andrei wants "enough gold nuggets for everyone to be able to get at least one each turn" (Q15); B and C would leave fewer within reach of the first turns.

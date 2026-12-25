@@ -1,5 +1,13 @@
 import { formatBoardReport, generateBatch, generateBoardWithAttempts, gridOf, reportOnBatch } from '@digdug/boardgen';
-import { type Config, DEFAULT_CONFIG, isNotDecided, LOWER_COLUMNS, type LowerColumns, withGameValues } from '@digdug/config';
+import {
+  type Config,
+  DEFAULT_CONFIG,
+  isNotDecided,
+  LOWER_COLUMNS,
+  type LowerColumns,
+  NotDecidedError,
+  withGameValues,
+} from '@digdug/config';
 import { boardToText, nuggets } from '@digdug/core';
 
 /**
@@ -20,18 +28,18 @@ Both take, until these are decided:
 class UsageError extends Error {}
 
 function main([command, ...args]: readonly string[]): void {
+  if (command !== 'board' && command !== 'batch') throw new UsageError(`there is no command “${command ?? ''}”`);
   const config = configFrom(args);
   const [given] = args.filter((arg) => !arg.startsWith('--'));
   if (command === 'board') printBoard(given ?? 'digdug', config);
-  else if (command === 'batch') printReport(wholeNumber(given ?? String(config.engineering.board_checks.report_boards)), config);
-  else throw new UsageError(`there is no command “${command ?? ''}”`);
+  else printReport(wholeNumber(given ?? String(config.engineering.board_checks.report_boards)), config);
 }
 
 function printBoard(seed: string, config: Config): void {
   const { board, attempts } = generateBoardWithAttempts(seed, config);
   const gold = nuggets(board).length;
   print(`# seed ${seed}, ${board.width} wide and ${board.height} deep, the ${board.lowerColumns} columns lower`);
-  print(`# ${gold} nuggets; made in ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}`);
+  print(`# ${gold} ${gold === 1 ? 'nugget' : 'nuggets'}; made in ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}`);
   print(boardToText(board));
 }
 
@@ -67,15 +75,16 @@ function wholeNumber(text: string): number {
 }
 
 function print(text: string): void {
-  process.stdout.write(`${text}\n`);
+  process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
 }
 
 try {
   main(process.argv.slice(2));
 } catch (error) {
-  // A mistake in the asking, or a number that is still a question: say it in a
-  // line, without a stack trace.
-  if (!(error instanceof UsageError) && !(error instanceof Error && 'question' in error)) throw error;
+  // A mistake in the asking, a size no board can have, or a number that is still
+  // a question: say it in a line, without a stack trace.
+  const expected = [UsageError, RangeError, NotDecidedError].some((kind) => error instanceof kind);
+  if (!expected || !(error instanceof Error)) throw error;
   process.stderr.write(`${error.message}\n\n${USAGE}`);
   process.exitCode = 2;
 }

@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phase 0 is built. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phase 0 is built, and so is phase 1 but for one thing: Andrei has still to choose `board_width`, on the board page. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -13,7 +13,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 | Phase | What lands | What Andrei can look at | Waits for |
 |---|---|---|---|
 | [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | Nothing: built |
-| [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Phase 0 |
+| [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Nothing: built. `board_width` waits for Andrei |
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Phase 1 |
 | [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43 |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
@@ -87,7 +87,7 @@ Small, and everything after it reports into it. Its detailed plan is [`plans/PHA
 
 All seven items. Where it differs from the list above or from the detailed plan, or adds to them:
 
-- **The page also lists every number of GDD §9** beside the value the code holds, so the numbers can be checked on a phone. Phase 1 replaces it with the board page.
+- **The page also lists every number of GDD §9** beside the value the code holds, so the numbers can be checked on a phone. Phase 1 folded that list away under the board page.
 - **A test ties the config to the GDD.** It reads §9 out of `GDD.md` and fails when a row and the config differ.
 - **The type check is four programs, not three.** With the tests in the same program as the packages, Vitest's own types let a package use Node unnoticed. The tests now have a program of their own.
 - **A deploy proves itself.** The workflow opens the new address and looks for the commit it has just built before it posts the link.
@@ -114,6 +114,18 @@ Delivers a board that is reproducible from `(seed, config)`, and the means to ju
 **Tests:** the same seed gives the same board; every aim of item 3 holds across a batch of seeds; the reference board.
 
 **Done when:** any seed draws its board on the preview site, the batch numbers meet the aims, and `board_width` has a number.
+
+### What actually landed
+
+Its detailed plan is [`plans/PHASE_1.md`](./plans/PHASE_1.md), and [`ARCHITECTURE.md`](./ARCHITECTURE.md) says how a board is made and measured. All six items are built. `board_width` has no number yet: that is Andrei's to say, from his phone. Where it differs from the plans, or adds to them:
+
+- **The aims are met with room to spare.** Over 200 boards of 10 by 24: sand, clay and ice are 89.5% of the rock in the top quarter, and granite and basalt 59.7% in the bottom one; 91.7% of the rock is in clusters a quarter to half as wide as the board; nuggets are 2.9 steps from the nearest other on average, and 4.6% of them touch one. The whole report is [`golden/boards/report-10x24.txt`](../golden/boards/report-10x24.txt). The same checks hold at every width from 8 to 12.
+- **A hex is held as one number,** with its column and row read from it, where the detailed plan had both forms of every function.
+- **The width switch stays at the top of the screen** while the board is scrolled, so widths can be compared where they are being looked at.
+- **The page says how many pixels a hex takes on the screen it is on.** At 10 across, on a phone 360 wide, that is 45 by 39.
+- **The seven textures can be told apart without colour,** by their patterns alone. That was looked at with Chromium's simulation of colour blindness.
+- **What phase 0's page showed is still there,** folded away at the bottom: the commit, and every number, now with the code's own numbers under Andrei's.
+- **One new question came of it,** [Q45](./OPEN_QUESTIONS.md#q45): whether a nugget may lie in the top row.
 
 ---
 
@@ -236,11 +248,17 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
-Nothing is needed to start phases 1 and 2. One thing is his to do when he likes: make the Typecheck and Test checks required on main, in the repository's settings (§5).
+Three things, all of them on the board page, and none of which stops phase 2:
+
+- **`board_width`**: which of 8 to 12 across is right on his phone. If it is odd, which first column looks right ([Q41](./OPEN_QUESTIONS.md#q41)).
+- **Whether the boards and the textures look right.**
+- **Whether a nugget may lie in the top row** ([Q45](./OPEN_QUESTIONS.md#q45)).
+
+And one thing is his to do when he likes: make the Typecheck and Test checks required on main, in the repository's settings (§5).
 
 The plan was agreed on 2026-12-25 by merging its pull request. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
 
-Four questions are open, and each waits for its phase: which columns sit lower (Q41), the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
+The other questions that are open each wait for their phase: the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
 
 The register's first table says which phase needs which.
 

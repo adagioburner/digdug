@@ -20,7 +20,7 @@ tools/
 golden/       Committed reference outputs.
 ```
 
-After phase 0, `config` is complete, `core` holds the random number generator, `web` a first page, `server` its settings, and `harness` two tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
+After phase 1, `config` is complete, `core` has the random number generator, the hex grid and the board, `boardgen` makes and measures boards, `web` has the board page, `server` its settings, and `harness` the commands that print boards and two tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
 
 ## The five rules
 
@@ -40,11 +40,11 @@ Each comes from the project's rules.
 |---|---|
 | `game` | The first table of GDD §9: the game itself |
 | `play` | The second table of GDD §9: who plays and how |
-| `engineering` | Numbers the code needs for itself. Empty so far; the board generator's are the first. |
+| `engineering` | Numbers the code needs for itself, in three groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try |
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
-**A number that is not decided** is held as `{ not_decided: true, question: 'Q13' }`. `read(DEFAULT_CONFIG.game, 'board_width')` returns a number once there is one, and until then throws an error naming the question. The type of `board_width` does not let code use it as a number without `read`. To try a candidate, pass a copy of the part with that one value replaced. Three are waiting today: `board_width`, `board_height` and `excavator_pictures`.
+**A number that is not decided** is held as `{ not_decided: true, question: 'Q13' }`. `read(DEFAULT_CONFIG.game, 'board_width')` returns a number once there is one, and until then throws an error naming the question. The type of `board_width` does not let code use it as a number without `read`. To try a candidate, take a copy with it in place: `withGameValues(DEFAULT_CONFIG, { board_width: 9 })`. Four are waiting today: `board_width`, `board_height`, `lower_columns`, which is a choice and not a number, and `excavator_pictures`.
 
 **The config and the GDD cannot drift apart.** `GDD_ROWS` (`packages/config/src/gdd.ts`) holds the rows of §9 word for word, each with the values that carry it. A test in `tools/harness` reads `GDD.md` and fails when a row differs. So changing a number takes one pull request with three edits: the GDD, the value, and the row.
 
@@ -55,6 +55,48 @@ Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_roc
 `golden/rng/` holds its stream for the seed `digdug`.
 
 **The scan for rule 2** is in `tools/harness/src/purity.ts`. It reads every file under `packages/`, tests included, and reports any use of `Math.random`, `Date`, `performance`, `crypto`, `setTimeout`, `setInterval` or `globalThis` in the code, with its file and line. Comments and quoted text may name them.
+
+## `core`: the hex grid and the board
+
+**The grid** (`hex.ts`) has flat sides up (Q17): straight columns, every other one half a hex lower. A hex is held as one number, its id, `row * width + column`, with columns counted from the left and rows from the top of each column, both from 0. What people read counts from 1. A `Grid` is a width, a height and which columns are lowered (Q41), and it gives the hexes a hex touches, the steps between two hexes, every hex within some steps, the surface, and where a hex's middle is drawn. The tests check touching against the drawing and distance against walking, for even and odd widths with either columns lowered.
+
+**The board** (`board.ts`) is a grid and what each hex holds: one of the seven rocks, or a nugget. It carries its own shape, so whoever is sent a board needs nothing else to read it. Nothing in it changes during play; what has been cleared will belong to the state of a game.
+
+**As text,** each row of hexes takes two lines, the high columns on the first and the lowered ones on the second. A rock is the first two letters of its name and a nugget is `Au`:
+
+```
+sa    cl    Au
+   sa    cl    ic
+```
+
+A hex touches the hexes two lines above and below it, and the four beside it on the lines just above and just below. `boardFromText` reads the same text back, which is how tests write small boards by hand.
+
+## `boardgen`: how a board is made
+
+`generateBoard(seed, config)` makes the board for a seed in three steps, each drawing from a stream of its own, so that a change to one step cannot move the others.
+
+1. **Nuggets** (`scatter.ts`). Every hex is tried once, in shuffled order, and becomes a nugget if every nugget already placed is `nugget_spacing` steps away. A spacing between two whole numbers is met by each nugget drawing one or the other. A small chance for each hex, `nugget_stray_chance`, of a nugget that ignores the spacing is what lets two touch (Q27).
+2. **Clusters** (`clusters.ts`). Starting hexes are scattered through the rock in the same way, and clusters then grow from all of them at once, one hex drawn at random at a time. Each draws the most columns it may stand in, from a quarter to half of the board's, and may be no taller than that either, so that clusters are round and not veins. Rock that no cluster could take starts small clusters of its own.
+3. **Rocks** (`rocks.ts`). Each rock has a home depth, spread evenly down the board in their order, and each cluster draws its rock by a bell curve, `layer_spread` wide, around the depth it lies at. No cluster takes the rock of one it touches, so clusters never merge into wider ones. They choose from the top down: chosen in any order, a late cluster near the top could find every rock of the top taken around it, and end up as slate.
+
+The board is then checked against two hard rules, and made again from the seed's next stream if it breaks one: no cluster reaches from side to side, and there is rock and at least one nugget. With seven rocks no board has yet needed a second attempt. With only the first three, three boards in ten would: too few rocks to keep touching clusters apart.
+
+**The report** (`report.ts`) measures a batch of boards against Andrei's aims for them. How each aim is read is in GDD §2, marked `[INFERRED]`. The thresholds are the code's own, in `board_checks`, and are not Andrei's numbers: "the top" and "the bottom" are a quarter of the rows each; "mostly" is more than half; "typically" is at least half; "from time to time" is some nuggets but no more than a tenth. The tests hold every check at each width from 8 to 12, at the shallowest and the deepest board the page offers, with either columns lowered, 200 boards each.
+
+`golden/boards/` holds one board, and the report on 200.
+
+**From the command line,** Node runs the tools as they are:
+
+```sh
+pnpm board kodami --height=24 --width=9 --lower=odd   # one board, as text
+pnpm board:batch --height=24                          # the report on 200 boards
+```
+
+The height has to be given, since nothing about it is decided; the others start from what is there to try first.
+
+## `web`: the board page
+
+It draws any seed's board as SVG, with one element for each hex that says its column, its row and what it holds, and the choices about the board that are Andrei's to make by looking. The board is behind one component, `BoardView`, that draws and reports taps and knows nothing of the rules; the textures are in `textures.tsx`. Everything the page counts comes from `boardgen`. Its settings are in the address, so a board can be sent as a link.
 
 ## From a commit to a page
 
