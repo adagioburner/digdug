@@ -12,7 +12,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 
 | Phase | What lands | What Andrei can look at | Waits for |
 |---|---|---|---|
-| [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | This plan agreed, two Cloudflare secrets |
+| [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | This plan agreed |
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Phase 0 |
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Phase 1 |
 | [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q30, Q34, Q35, Q18 |
@@ -96,7 +96,7 @@ Phase 0 moves §3 and §4 into `docs/STACK.md` and `docs/ARCHITECTURE.md` as agr
 
 - **Every pull request gets its own preview site**, with the link posted on the pull request. **Merging to main updates the live site.** Both exist from phase 0, before there is a game: each phase adds what can be seen there.
 - **How.** Cloudflare's Worker Previews, released in September 2026, give each pull request its own address and, once there is a server, its own accounts and stored games, so two open pull requests share nothing. AdventureGame predates them and uses one preview site shared by all pull requests; that is the fallback if previews are not available on Andrei's Cloudflare plan, which phase 0 checks. ([Previews](https://developers.cloudflare.com/workers/previews/), [what each preview keeps to itself](https://developers.cloudflare.com/workers/previews/resources/), [the GitHub workflow](https://developers.cloudflare.com/workers/previews/automation-examples/).)
-- **What it needs from Andrei:** the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets on this repository, as he set on AdventureGame's. Until they are there, the workflow says so and deploys nothing, and pages come to the thread instead.
+- **What it needs from Andrei:** the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets on this repository, as he set on AdventureGame's. He added both on 2026-12-25 and showed the settings page listing them; that they work is proven by the first preview deploy, in phase 0. If a deploy cannot run, the workflow says so and deploys nothing, and pages come to the thread instead.
 - **Reference files read on GitHub.** A board and a whole game are committed as text, one hex row or one turn per line, so they render on a pull request's Files tab.
 - **Numbers come to the thread.** When a question can only be answered by running something (how many rounds does a game last, how wide are the clusters), running it is the implementer's job and the answer is posted, with the machine it ran on where that matters.
 - **Two checks, Typecheck and Test,** run on every pull request and on main. Making them required on main is a repository setting only Andrei can change.
@@ -115,7 +115,7 @@ Small, and everything after it reports into it.
 6. The deploy workflow of §5, proven with a placeholder page that names the commit it was built from.
 7. `docs/STACK.md` and `docs/ARCHITECTURE.md`, and a README that says how to look at the work.
 
-**Waits for:** this plan agreed, and the two secrets.
+**Waits for:** this plan agreed. The two secrets are set.
 
 **Done when:** a pull request shows two green checks and a preview link that opens on a phone, and merging it updates the live address.
 
@@ -263,9 +263,8 @@ Named so the plan is not read as having forgotten them. None is decided, so none
 To start phase 0:
 
 1. Agree this plan, or say what to change. Merging its pull request is taken as agreeing it.
-2. Add the two Cloudflare secrets to this repository (§5).
 
-Nothing else is needed for phases 0 to 2. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25.
+Nothing else is needed for phases 0 to 2. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
 
 Everything else can wait for its phase. The register's first table says which.
 
