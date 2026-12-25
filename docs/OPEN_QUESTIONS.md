@@ -1,0 +1,307 @@
+# Open Questions
+
+Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing here has been settled by picking something reasonable. The lettered options are there to make answering quick, and any other answer is fine.
+
+When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
+
+**Answered:** Q1 to Q15, Q20 to Q24 and Q26 to Q29, all on 2026-12-25.
+
+**Outstanding: 5,** none of them needed before a game can be tried out: Q16 to Q19 and Q25.
+
+**A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.
+
+---
+
+## A. How the game plays: all answered
+
+Andrei answered Q1 to Q12 in one message, 2026-12-25 at 16:14 UTC, quoted here in full and cited below as "the answers":
+
+> 1a 2a 3a 4a, but hiding some far parts of the board can be an option later 5a 6b, though I'm not sure if we will allow this situation 7a 8a, we may introduce a cap later, but I think having excavators of limited capacity will be enough 9a 10a 11 yes 12a, hopefully one can always dig out a nugget by using everyone's tools, especially in the endgame when tools are plenty,  and still turn a profit.
+
+<a id="q1"></a>
+### Q1. ~~How much can a player dig in one turn?~~ **Answered 2026-12-25: each of their own tools once, plus each of everyone else's tools once if they pay; no other cap**
+
+GDD §4. The rules say each tool can be used once during each player's turn, and give no other limit.
+
+- A: As much as they like: each of their own tools once, plus each of everyone else's tools once if they pay.
+- B: There is also a cap on digs per turn.
+
+**Answered:** A ("1a"). Follow-up: [Q20](#q20).
+
+<a id="q2"></a>
+### Q2. ~~Which sides of the board are the surface?~~ **Answered 2026-12-25: the top edge only**
+
+GDD §4.
+
+- A: The top edge only.
+- B: All four sides.
+
+**Answered:** A ("2a").
+
+<a id="q3"></a>
+### Q3. ~~Does an excavator have a place on the board?~~ **Answered 2026-12-25: no, any player can dig any exposed hex anywhere**
+
+GDD §3.
+
+- A: No. Any player can dig any exposed hex anywhere.
+- B: Yes. It stands somewhere and has to move.
+
+**Answered:** A ("3a").
+
+<a id="q4"></a>
+### Q4. ~~Can players see the whole board from the start?~~ **Answered 2026-12-25: yes, all rocks and all nuggets; hiding far parts may be an option later, not decided**
+
+GDD §2.
+
+- A: Yes, all rocks and all nuggets.
+- B: Rocks yes, but nuggets are hidden until reached.
+- C: Only the exposed hexes; the rest is hidden.
+
+**Answered:** A, "but hiding some far parts of the board can be an option later". The option is recorded in the GDD as not decided.
+
+<a id="q5"></a>
+### Q5. ~~Is the 1 coin paid per dig, or once per turn?~~ **Answered 2026-12-25: per dig**
+
+GDD §4.
+
+- A: 1 coin for each dig with someone else's tool.
+- B: 1 coin per excavator per turn, then any of its tools.
+
+**Answered:** A ("5a"). Follow-up: [Q21](#q21).
+
+<a id="q6"></a>
+### Q6. ~~What happens to a nugget's hex once it is collected?~~ **Answered 2026-12-25: it becomes empty and any nugget touching it is collected too, along a chain; whether nuggets may touch at all is not settled (Q15)**
+
+GDD §5.
+
+- A: It becomes empty and exposes the hexes around it.
+- B: It becomes empty, and any nugget touching it is collected too, and so on along a chain.
+- C: Something else.
+
+**Answered:** B, "though I'm not sure if we will allow this situation". Whether nuggets may touch stays open under [Q15](#q15). Follow-up: [Q22](#q22).
+
+<a id="q7"></a>
+### Q7. ~~When do market prices drop?~~ **Answered 2026-12-25: after every player's turn**
+
+GDD §6.
+
+- A: After every player's turn.
+- B: Once per round, when everyone has had a turn.
+
+**Answered:** A ("7a"). Follow-up: [Q23](#q23).
+
+<a id="q8"></a>
+### Q8. ~~How many tools can a player buy in one turn, and can they use them at once?~~ **Answered 2026-12-25: any number, usable the same turn; a cap may come later, not decided**
+
+GDD §6.
+
+- A: Any number, usable the same turn.
+- B: One per turn, usable the same turn.
+- C: Usable only from the next turn.
+
+**Answered:** A, "we may introduce a cap later, but I think having excavators of limited capacity will be enough". No cap is decided.
+
+<a id="q9"></a>
+### Q9. ~~How do players choose their starting tool?~~ **Answered 2026-12-25: free, any type, and two players may choose the same**
+
+GDD §3.
+
+- A: Free, any type, and two players may choose the same.
+- B: Free, but each player must choose a different type.
+
+**Answered:** A ("9a").
+
+<a id="q10"></a>
+### Q10. ~~What happens to a tool a player gets rid of?~~ **Answered 2026-12-25: it is gone, for nothing**
+
+GDD §6.
+
+- A: It is gone, for nothing.
+- B: The player gets some money back.
+- C: It goes to the market.
+
+**Answered:** A ("10a").
+
+<a id="q11"></a>
+### Q11. ~~Can there be two tools for the same rock?~~ **Answered 2026-12-25: yes, on one excavator and on the market**
+
+GDD §3 and §6.
+
+- On one excavator, which would dig that rock twice a turn: yes or no?
+- On the market at the same time: yes or no?
+
+**Answered:** "11 yes", read as yes to both parts. Follow-up: [Q24](#q24).
+
+<a id="q12"></a>
+### Q12. ~~What if nuggets are left but nobody digs?~~ **Answered 2026-12-25: the game ends when everyone passes in a row, and the most money wins**
+
+GDD §7.
+
+- A: The game ends when everyone passes in a row, and the most money wins.
+- B: A player who can dig must dig.
+- C: Something else.
+
+**Answered:** A, "hopefully one can always dig out a nugget by using everyone's tools, especially in the endgame when tools are plenty, and still turn a profit". That a player may pass their turn follows from A and is marked `[INFERRED]` in the GDD.
+
+---
+
+## B. Numbers and the board
+
+### Q13. ~~What are the starting numbers?~~ **Answered 2026-12-25: 2 to 6 players; a board as wide as fits comfortably on a phone with hexes still clickable, and deep enough for 10 to 15 rounds; `n_tools_max` 3; `market_size` 5; `n_rock_types` 7; `starting_money` not given (Q28)**
+
+Andrei, 2026-12-25 at 17:45 UTC: *"number of players: 2 to 6, board_width: so it fis comfortably into the screen of a phone, eith hexes still clickable, and depth enough to work for a 10-15 round game, tools_max: let's start with 3, and market size of 5. n_rock_types can start at 7. We will probably change all these numbers but we need to start with something"*.
+
+The board's width and height are given as aims, not numbers. The numbers have to come from measuring: a width from a phone mock-up, a depth from played-out games, both for Andrei to confirm. The question as asked:
+
+GDD §1 and §9. These are only first values to try, and live in the config.
+
+- Players in a game, fewest and most
+- `board_width` and `board_height`
+- `n_rock_types`
+- `n_tools_max`
+- `starting_money`
+- `market_size`
+
+### Q14. ~~What happens on a tie, and do tools count at the end?~~ **Answered 2026-12-25: a tie is a shared victory; whether tools count is Q25**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*. The part about tools was not answered and is now [Q25](#q25).
+
+GDD §7. The goal mentions only money.
+
+- A: Shared victory, and tools are worth nothing.
+- B: A tie-break. Which?
+
+<a id="q15"></a>
+### Q15. ~~How is the board filled?~~ **Answered 2026-12-25: rock types change with depth, from mostly sand, clay and sandstone down to granite and basalt; clusters typically block a quarter to half of the width and can still be dug around; nuggets are about 2 to 4 hexes apart on average and pay 5 coins, not 10**
+
+Andrei, 2026-12-25 at 17:40 UTC:
+
+> Let us change which rock types are more common with depth; it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt.The clusters should be big enough to typically block a quarter to half width, though it should still be possible to dig around them.
+> There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game. So let us change the payout for each one to 5, and make them common enough, about 2-4 hexes apart on average.
+
+The payout of 5 replaces the 10 of his rules message. Market prices were not mentioned and still start at 10. Follow-ups: [Q26](#q26) and [Q27](#q27). The question as asked:
+
+GDD §2.
+
+- How many nuggets, or what share of the hexes?
+- Can nuggets be anywhere, or only below some depth? May they touch each other?
+- Is every rock type equally common?
+- How big is a typical cluster of one rock: a few hexes, or large areas?
+
+---
+
+## C. Can wait
+
+### Q16. Who plays, and how?
+
+GDD §1. Andrei has said "online multiplayer" (project chat, 2026-12-25).
+
+- Computer players: yes or no?
+- Several people on one device: yes or no?
+- Is there a time limit on a turn, or can a game run over days?
+- Who goes first?
+
+### Q17. Which way do the hexes point?
+
+GDD §2. With points up, rows are straight and columns zigzag. With flat sides up, columns are straight and rows zigzag, so the top edge is uneven.
+
+- A: Points up.
+- B: Flat sides up.
+
+### Q18. Is Digdug the game's name, or a working title?
+
+GDD §1. Dig Dug is also the name of a well-known Namco arcade game.
+
+### Q19. Are the possible additional rules in the first version?
+
+GDD §8. Excavators of different size, and lava hexes.
+
+- A: Leave both out until the basic game works.
+- B: Include one or both. Prices, sizes and how lava refills would then need rules.
+
+---
+
+## D. Follow-ups to the answers
+
+Small points the answers left open.
+
+<a id="q20"></a>
+### Q20. ~~If someone uses my tool on their turn, can I still use it on mine?~~ **Answered 2026-12-25: yes**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*.
+
+GDD §4, from Q1. "One tool can be used only once during each player's turn" suggests yes: the limit starts again every turn.
+
+<a id="q21"></a>
+### Q21. ~~Can an owner refuse to let others use their excavator?~~ **Answered 2026-12-25: no**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*.
+
+GDD §4, from Q5. The rules mention no permission, which suggests no.
+
+<a id="q22"></a>
+### Q22. ~~Does clearing one hex next to two nuggets collect both?~~ **Answered 2026-12-25: yes**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*.
+
+GDD §5, from Q6. The wording suggests yes, for 20 coins.
+
+<a id="q23"></a>
+### Q23. ~~Do all market tools start the game at 10?~~ **Answered 2026-12-25: yes**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*.
+
+GDD §6, from Q7. If so, they all fall together and all reach 0 on the same turn unless bought.
+
+- A: Yes, all at 10.
+- B: Staggered. How?
+
+<a id="q24"></a>
+### Q24. ~~Can a sold tool's replacement be for the same rock?~~ **Answered 2026-12-25: it can**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*. His remark about the player reads as being about a player swapping a tool for one of the same rock, which the rules allow (Q11) and leave to the player.
+
+GDD §6, from Q11. "A different random tool" could mean a tool for a different rock than the one just sold, or simply another tool.
+
+- A: Any rock, the same one included.
+- B: A different rock from the one just sold.
+
+<a id="q25"></a>
+### Q25. Do tools count for anything at the end of the game?
+
+GDD §7, from Q14. The goal mentions only money, which suggests no.
+
+<a id="q26"></a>
+### Q26. ~~Which two rocks join sand, clay, sandstone, granite and basalt?~~ **Answered 2026-12-25: left to Claude; limestone and slate, between sandstone and granite**
+
+Andrei, 2026-12-25 at 17:58 UTC: *"What other common rock types are there? Please improvise."* Chosen: limestone and slate, giving sand, clay, sandstone, limestone, slate, granite, basalt from the top down. The two names and their place are Claude's choice, made because Andrei asked for one, and his to change. The question as asked:
+
+GDD §2, from Q15 and Q13. Andrei named five rocks and then set `n_rock_types` to 7 (the question first asked whether the five were the full list). Which are the other two, and what is the order of all seven from the top down?
+
+<a id="q27"></a>
+### Q27. ~~May nuggets touch, and do they get denser with depth?~~ **Answered 2026-12-25: they may touch from time to time; nothing said on depth, so spacing does not depend on it**
+
+Andrei, 2026-12-25 at 17:58 UTC: *"Yes, let them touch from time to time."* The question as asked:
+
+GDD §2 and §5, from Q6 and Q15. Touching nuggets are collected together in a chain (Q6), and Andrei was not sure the situation would be allowed. "More later in the game" could come from players owning more tools, or from more nuggets deeper down.
+
+- May two nuggets touch: yes or no?
+- Spacing: the same at every depth, or closer together deeper down?
+
+<a id="q28"></a>
+### Q28. ~~What is `starting_money`?~~ **Answered 2026-12-25: 50**
+
+Andrei, 2026-12-25 at 17:58 UTC: *"We can be generous, so people don't feel that their options are limited. Shall we say 50?"* The question as asked:
+
+GDD §3 and §9, from Q13, which gave every other starting value. For scale: a market tool starts at 10 coins, a nugget pays 5, and using someone else's tool costs 1.
+
+<a id="q29"></a>
+### Q29. ~~Does ice replace sandstone or limestone?~~ **Answered 2026-12-25: ice replaces sandstone, in its place: sand, clay, ice, limestone, slate, granite, basalt**
+
+GDD §2, from Q26. Andrei, 2026-12-25 at 18:06 UTC: *"maybe if we use ice instead of sandstone or limestone, it will be easy to draw? We need sevel textures that would be easy to tell apart, bu cilir and pattern"*. The need for seven textures easy to tell apart by color and pattern is recorded in the GDD. Sandstone is the closest in color to sand; limestone is a pale grey near slate and granite.
+
+- A: Ice replaces sandstone, in its place: sand, clay, ice, limestone, slate, granite, basalt.
+- B: Ice replaces limestone: sand, clay, sandstone, ice, slate, granite, basalt.
+- C: Ice goes somewhere else in the order. Where?
+
+**Answered** at 18:08 UTC: *"A sounds good"*.
