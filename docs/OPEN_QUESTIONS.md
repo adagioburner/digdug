@@ -4,9 +4,9 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q12, on 2026-12-25. Five of them left a smaller follow-up open, listed in section D as Q20 to Q24.
+**Answered:** Q1 to Q12, Q14 and Q20 to Q24, all on 2026-12-25.
 
-**Outstanding: 12.** Q13 to Q15 are needed before a full game can be tried out. Q16 to Q19 can wait. Q20 to Q24 are the follow-ups.
+**Outstanding: 7.** Q13 and Q15 are needed before a full game can be tried out. Q16 to Q19 and Q25 can wait.
 
 ---
 
@@ -156,7 +156,9 @@ GDD §1 and §9. These are only first values to try, and live in the config.
 - `starting_money`
 - `market_size`
 
-### Q14. What happens on a tie, and do tools count at the end?
+### Q14. ~~What happens on a tie, and do tools count at the end?~~ **Answered 2026-12-25: a tie is a shared victory; whether tools count is Q25**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*. The part about tools was not answered and is now [Q25](#q25).
 
 GDD §7. The goal mentions only money.
 
@@ -208,25 +210,33 @@ GDD §8. Excavators of different size, and lava hexes.
 
 ## D. Follow-ups to the answers
 
-Small points the answers to Q1 to Q12 left open. Each has a reading the rules' wording suggests; none is decided.
+Small points the answers left open.
 
 <a id="q20"></a>
-### Q20. If someone uses my tool on their turn, can I still use it on mine?
+### Q20. ~~If someone uses my tool on their turn, can I still use it on mine?~~ **Answered 2026-12-25: yes**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*.
 
 GDD §4, from Q1. "One tool can be used only once during each player's turn" suggests yes: the limit starts again every turn.
 
 <a id="q21"></a>
-### Q21. Can an owner refuse to let others use their excavator?
+### Q21. ~~Can an owner refuse to let others use their excavator?~~ **Answered 2026-12-25: no**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*.
 
 GDD §4, from Q5. The rules mention no permission, which suggests no.
 
 <a id="q22"></a>
-### Q22. Does clearing one hex next to two nuggets collect both?
+### Q22. ~~Does clearing one hex next to two nuggets collect both?~~ **Answered 2026-12-25: yes**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*.
 
 GDD §5, from Q6. The wording suggests yes, for 20 coins.
 
 <a id="q23"></a>
-### Q23. Do all market tools start the game at 10?
+### Q23. ~~Do all market tools start the game at 10?~~ **Answered 2026-12-25: yes**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*.
 
 GDD §6, from Q7. If so, they all fall together and all reach 0 on the same turn unless bought.
 
@@ -234,9 +244,16 @@ GDD §6, from Q7. If so, they all fall together and all reach 0 on the same turn
 - B: Staggered. How?
 
 <a id="q24"></a>
-### Q24. Can a sold tool's replacement be for the same rock?
+### Q24. ~~Can a sold tool's replacement be for the same rock?~~ **Answered 2026-12-25: it can**
+
+Andrei, 2026-12-25 at 16:31 UTC: *"20 yes, 21 no, 22 yes, 23 yes, 24 it can but it makes no sense for the player to do it, 14 it's a shared victory"*. His remark about the player reads as being about a player swapping a tool for one of the same rock, which the rules allow (Q11) and leave to the player.
 
 GDD §6, from Q11. "A different random tool" could mean a tool for a different rock than the one just sold, or simply another tool.
 
 - A: Any rock, the same one included.
 - B: A different rock from the one just sold.
+
+<a id="q25"></a>
+### Q25. Do tools count for anything at the end of the game?
+
+GDD §7, from Q14. The goal mentions only money, which suggests no.

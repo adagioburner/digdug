@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12 the same day. Nothing here is implemented, and no tech stack or build plan has been chosen.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q14 and Q20 to Q24 the same day. Nothing here is implemented, and no tech stack or build plan has been chosen.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -67,13 +67,13 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q1] That is the only limit. In one turn a player can use each of their own tools once, plus each of everyone else's tools once if they pay.
 
-[OPEN Q20] Whether a tool someone else used on their turn is still free for its owner's own turn.
+[SOURCE chat, 2026-12-25, Q20] A tool someone else used on their turn can still be used by its owner on the owner's own turn.
 
 [SOURCE ¶2] Players can use their own excavators as well as others'. When you use someone else's excavator, you pay that person 1 coin.
 
 [SOURCE chat, 2026-12-25, Q5] The coin is paid for each dig with someone else's tool.
 
-[OPEN Q21] Whether the owner can refuse.
+[SOURCE chat, 2026-12-25, Q21] The owner cannot refuse.
 
 ---
 
@@ -85,7 +85,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q6] A collected nugget's hex becomes empty, and any nugget touching it is collected too, and so on along a chain. Andrei is "not sure if we will allow this situation": whether nuggets may touch at all is part of [OPEN Q15].
 
-[OPEN Q22] Whether clearing one hex next to two nuggets collects both.
+[SOURCE chat, 2026-12-25, Q22] Clearing one hex next to two nuggets collects both.
 
 ---
 
@@ -111,7 +111,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q11] The market may hold two tools for the same rock at the same time.
 
-[OPEN Q23] Whether all market tools start the game at 10. [OPEN Q24] Whether a sold tool's replacement may be for the same rock as the one just sold.
+[SOURCE chat, 2026-12-25, Q23] All market tools start the game at 10.
+
+[SOURCE chat, 2026-12-25, Q24] A sold tool's replacement may be for the same rock as the one just sold.
 
 ---
 
@@ -125,7 +127,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED Q12] A player may pass their turn.
 
-[OPEN Q14] What happens on a tie, and whether tools count for anything.
+[SOURCE chat, 2026-12-25, Q14] A tie is a shared victory.
+
+[OPEN Q25] Whether tools count for anything at the end.
 
 ---
 
