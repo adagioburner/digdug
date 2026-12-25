@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q14 and Q20 to Q24 the same day. Nothing here is implemented, and no tech stack or build plan has been chosen.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q14, Q15 and Q20 to Q24 the same day. Nothing here is implemented, and no tech stack or build plan has been chosen.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -31,7 +31,13 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶1] Rocks of the same kind tend to cluster.
 
-[OPEN Q15] How strongly rocks cluster, how common each type is, and how many nuggets there are and where they go.
+[SOURCE chat, 2026-12-25, Q15] Which rock types are more common changes with depth: "it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt."
+
+[SOURCE chat, 2026-12-25, Q15] Clusters "should be big enough to typically block a quarter to half width, though it should still be possible to dig around them."
+
+[SOURCE chat, 2026-12-25, Q15] Gold nuggets are common, "about 2-4 hexes apart on average". The aim: "There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game."
+
+[OPEN Q26] Whether sand, clay, sandstone, granite and basalt are the full list of rock types, and their order by depth. [OPEN Q27] Whether nuggets may touch each other, and whether their spacing changes with depth.
 
 [SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
 
@@ -79,11 +85,13 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 ## 5. Gold Nuggets
 
-[SOURCE ¶3] When you reach a gold nugget, that is, clear a hex next to it, you collect it and receive 10 coins.
+[SOURCE ¶3] When you reach a gold nugget, that is, clear a hex next to it, you collect it and receive coins.
+
+[SOURCE chat, 2026-12-25, Q15] The payout for each nugget is 5 coins. This replaces the 10 of ¶3: "let us change the payout for each one to 5".
 
 [INFERRED ¶1, ¶3] No tool digs a nugget: a nugget is not rock, and it is collected by clearing a hex next to it.
 
-[SOURCE chat, 2026-12-25, Q6] A collected nugget's hex becomes empty, and any nugget touching it is collected too, and so on along a chain. Andrei is "not sure if we will allow this situation": whether nuggets may touch at all is part of [OPEN Q15].
+[SOURCE chat, 2026-12-25, Q6] A collected nugget's hex becomes empty, and any nugget touching it is collected too, and so on along a chain. Andrei is "not sure if we will allow this situation": whether nuggets may touch at all is [OPEN Q27].
 
 [SOURCE chat, 2026-12-25, Q22] Clearing one hex next to two nuggets collects both.
 
@@ -157,11 +165,12 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Tools a player starts with | 1 | ¶4 |
 | Fee for using someone else's excavator | 1 coin | ¶2 |
 | Tools a player may buy in a turn | no limit | Q8 |
-| Reward for a gold nugget | 10 coins | ¶3 |
+| Reward for a gold nugget | 5 coins | Q15, replacing ¶3's 10 |
 | Starting price of a market tool | 10 coins | ¶5 |
 | Price drop each turn | 1 coin | ¶5 |
 | Price at which a market tool is replaced | 0 | ¶5 |
-| Number of gold nuggets | [OPEN Q15] | not stated |
+| Average distance between gold nuggets | about 2 to 4 hexes | Q15 |
+| Width a rock cluster typically blocks | a quarter to half of the board's width | Q15 |
 
 ---
 

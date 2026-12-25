@@ -4,9 +4,9 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q12, Q14 and Q20 to Q24, all on 2026-12-25.
+**Answered:** Q1 to Q12, Q14, Q15 and Q20 to Q24, all on 2026-12-25.
 
-**Outstanding: 7.** Q13 and Q15 are needed before a full game can be tried out. Q16 to Q19 and Q25 can wait.
+**Outstanding: 8.** Q13, Q26 and Q27 are needed before a full game can be tried out. Q16 to Q19 and Q25 can wait.
 
 ---
 
@@ -166,7 +166,14 @@ GDD §7. The goal mentions only money.
 - B: A tie-break. Which?
 
 <a id="q15"></a>
-### Q15. How is the board filled?
+### Q15. ~~How is the board filled?~~ **Answered 2026-12-25: rock types change with depth, from mostly sand, clay and sandstone down to granite and basalt; clusters typically block a quarter to half of the width and can still be dug around; nuggets are about 2 to 4 hexes apart on average and pay 5 coins, not 10**
+
+Andrei, 2026-12-25 at 17:40 UTC:
+
+> Let us change which rock types are more common with depth; it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt.The clusters should be big enough to typically block a quarter to half width, though it should still be possible to dig around them.
+> There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game. So let us change the payout for each one to 5, and make them common enough, about 2-4 hexes apart on average.
+
+The payout of 5 replaces the 10 of his rules message. Market prices were not mentioned and still start at 10. Follow-ups: [Q26](#q26) and [Q27](#q27). The question as asked:
 
 GDD §2.
 
@@ -257,3 +264,19 @@ GDD §6, from Q11. "A different random tool" could mean a tool for a different r
 ### Q25. Do tools count for anything at the end of the game?
 
 GDD §7, from Q14. The goal mentions only money, which suggests no.
+
+<a id="q26"></a>
+### Q26. Are sand, clay, sandstone, granite and basalt the full list of rocks?
+
+GDD §2, from Q15. If so, `n_rock_types` is 5.
+
+- A: Yes, these five, in this order from the top down.
+- B: There are others in between. Which?
+
+<a id="q27"></a>
+### Q27. May nuggets touch, and do they get denser with depth?
+
+GDD §2 and §5, from Q6 and Q15. Touching nuggets are collected together in a chain (Q6), and Andrei was not sure the situation would be allowed. "More later in the game" could come from players owning more tools, or from more nuggets deeper down.
+
+- May two nuggets touch: yes or no?
+- Spacing: the same at every depth, or closer together deeper down?
