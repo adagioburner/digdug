@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back. Nothing here is implemented. The tech stack is agreed (Q36). The build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) is proposed and not agreed yet.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35. Nothing here is implemented. The tech stack is agreed (Q36). The build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) is proposed and not agreed yet.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -24,7 +24,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q16; AG §1] The game supports computer players alongside people, and is playable online or on one device, passed from player to player (hot seat). §11 has all of it.
 
-[OPEN Q18] Whether Digdug is the game's name.
+[SOURCE chat, 2026-12-25, Q18] The name should remind of two games Andrei played when he was small: "I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name." [OPEN Q18] The name itself. He has asked for suggestions "in the same vein", and Digdug stays the working title until he picks one.
 
 ---
 
@@ -79,6 +79,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [SOURCE ¶4] Players start with an excavator and one tool of their choice, plus `starting_money`.
 
 [SOURCE chat, 2026-12-25, Q9] The starting tool is free and of any type, and two players may choose the same.
+
+[SOURCE chat, 2026-12-25, Q35] Each player chooses their starting tool on the setup screen, with the board in view. They may change it until the game starts, and everyone sees the choices.
 
 [SOURCE chat, 2026-12-25, Q3] An excavator has no place on the board. Any player can dig any exposed hex anywhere.
 
@@ -178,7 +180,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 ## 8. Possible Additional Rules: not decided
 
-[SOURCE ¶7] Andrei listed these as "possible additional rules". They are not part of the game until he says so. [OPEN Q19]
+[SOURCE ¶7] Andrei listed these as "possible additional rules". They are not part of the game until he says so.
+
+[SOURCE chat, 2026-12-25, Q19] Both are left out until the basic game works.
 
 - [SOURCE ¶7] Excavators of different size, available to purchase.
 - [SOURCE ¶7] Special "lava" hexes that, when dug out, fill in a number of already cleared neighboring hexes with new rock.
@@ -209,7 +213,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Average distance between gold nuggets | about 2 to 4 hexes | Q15 |
 | Width a rock cluster typically blocks | a quarter to half of the board's width | Q15 |
 
-The numbers of §11, carried over from AdventureGame (Q16). None of them has a name from Andrei.
+The numbers of §11, carried over from AdventureGame (Q16) except the last. None of them has a name from Andrei.
 
 | Parameter | Value | Source |
 |---|---|---|
@@ -226,6 +230,7 @@ The numbers of §11, carried over from AdventureGame (Q16). None of them has a n
 | Length of a username | 3 to 20 letters, digits or underscores | Q16; AG Q48 |
 | Shortest password | 8 characters | Q16; AG Q48 |
 | Days a login lasts | 30 | Q16; AG Q48 |
+| Excavator pictures to choose from | not a number yet | Q30, Q43 |
 
 ---
 
@@ -291,13 +296,19 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] [INFERRED Q16: the board for its map] The game master picks the board by its seed, with a preview of it, and everyone else in the game sees it as it changes.
 
-[SOURCE chat, 2026-12-25, Q16; AG §6.1, AG Q48] Each player picks a name. It is chosen when asking to join, filled in from the username, and can be changed until the start. [OPEN Q30] What else a player picks. In AdventureGame it is one of six figures.
+[SOURCE chat, 2026-12-25, Q16; AG §6.1, AG Q48] Each player picks a name. It is chosen when asking to join, filled in from the username, and can be changed until the start.
+
+[SOURCE chat, 2026-12-25, Q30] Each player also picks a picture of an excavator, one each: no two players share a picture.
+
+[SOURCE chat, 2026-12-25, Q16; AG §6.1, AG Q48] [INFERRED Q30: the excavator picture for its figure] The picture is chosen with the name and can be changed until the start. One that someone else in the game holds cannot be taken.
+
+[OPEN Q43] How many excavator pictures there are, who draws them, and what happens when two seats want the same one. AdventureGame's answer to the last (AG Q49) counts on a picture always being free, with six figures for at most five seats.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] A declined player is told and may ask again. Anyone can withdraw a request or leave before the start. The game master can cancel a game before it starts, which takes it off the list.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q49, AG Q56] When two people's actions cross, the one that reaches the server first counts and the others are told. Andrei there: "What conflict resolution happens by default doesn't matter as long as such races are properly detected and resolved and the players are notified and allowed to act on it."
 
-[OPEN Q35] How and when each player chooses their starting tool (§3). AdventureGame has nothing like it.
+[SOURCE chat, 2026-12-25, Q35] Each player's starting tool is set on this screen too (§3).
 
 ### 11.3 Accounts and the game list
 
@@ -321,7 +332,9 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q56] [INFERRED Q16: the market's random tools for its dice] The server plays every turn. Online, the market's random tools are drawn by the server from an unpredictable source with no seed, so no player can work them out ahead, and every draw is in the turn log.
 
-[OPEN Q34] Whether every player sees everything. AdventureGame has no hidden information (AG §1), so its server sends every player the whole game and one screen can show it all. Digdug's board is open to all (§2, Q4); its players' money and tools are not mentioned.
+[SOURCE chat, 2026-12-25, Q34] Every player can see everyone's money and tools at all times. With the board open to all (§2, Q4), nothing in the game is hidden from any player.
+
+[SOURCE chat, 2026-12-25, Q16; AG §1] So, as in AdventureGame, the server sends every player the whole game and works out no separate view for anyone, and one screen can show it all.
 
 [SOURCE chat, 2026-12-25, Q16; AG §12] "The game cannot proceed for a player that cannot establish connection with the game state server." The game waits on an absent player's turn.
 
@@ -345,7 +358,7 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG §7.1, AG §12] An online game has a message board, where the people playing post messages everyone in the game sees. "The message board should be part of the game state and as such persistent along with the rest of the game." Everyone holding a seat can post from the start until the game is removed, after it ends too. A post is up to 500 characters and cannot be edited. The computer never posts (AG Q56).
 
-[OPEN Q32] Whether a player online can plan their turn while others play. In AdventureGame they can, and the planned move is kept on the server (AG §7.1).
+[SOURCE chat, 2026-12-25, Q32] Nobody plans their turn while others play. A player can look at everything while waiting, and acts only on their own turn.
 
 ### 11.5 The game master
 
@@ -353,7 +366,13 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] The game master plays in the game.
 
-[SOURCE chat, 2026-12-25, Q16; AG §7.3] If a player takes too long, the game master can move them on. There is no fixed time after which this happens: it is entirely at the game master's discretion. [OPEN Q31] What moving a player on does in Digdug. In AdventureGame it plays the move the player had planned, or a rest if there is none, and Digdug has neither.
+[SOURCE chat, 2026-12-25, Q16; AG §7.3] If a player takes too long, the game master can move them on. There is no fixed time after which this happens: it is entirely at the game master's discretion.
+
+[SOURCE chat, 2026-12-25, Q31] When a player is moved on, the computer makes that turn's move for them: "the AI should make a move for them".
+
+[INFERRED Q31] That is for the one turn. The seat stays the person's, which is what tells moving a player on from resigning them (below).
+
+[OPEN Q44] How long the computer thinks for such a turn, and whether it carries on from what the player had already done in it.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q85] The game master can resign the player on turn, after being asked to confirm. It works as the player's own resignation does: the computer plays the seat from then on. It can be done to any seat a person still plays but the game master's own.
 
@@ -371,7 +390,7 @@ Three things were kept to in carrying them over:
 
 ### 11.6 Playing on one device
 
-[SOURCE chat, 2026-12-25, Q16; AG §7.2] The same device shows the game's controls to each participant in turn, in turn order. The current player's name is prominently displayed.
+[SOURCE chat, 2026-12-25, Q16; AG §7.2] [INFERRED Q30: the excavator picture for its avatar] The same device shows the game's controls to each participant in turn, in turn order. The current player's name and picture are prominently displayed.
 
 [SOURCE chat, 2026-12-25, Q16; AG §7.2] Nobody plans out of turn on one device.
 
@@ -387,13 +406,13 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG §12] "For everything else please use sensible defaults that are recommended for standard MCTS implementations": the search picks what to look at next by UCT with an exploration constant of √2, and the move played is the one it looked at most.
 
-[OPEN Q33] What the search weighs on a turn, how the games it imagines are played out, and how it scores them. In AdventureGame all three are built on that game's map, and nothing of them carries over.
+[OPEN Q33] What the search weighs on a turn, how the games it imagines are played out, and how it scores them. In AdventureGame all three are built on that game's map, and nothing of them carries over. Also open under Q33: whether a computer seat's starting tool (Q35) is chosen by the computer or by whoever sets up the game.
 
 [SOURCE chat, 2026-12-25, Q16; AG §9, AG Q21] The computer thinks for a set time per move, 10 seconds to start with, counted in seconds and not in games imagined. Andrei there: "Let's stick to the seconds budget for AI, the purpose of this game is fun, not the strongest and most consistent AI." Its strength therefore depends on the machine it thinks on.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q41] Each computer seat has its own thinking time on the setup screen: whole seconds from 1 to 60, starting at 10.
 
-[SOURCE chat, 2026-12-25, Q16; AG Q41] A computer seat's name is chosen as a person's is, and nothing in the game marks it as a computer except its thinking.
+[SOURCE chat, 2026-12-25, Q16; AG Q41] [INFERRED Q30: the excavator picture for its figure] A computer seat's name and picture are chosen as a person's are, and nothing in the game marks it as a computer except its thinking.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q42] While it thinks, the game reads "<name> is thinking…" over a bar that fills across its thinking time, and the turn's buttons are hidden. Its move then plays out as a person's does.
 
@@ -413,15 +432,15 @@ Three things were kept to in carrying them over:
 
 ### 11.9 Not carried over
 
-Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug as they stand. None of them has been adapted.
+Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug as they stand. None of them was adapted; four have since been answered by Andrei.
 
 | In AdventureGame | Why it does not carry over | Here |
 |---|---|---|
-| Each player picks one of six figures, their piece on the map and their picture on screen, and no two players share one. Rules settle who gets a figure two players want. | Digdug has no pieces on the board (§3, Q3) and no such art. | [OPEN Q30] |
-| The game master's "move on" plays the move the player had planned, or a rest if none. | Digdug has no planned move and no rest. | [OPEN Q31] |
-| Online, a player may plan their next move while others play; it is kept on the server and played in one click on their turn. | A Digdug turn is several digs and purchases, and the board and market change with every turn before it. | [OPEN Q32] |
+| Each player picks one of six figures, their piece on the map and their picture on screen, and no two players share one. Rules settle who gets a figure two players want. | Digdug has no pieces on the board (§3, Q3) and no such art. | Answered (Q30): an excavator picture each. How many, who draws them and clashes are [OPEN Q43]. |
+| The game master's "move on" plays the move the player had planned, or a rest if none. | Digdug has no planned move and no rest. | Answered (Q31): the computer makes the move. Details are [OPEN Q44]. |
+| Online, a player may plan their next move while others play; it is kept on the server and played in one click on their turn. | A Digdug turn is several digs and purchases, and the board and market change with every turn before it. | Answered (Q32): no planning out of turn. |
 | The computer's search weighs the 10 closest sites or a rest, imagines games in which each player heads for one of their closest sites, and scores them by the lead in gold. | All three are built on that game's map and stats. | [OPEN Q33] |
-| There is no hidden information, so the server sends every player the whole game. | Digdug says the board is open (Q4) and says nothing about money and tools. | [OPEN Q34] |
+| There is no hidden information, so the server sends every player the whole game. | Digdug said the board is open (Q4) and said nothing about money and tools. | Answered (Q34): everything is open, so this carries over (§11.4). |
 | Later seats start with more stamina. | A rule of that game. Every Digdug player starts alike (§3, ¶4), and nothing else is decided. | Not a question. Andrei can say if later seats should get something. |
 | Games of 4 and 5 players get a larger map. | A rule of that game's map. Digdug's board has its own aims (Q13). | Not a question yet: whether one depth suits every number of players is asked when depths are measured. |
 | The Track button, the map following a walk, rings and edge markers for figures, fight notices, and the layout of player cards. | Screens of that game. | Not copied. |

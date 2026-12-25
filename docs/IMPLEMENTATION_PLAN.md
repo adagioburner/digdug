@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **proposed on 2026-12-25, not agreed.** No code exists. Coding starts only once Andrei has agreed this plan. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40).
+Status: **proposed on 2026-12-25, not agreed.** No code exists. Coding starts only once Andrei has agreed this plan. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -15,10 +15,10 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 | [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | This plan agreed |
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Phase 0 |
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Phase 1 |
-| [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q30, Q34, Q35, Q18 |
+| [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43, Q18 |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
 | [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
-| [6](#phase-6-playing-online) | Online play from start to end, with the game master's controls | A full online game between two devices | Q31, Q32, phase 4 |
+| [6](#phase-6-playing-online) | Online play from start to end, with the game master's controls | A full online game between two devices | Q44, phase 4 |
 | [7](#phase-7-the-rest-of-the-setup) | What is left of GDD §11 | The same site, finished | Phase 6 |
 
 Phases 0 to 3 are strictly in order. Phase 5 does not need phase 4, so the two can swap if online play matters sooner than computer opponents; phase 6 needs both.
@@ -168,14 +168,14 @@ The first game screens: a whole game on one device, 2 to 6 people passing it rou
 
 It opens with the details page of §2. Among the things that page will ask, none of which is decided here: whether a dig is final the moment it is tapped or can be taken back until the turn ends; how a player chooses between tools that could clear the same hex; and what the turn log says.
 
-1. **New game:** the seats and their names, what else a player picks (Q30), starting tools (Q35), the board by its seed with a preview, and "Shuffle seats" (GDD §11.1).
-2. **The play screen**, phone first, since a phone held upright is the measure the board was sized for (Q13): the board with the exposed hexes marked; for a hex, the tools that can clear it and what each costs; the market and its prices; every player's money and tools (Q34); whose turn it is, shown prominently; ending the turn; the turn log.
+1. **New game:** the seats, each with its name, its excavator picture (Q30) and its starting tool, set with the board in view (Q35); the board by its seed with a preview; and "Shuffle seats" (GDD §11.1, §11.2).
+2. **The play screen**, phone first, since a phone held upright is the measure the board was sized for (Q13): the board with the exposed hexes marked; for a hex, the tools that can clear it and what each costs; the market and its prices; every player's money and tools, open to all (Q34); whose turn it is, with that player's name and picture shown prominently; ending the turn; the turn log.
 3. **The end:** the winner or the shared win, and everyone's money.
 4. **The page works nothing out for itself.** What can be tapped comes from `legalActions`, and what happened comes from `applyAction`.
 5. **The game survives a reload:** it is kept in that browser as its seed and actions and replayed (GDD §11.6).
 6. **One screen for both kinds of game.** The play screen takes its game from a source: here, the engine in the page; from phase 6, the server. Online play then adds no second screen.
 
-**Waits for:** [Q30](./OPEN_QUESTIONS.md#q30), [Q34](./OPEN_QUESTIONS.md#q34), [Q35](./OPEN_QUESTIONS.md#q35), and [Q18](./OPEN_QUESTIONS.md#q18) for the name on the page.
+**Waits for:** [Q43](./OPEN_QUESTIONS.md#q43), the excavator pictures, which goes on this phase's details page; and [Q18](./OPEN_QUESTIONS.md#q18) for the name on the page.
 
 **Tests:** the screen's logic against the engine; a scripted game played through the built page in a headless browser, start to end, as part of the Test check.
 
@@ -185,7 +185,7 @@ It opens with the details page of §2. Among the things that page will ask, none
 
 ## Phase 4: computer players
 
-It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search weighs on a turn, how it plays out the games it imagines, and how it scores them. Andrei rules on it before it is built.
+It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search weighs on a turn, how it plays out the games it imagines, how it scores them, and who chooses a computer seat's starting tool. Andrei rules on it before it is built.
 
 1. **The search** in `ai`: MCTS with the standard defaults, thinking for a number of seconds (GDD §11.7). The three parts Q33 settles are separate named pieces, so one can be changed without touching the others.
 2. **Computer seats on the setup screen:** Human and Computer on every seat, and a thinking time of 1 to 60 seconds for each computer (GDD §11.2, §11.7).
@@ -224,12 +224,13 @@ GDD §11.4 and §11.5.
 2. **Coming back:** reconnecting, "Away", the turn log across turns missed, "Your turn" in the tab and in "Your games", one person on several devices.
 3. **Computer turns:** the game master's page thinks for the computer on turn and sends its move. With the game master away the game waits, and says so.
 4. **Resigning,** with the computer taking the seat.
-5. **The game master's controls:** move a player on (Q31), resign the player on turn, add a day, end the game.
+5. **The game master's controls:** move a player on, which has the computer make that turn's move for them (Q31, with Q44 for the details); resign the player on turn; add a day; end the game.
 6. **The game's message board,** with the game master's delete.
 7. **Lifetime:** the end by time, and deleting games 7 days after they close. Each game sets its own alarm, so no scheduled job runs.
-8. **Planning out of turn,** if Q32 says so.
 
-**Waits for:** [Q31](./OPEN_QUESTIONS.md#q31), [Q32](./OPEN_QUESTIONS.md#q32), and phase 4 for the computer seats.
+Nobody plans out of turn (Q32), so the play screen is the same on one device and online.
+
+**Waits for:** [Q44](./OPEN_QUESTIONS.md#q44), which goes on this phase's details page, and phase 4: for the computer seats, and because moving a player on needs the computer player.
 
 **Done when:** a whole online game is played from two browsers, survives a reload on both, has a computer seat, the game master can move a stalling player on, and a game ends when its time runs out.
 
@@ -249,9 +250,9 @@ What GDD §11 decides and phases 5 and 6 leave.
 
 ## 6. Not in any phase
 
-Named so the plan is not read as having forgotten them. None is decided, so none is planned.
+Named so the plan is not read as having forgotten them. None is part of the game as decided, so none is planned.
 
-- The possible additional rules: excavators of different size, and lava hexes (GDD §8, Q19).
+- The possible additional rules: excavators of different size, and lava hexes. Andrei left both out until the basic game works (GDD §8, Q19).
 - Hiding far parts of the board (Q4), and a cap on purchases in a turn (Q8). Andrei named both as things that may come later.
 - Watching a game without playing, playing a finished game back, rankings, other languages, passing the game master's role on, and resetting a forgotten password.
 - A rule book for players. AdventureGame has one; nothing says whether Digdug gets one.
@@ -266,7 +267,9 @@ To start phase 0:
 
 Nothing else is needed for phases 0 to 2. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
 
-Everything else can wait for its phase. The register's first table says which.
+Five questions are open, and each waits for its phase: the name (Q18), which columns sit lower (Q41), the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
+
+The register's first table says which phase needs which.
 
 ---
 
