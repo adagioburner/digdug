@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. Nothing here is implemented. A build plan and a tech stack are proposed in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) and are not agreed yet.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in. Nothing here is implemented. The tech stack is agreed (Q36). The build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) is proposed and not agreed yet.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -56,7 +56,13 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
 
-[OPEN Q17] Which way the hexes point, and how a row's ends line up.
+[SOURCE chat, 2026-12-25, Q17] The hexes have flat sides up ("let's say B"): columns are straight and rows zigzag, so the top edge is uneven.
+
+[INFERRED ¶1, Q17] `board_width` counts columns and `board_height` counts the hexes in each column.
+
+[INFERRED Q2, Q17] The top hex of every column is on the surface, the ones that sit half a hex lower included: nothing is above them.
+
+[OPEN Q41] Which columns sit half a hex lower.
 
 ---
 
@@ -140,6 +146,10 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q24] A sold tool's replacement may be for the same rock as the one just sold.
 
+[SOURCE chat, 2026-12-25, Q38] A tool that comes onto the market during a turn, in place of one just bought, does not drop in price at the end of that turn: the next player sees it at 10.
+
+[SOURCE chat, 2026-12-25, Q39] Market tools are drawn with each of the seven rocks equally likely, the first five and every replacement. Andrei: "for now, yes".
+
 ---
 
 ## 7. End of the Game
@@ -148,13 +158,17 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED ¶3, ¶6] A nugget counts as dug out when it is collected.
 
+[SOURCE chat, 2026-12-25, Q40] The game ends at once when the last nugget is collected, in the middle of that player's turn: "there's no point continuing".
+
 [SOURCE chat, 2026-12-25, Q12] The game also ends when every player passes in a row, and the most money wins. Andrei expects this to be rare: "hopefully one can always dig out a nugget by using everyone's tools, especially in the endgame when tools are plenty, and still turn a profit."
 
 [INFERRED Q12] A player may pass their turn.
 
+[SOURCE chat, 2026-12-25, Q37] A pass is a turn in which the player does nothing at all. [INFERRED Q37] A turn with a purchase and no dig is therefore not a pass.
+
 [SOURCE chat, 2026-12-25, Q14] A tie is a shared victory.
 
-[OPEN Q25] Whether tools count for anything at the end.
+[SOURCE chat, 2026-12-25, Q25] Tools count for nothing at the end of the game.
 
 ---
 
@@ -187,6 +201,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Starting price of a market tool | 10 coins | ¶5 |
 | Price drop each turn | 1 coin | ¶5 |
 | Price at which a market tool is replaced | 0 | ¶5 |
+| How likely each rock is when a market tool is drawn | equal, for now | Q39 |
 | Average distance between gold nuggets | about 2 to 4 hexes | Q15 |
 | Width a rock cluster typically blocks | a quarter to half of the board's width | Q15 |
 
@@ -390,7 +405,7 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q285] [INFERRED Q16: the board for its map] The server refuses a board made with other rules than its own, and the game waits for an up-to-date page to start it.
 
-Whether the rest of AdventureGame's tech stack is Digdug's too is [OPEN Q36].
+[SOURCE chat, 2026-12-25, Q36] The rest of the tech stack is AdventureGame's too, with one change, the board drawn as SVG and not with PixiJS: TypeScript throughout with one shared rules engine, a pnpm workspace, Vitest for tests, Vite and React for the pages, and Cloudflare Workers. [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) §3 has the reasons.
 
 ### 11.9 Not carried over
 

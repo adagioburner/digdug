@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **proposed on 2026-12-25, not agreed.** No code exists. Coding starts only once Andrei has agreed this plan.
+Status: **proposed on 2026-12-25, not agreed.** No code exists. Coding starts only once Andrei has agreed this plan. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -12,9 +12,9 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 
 | Phase | What lands | What Andrei can look at | Waits for |
 |---|---|---|---|
-| [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | This plan agreed, Q36, two Cloudflare secrets |
-| [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Q17 |
-| [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Q25, Q37 to Q40 |
+| [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | This plan agreed, two Cloudflare secrets |
+| [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Phase 0 |
+| [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Phase 1 |
 | [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q30, Q34, Q35, Q18 |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
 | [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
@@ -38,11 +38,11 @@ The rules are built and tested in phase 2, before any game screen exists in phas
 
 ---
 
-## 3. The tech stack: proposed (Q36)
+## 3. The tech stack: agreed (Q36)
 
-The project's rules leave the stack open until the game's rules are known. They are now. GDD §11.8 already fixes the hosting. The proposal for the rest is AdventureGame's stack with one change.
+The project's rules leave the stack open until the game's rules are known. They are now. GDD §11.8 fixes the hosting, and Andrei agreed the rest on 2026-12-25 ("36 yes"): AdventureGame's stack with one change.
 
-| Choice | Proposal | Why |
+| Choice | Decision | Why |
 |---|---|---|
 | Language | TypeScript everywhere, strict settings | One rules engine is then the same code in the page, on the server, in the computer player and in the tools. What a page offers a player to tap is the very check the server will make. |
 | Workspace | pnpm, with `packages/`, `apps/` and `tools/` | As AdventureGame. The lockfile pins every tool, so a pull request and Andrei's preview run the same code. |
@@ -115,7 +115,7 @@ Small, and everything after it reports into it.
 6. The deploy workflow of §5, proven with a placeholder page that names the commit it was built from.
 7. `docs/STACK.md` and `docs/ARCHITECTURE.md`, and a README that says how to look at the work.
 
-**Waits for:** this plan agreed, [Q36](./OPEN_QUESTIONS.md#q36), and the two secrets.
+**Waits for:** this plan agreed, and the two secrets.
 
 **Done when:** a pull request shows two green checks and a preview link that opens on a phone, and merging it updates the live address.
 
@@ -125,20 +125,20 @@ Small, and everything after it reports into it.
 
 Delivers a board that is reproducible from `(seed, config)`, and the means to judge it.
 
-1. **The hex grid** in `core`: positions, which hexes touch, rows, and the top edge, for the answer to Q17.
+1. **The hex grid** in `core`, with flat sides up (Q17): positions, which hexes touch, the straight columns, and the uneven top edge, where the top hex of every column is on the surface (GDD §2). Which columns sit half a hex lower is a setting until Q41 is answered.
 2. **The board:** each hex is one of the seven rocks or a nugget (GDD §2).
 3. **`generateBoard(seed, config)`**, meeting Andrei's aims as he gave them: the mix of rocks shifts with depth in the order sand, clay, ice, limestone, slate, granite, basalt (Q15, Q26, Q29); clusters typically block a quarter to half of the width and can be dug around (Q15); nuggets are about 2 to 4 hexes apart on average and touch from time to time (Q15, Q27). How clusters are grown and how the mix shifts is engineering, written up in this phase's own plan. Every knob it needs goes in the engineering part of the config, and anything that is a matter of taste is shown to Andrei as boards, not chosen for him.
 4. **The measuring report:** over many seeds, each rock's share at each depth, how wide clusters are as a share of the board, how far each nugget is from its nearest neighbour, and how often two touch. It turns the aims into numbers that can be checked, and its checks become tests.
-5. **The board page** on the preview site: type a seed and see that board, with the seven textures told apart by colour and by pattern (Q29), and a switch between candidate widths so Andrei can hold each on his phone. Nothing on it is playable.
+5. **The board page** on the preview site: type a seed and see that board, with the seven textures told apart by colour and by pattern (Q29), a switch between candidate widths so Andrei can hold each on his phone, and a switch between the two ways the columns can sit (Q41). Nothing on it is playable.
 6. **A reference board** committed as text.
 
-**Waits for:** [Q17](./OPEN_QUESTIONS.md#q17).
+**Waits for:** phase 0.
 
-**Andrei decides here:** `board_width`, from the candidates on his phone, and whether the boards and the textures look right.
+**Andrei decides here:** `board_width`, from the candidates on his phone; which columns sit lower ([Q41](./OPEN_QUESTIONS.md#q41)); and whether the boards and the textures look right.
 
 **Tests:** the same seed gives the same board; every aim of item 3 holds across a batch of seeds; the reference board.
 
-**Done when:** any seed draws its board on the preview site, the batch numbers meet the aims, and `board_width` has a number.
+**Done when:** any seed draws its board on the preview site, the batch numbers meet the aims, and `board_width` and Q41 are settled.
 
 ---
 
@@ -149,12 +149,12 @@ Everything in GDD §3 to §7, as pure functions in `core`. No page, no server.
 1. **The state of a game:** the board with what has been cleared, each player's money and tools, the market with its prices, whose turn it is, which tools have been used this turn, and what has been dug this turn.
 2. **The actions:** dig a hex with a named tool, one's own or another player's; buy a market tool, naming the tool to get rid of when the excavator is full (the only place ¶5 has a tool got rid of); end the turn. Starting tools are given when the game is created, however players come to choose them (Q35).
 3. **`applyAction(state, action, draws)`**, the one writer. It returns the new state and a list of what happened (a hex cleared, a coin paid, a nugget collected, a price dropped, a tool replaced), which the turn log and the screens will read. Market draws are passed in.
-4. **Each rule, with its source:** which hexes are exposed (¶2, Q2); a tool clears one rock and works once a turn (¶2, Q1); another player's tool costs 1 coin a dig, paid to its owner, who cannot refuse and can still use it on their own turn (Q5, Q20, Q21); one turn's digging forms a connected set, counting hexes where nuggets were (the rule of 17:58); clearing a hex collects every nugget next to it for 5 coins each, along a chain (¶3, Q6, Q15, Q22); the market's prices, their drop after every turn, replacement at 0 and on purchase (¶5, Q7, Q23, Q24); buying any number of tools and using them at once (Q8); a full excavator (¶5, Q10); both endings, the most money, and a shared win (¶6, Q12, Q14).
+4. **Each rule, with its source:** which hexes are exposed (¶2, Q2); a tool clears one rock and works once a turn (¶2, Q1); another player's tool costs 1 coin a dig, paid to its owner, who cannot refuse and can still use it on their own turn (Q5, Q20, Q21); one turn's digging forms a connected set, counting hexes where nuggets were (the rule of 17:58); clearing a hex collects every nugget next to it for 5 coins each, along a chain (¶3, Q6, Q15, Q22); the market's prices, their drop after every turn, replacement at 0 and on purchase, with a tool that arrived during the turn keeping its 10, and every rock equally likely in a draw (¶5, Q7, Q23, Q24, Q38, Q39); buying any number of tools and using them at once (Q8); a full excavator (¶5, Q10); the ending at once on the last nugget (¶6, Q40); the ending when every player in a row does nothing at all on their turn (Q12, Q37); the most money, with tools counting for nothing, and a shared win (Q14, Q25).
 5. **`legalActions(state)`:** everything the player on turn may do. The screens will offer exactly this, the computer player will choose from it, and the server will refuse anything outside it.
 6. **A game written out.** A command plays a whole game on a seed, with stand-in players that follow one fixed simple rule (not the computer player of phase 4), and prints it turn by turn so every coin can be checked by hand. One such game is committed as a reference file.
 7. **A first number for `board_height`.** A batch of those games reports how many rounds a game lasts at each number of players, for a range of depths, against Andrei's aim of 10 to 15 rounds (Q13). Stand-in players are not people, so this is a first value to try. It is measured again with the computer player in phase 4, and Andrei's own games in phase 3 will say more. Whether one depth suits every number of players is put to him with these numbers.
 
-**Waits for:** [Q25](./OPEN_QUESTIONS.md#q25), [Q37](./OPEN_QUESTIONS.md#q37), [Q38](./OPEN_QUESTIONS.md#q38), [Q39](./OPEN_QUESTIONS.md#q39) and [Q40](./OPEN_QUESTIONS.md#q40).
+**Waits for:** phase 1. The five rules points it needed (Q25, Q37 to Q40) are answered.
 
 **Tests:** at least one per tagged statement of GDD §3 to §7, named after it, on small hand-made boards that can be read line by line. Then, over many random games: every game ends; coins are conserved (all the money in play is what the players started with, plus 5 for each nugget collected, minus what was paid to the market); the same seed, actions and draws give the same game; `applyAction` never changes the state it was given; everything `legalActions` lists is accepted, and what it does not list is refused.
 
@@ -262,13 +262,10 @@ Named so the plan is not read as having forgotten them. None is decided, so none
 
 To start phase 0:
 
-1. Agree this plan, or say what to change.
-2. [Q36](./OPEN_QUESTIONS.md#q36): the stack of §3, yes or no.
-3. Add the two Cloudflare secrets to this repository (§5).
+1. Agree this plan, or say what to change. Merging its pull request is taken as agreeing it.
+2. Add the two Cloudflare secrets to this repository (§5).
 
-To start phase 1: [Q17](./OPEN_QUESTIONS.md#q17), which way the hexes point.
-
-To start phase 2: [Q25](./OPEN_QUESTIONS.md#q25) and [Q37](./OPEN_QUESTIONS.md#q37) to [Q40](./OPEN_QUESTIONS.md#q40), five small points of the rules, each with lettered options.
+Nothing else is needed for phases 0 to 2. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25.
 
 Everything else can wait for its phase. The register's first table says which.
 
@@ -292,7 +289,7 @@ Everything else can wait for its phase. The register's first table says which.
 | Randomness and time are passed in; boards and games replay from a seed | §4, rule 2; phases 1 and 2 |
 | Every design number in the config | §4, rule 3; phase 0 |
 | Hosting swappable behind adapters | §4, rule 4; phase 5 |
-| The stack is chosen once the rules are known | §3, as a proposal (Q36) |
+| The stack is chosen once the rules are known | §3, agreed as Q36 |
 | A phased plan agreed first; rules built and tested before any screens | This file; phases 2 and 3 |
 | Type checks and tests on every pull request; a changed reference file explained | §2, §5; phase 0 |
 | Review without installing anything; previews for pull requests, main goes live | §5; phase 0 |

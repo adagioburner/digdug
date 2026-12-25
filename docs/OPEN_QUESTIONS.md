@@ -4,15 +4,13 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q16, Q20 to Q24 and Q26 to Q29, all on 2026-12-25.
+**Answered:** Q1 to Q17, Q20 to Q29 and Q36 to Q40, all on 2026-12-25.
 
-**Outstanding: 15.** Q17 to Q19 and Q25 from before, Q30 to Q36 from the answer to Q16, and Q37 to Q40 from drafting the build plan. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md), which is itself a proposal:
+**Outstanding: 9.** Q18 and Q19 from the first draft, Q30 to Q35 from the answer to Q16, and Q41 from the answer to Q17. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md), which is a proposal until Andrei agrees it:
 
 | Needed before | Questions |
 |---|---|
-| Any code (phase 0) | [Q36](#q36) |
-| The board (phase 1) | [Q17](#q17) |
-| The rules engine (phase 2) | [Q25](#q25), [Q37](#q37), [Q38](#q38), [Q39](#q39), [Q40](#q40) |
+| The board is finished (phase 1) | [Q41](#q41), settled by looking at both on the board page |
 | The first game screens (phase 3) | [Q30](#q30), [Q34](#q34), [Q35](#q35), and [Q18](#q18) for the name on the page |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q31](#q31), [Q32](#q32) |
@@ -230,14 +228,16 @@ GDD §1. Andrei has said "online multiplayer" (project chat, 2026-12-25).
 - Who goes first?
 
 <a id="q17"></a>
-### Q17. Which way do the hexes point?
+### Q17. ~~Which way do the hexes point?~~ **Answered 2026-12-25: flat sides up**
 
 GDD §2. With points up, rows are straight and columns zigzag. With flat sides up, columns are straight and rows zigzag, so the top edge is uneven.
 
 - A: Points up.
 - B: Flat sides up.
 
-Needed before the board is built (phase 1): which hexes touch, and what the top edge is, both depend on it.
+**Answered:** B ("17 let's say B"). Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
+
+What follows from it, marked `[INFERRED]` in GDD §2 for Andrei to strike: `board_width` counts columns and `board_height` the hexes in each column; and the top hex of every column is on the surface, the columns that sit half a hex lower included, since nothing is above them. Follow-up: [Q41](#q41).
 
 <a id="q18"></a>
 ### Q18. Is Digdug the game's name, or a working title?
@@ -304,11 +304,11 @@ GDD §6, from Q11. "A different random tool" could mean a tool for a different r
 - B: A different rock from the one just sold.
 
 <a id="q25"></a>
-### Q25. Do tools count for anything at the end of the game?
+### Q25. ~~Do tools count for anything at the end of the game?~~ **Answered 2026-12-25: no**
+
+Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
 
 GDD §7, from Q14. The goal mentions only money, which suggests no.
-
-Needed before the rules engine (phase 2), which works out who won.
 
 <a id="q26"></a>
 ### Q26. ~~Which two rocks join sand, clay, sandstone, granite and basalt?~~ **Answered 2026-12-25: left to Claude; limestone and slate, between sandstone and granite**
@@ -349,7 +349,7 @@ GDD §2, from Q26. Andrei, 2026-12-25 at 18:06 UTC: *"maybe if we use ice instea
 
 ## E. Follow-ups to Q16: where AdventureGame's setup does not fit as it stands
 
-Q30 to Q34 are decisions of AdventureGame's that touch who plays and how and cannot be carried over unchanged (GDD §11.9). None has been adapted. Q35 and Q36 are two things the same setup leaves undecided here. "Recommended" marks the option Claude would build if asked to choose; it is not a decision.
+Q30 to Q34 are decisions of AdventureGame's that touch who plays and how and cannot be carried over unchanged (GDD §11.9). None has been adapted. Q35 and Q36 are two things the same setup leaves undecided here; Q36 is answered. "Recommended" marks the option Claude would build if asked to choose; it is not a decision.
 
 <a id="q30"></a>
 ### Q30. What does a player choose besides a name?
@@ -415,23 +415,23 @@ GDD §3 and §11.2. ¶4 gives each player "one tool of their choice", free, of a
 Needed before the first game screens (phase 3).
 
 <a id="q36"></a>
-### Q36. Is the rest of the tech stack AdventureGame's too?
+### Q36. ~~Is the rest of the tech stack AdventureGame's too?~~ **Answered 2026-12-25: yes, as proposed, with the board drawn as SVG**
 
 GDD §11.8 carries over the hosting: Durable Objects, swappable, with the board made and the computers thinking on the game master's machine. The project's rules say the rest of the stack is chosen once the game's rules are known. The plan's proposal ([`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) §3): the same as AdventureGame (TypeScript throughout with one shared rules engine, a pnpm workspace, Vitest for tests, Vite and React for the pages, Cloudflare Workers), with one change: the board is drawn as SVG, not with PixiJS.
 
 - A: As proposed.
 - B: Something else. What?
 
-Needed before any code (phase 0).
+**Answered:** A ("36 yes"). Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*. It is in GDD §11.8.
 
 ---
 
 ## F. Raised by drafting the build plan: what the rules engine needs
 
-Small points the rules leave open that the engine cannot be written without. All are needed before phase 2.
+Small points the rules leave open that the engine cannot be written without. All four are answered.
 
 <a id="q37"></a>
-### Q37. What counts as a pass?
+### Q37. ~~What counts as a pass?~~ **Answered 2026-12-25: a turn in which the player does nothing at all**
 
 GDD §7, from Q12: the game ends when every player passes in a row.
 
@@ -440,8 +440,10 @@ GDD §7, from Q12: the game ends when every player passes in a row.
 
 Q12 was asked as "what if nuggets are left but nobody digs?", which suggests A.
 
+**Answered:** B ("37 b"). Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*. So a turn with a purchase and no dig is not a pass, which is marked `[INFERRED Q37]` in GDD §7.
+
 <a id="q38"></a>
-### Q38. Does a tool that comes onto the market during a turn drop in price at the end of that turn?
+### Q38. ~~Does a tool that comes onto the market during a turn drop in price at the end of that turn?~~ **Answered 2026-12-25: no, the next player sees it at 10**
 
 GDD §6. A tool bought is replaced at once by another at 10, and prices drop by 1 after every player's turn (Q7).
 
@@ -450,8 +452,10 @@ GDD §6. A tool bought is replaced at once by another at 10, and prices drop by 
 
 "Drops by 1 each turn" suggests A.
 
+**Answered:** B ("38 b"). Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
+
 <a id="q39"></a>
-### Q39. Are market tools drawn with every rock equally likely?
+### Q39. ~~Are market tools drawn with every rock equally likely?~~ **Answered 2026-12-25: yes, for now**
 
 GDD §6: a replacement is "chosen randomly". ¶5 says there are always `market_size` tools, so the first five are drawn too.
 
@@ -460,8 +464,10 @@ GDD §6: a replacement is "chosen randomly". ¶5 says there are always `market_s
 
 The wording suggests A.
 
+**Answered:** A, "for now, yes". Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
+
 <a id="q40"></a>
-### Q40. When the last nugget is collected, does the game end at once?
+### Q40. ~~When the last nugget is collected, does the game end at once?~~ **Answered 2026-12-25: at once**
 
 GDD §7, ¶6: the game ends "when all gold nuggets have been dug out".
 
@@ -469,3 +475,19 @@ GDD §7, ¶6: the game ends "when all gold nuggets have been dug out".
 - B: At the end of the round, so that every player has had the same number of turns.
 
 The wording suggests A.
+
+**Answered:** A, "there's no point continuing". Andrei, 2026-12-25 at 19:27 UTC: *"36 yes, 17 let's say B, 25 no, 37 b, 38 b, 39 for now, yes, 40 A, there's no point continuing"*.
+
+---
+
+## G. Follow-up to Q17
+
+<a id="q41"></a>
+### Q41. With flat sides up, which columns sit half a hex lower?
+
+GDD §2, from Q17. Every other column sits half a hex lower than its neighbours. Counting the leftmost column as the first:
+
+- A: The even columns sit lower, so the first column is a high one.
+- B: The odd columns sit lower, so the first column is a low one.
+
+With an even `board_width` the two are mirror images and nothing depends on the choice. With an odd one they differ: under A both edge columns are high ones, under B both are low ones. Nothing has to be answered now: the board page of phase 1 shows both, for Andrei to pick by looking.
