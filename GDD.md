@@ -276,7 +276,7 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] A declined player is told and may ask again. Anyone can withdraw a request or leave before the start. The game master can cancel a game before it starts, which takes it off the list.
 
-[SOURCE chat, 2026-12-25, Q16; AG Q49] When two people's actions cross, the one that reaches the server first counts and the others are told. Andrei there: "What conflict resolution happens by default doesn't matter as long as such races are properly detected and resolved and the players are notified and allowed to act on it."
+[SOURCE chat, 2026-12-25, Q16; AG Q49, AG Q56] When two people's actions cross, the one that reaches the server first counts and the others are told. Andrei there: "What conflict resolution happens by default doesn't matter as long as such races are properly detected and resolved and the players are notified and allowed to act on it."
 
 [OPEN Q35] How and when each player chooses their starting tool (§3). AdventureGame has nothing like it.
 
