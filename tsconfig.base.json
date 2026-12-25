@@ -1,0 +1,33 @@
+{
+  // The settings every program of the type check shares (docs/STACK.md).
+  "compilerOptions": {
+    "paths": {
+      "@digdug/config": ["./packages/config/src/index.ts"],
+      "@digdug/core": ["./packages/core/src/index.ts"],
+      "@digdug/boardgen": ["./packages/boardgen/src/index.ts"],
+      "@digdug/ai": ["./packages/ai/src/index.ts"],
+      "@digdug/protocol": ["./packages/protocol/src/index.ts"],
+      "@digdug/session": ["./packages/session/src/index.ts"]
+    },
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "noEmit": true,
+    // Nothing gets Node's or the browser's globals unless its own program asks
+    // for them: the packages run in a page, on the server and in the tools, and
+    // may not quietly lean on any one of those.
+    "types": [],
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  }
+}

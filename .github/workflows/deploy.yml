@@ -1,0 +1,131 @@
+name: Deploy
+
+# The site is one Cloudflare Worker, `digdug` (docs/STACK.md). A push to main
+# updates the live site. Every pull request gets a preview of its own, which
+# goes when the pull request closes.
+#
+# The repository is public and so are these logs: they show addresses and
+# commits, and nothing from the Cloudflare account.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+# One deploy at a time for each address. A newer push to a pull request replaces
+# the preview deploy before it; a deploy of the live site always runs to its end.
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+  WRANGLER_HIDE_BANNER: 'true'
+
+jobs:
+  secrets:
+    name: Look for the Cloudflare secrets
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.look.outputs.ready }}
+    steps:
+      # A pull request from a fork never sees them, so it is never deployed.
+      - id: look
+        env:
+          READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then
+            echo "::notice::There are no Cloudflare secrets here, so nothing is deployed."
+          fi
+
+  preview:
+    name: Preview
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true' && github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # for the comment with the address
+    env:
+      # The pull request's own last commit, not GitHub's trial merge with main,
+      # so that the commit the page names is one that can be found.
+      COMMIT: ${{ github.event.pull_request.head.sha }}
+      PULL_REQUEST: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the pages
+        run: pnpm build
+        env:
+          VITE_BUILD_COMMIT: ${{ env.COMMIT }}
+          VITE_BUILD_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+      - name: Deploy the preview and check it
+        id: deploy
+        run: .github/deploy.sh preview "pr-$PULL_REQUEST"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Post the address on the pull request
+        run: |
+          gh pr comment "$PULL_REQUEST" --edit-last --create-if-none --body "**Preview:** $URL
+
+          It shows commit ${COMMIT:0:7}, and follows every push to this pull request."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+
+  live:
+    name: Live
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the pages
+        run: pnpm build
+        env:
+          VITE_BUILD_COMMIT: ${{ env.COMMIT }}
+          VITE_BUILD_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+      - name: Deploy the live site and check it
+        run: .github/deploy.sh live
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  remove-preview:
+    name: Remove the preview
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true' && github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: .github/deploy.sh remove "pr-$PULL_REQUEST"
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

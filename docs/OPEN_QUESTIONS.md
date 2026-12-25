@@ -6,7 +6,7 @@ When a question is answered, its heading is struck through and gains the answer 
 
 **Answered:** Q1 to Q32 and Q34 to Q40, all on 2026-12-25. **Withdrawn:** Q42.
 
-**Outstanding: 4.** Q33, how the computer chooses its move; Q41, from the answer to Q17; and Q43 and Q44, from the answers to Q30 and Q31. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md), which is a proposal until Andrei agrees it:
+**Outstanding: 4.** Q33, how the computer chooses its move; Q41, from the answer to Q17; and Q43 and Q44, from the answers to Q30 and Q31. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|

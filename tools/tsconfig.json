@@ -1,0 +1,9 @@
+{
+  // tools/ runs on Node and nowhere else, so it is the one program that gets
+  // Node's types.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["./*/src/**/*.ts"]
+}

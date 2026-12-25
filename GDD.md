@@ -2,7 +2,7 @@
 
 Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). Nothing here is implemented. The tech stack is agreed (Q36). The build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) is proposed and not agreed yet.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). No rule here is implemented yet; the numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -432,7 +432,7 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q285] [INFERRED Q16: the board for its map] The server refuses a board made with other rules than its own, and the game waits for an up-to-date page to start it.
 
-[SOURCE chat, 2026-12-25, Q36] The rest of the tech stack is AdventureGame's too, with one change, the board drawn as SVG and not with PixiJS: TypeScript throughout with one shared rules engine, a pnpm workspace, Vitest for tests, Vite and React for the pages, and Cloudflare Workers. [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) §3 has the reasons.
+[SOURCE chat, 2026-12-25, Q36] The rest of the tech stack is AdventureGame's too, with one change, the board drawn as SVG and not with PixiJS: TypeScript throughout with one shared rules engine, a pnpm workspace, Vitest for tests, Vite and React for the pages, and Cloudflare Workers. [`docs/STACK.md`](./docs/STACK.md) has the reasons.
 
 ### 11.9 Not carried over
 

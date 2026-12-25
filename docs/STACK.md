@@ -1,0 +1,69 @@
+# Tech stack
+
+Agreed on 2026-12-25 (Q36, GDD §11.8): AdventureGame's stack with one change, the board drawn as SVG and not with PixiJS.
+
+## The choices
+
+| Choice | Decision | Why |
+|---|---|---|
+| Language | TypeScript everywhere, strict settings | One rules engine is then the same code in the page, on the server, in the computer player and in the tools. What a page offers a player to tap is the very check the server will make. |
+| Workspace | pnpm, with `packages/`, `apps/` and `tools/` | As AdventureGame. The lockfile pins every tool, so a pull request and Andrei's preview run the same code. |
+| Tests | Vitest, with committed reference files in `golden/` | As AdventureGame. A board or a game is an exact function of its seed, so a committed copy is the cheapest alarm there is. |
+| Pages | Vite and React | As AdventureGame. Setup screens, lists and panels are ordinary forms. |
+| The board on screen | **SVG, not PixiJS** | See below. |
+| Online games | Cloudflare Workers and Durable Objects, behind adapters | Decided: GDD §11.8. |
+
+**Why SVG for the board.** AdventureGame draws about 240 map spaces with layered art under constant panning and zooming, which is what PixiJS is for. It came at a price: that repository carries a patch to the library for a lost graphics context, and a special import so that it runs under a strict security policy. Digdug's board is a few hundred hexes that change one at a time:
+
+- a tall board scrolls with the phone's own scrolling, so there is no camera to write;
+- each hex is its own element, so tapping one needs no hit-testing code, and tests can find a hex by its position;
+- the seven textures are SVG patterns, colour plus pattern (Q29), kept as text in the repository;
+- it stays sharp at any zoom.
+
+The board sits behind one component, so it can be redrawn on a canvas later if a phone ever struggles.
+
+## Versions
+
+| Tool | Version | Where it is set |
+|---|---|---|
+| Node | 22 | The workflows; `engines` in `package.json` asks for 22.19 or later |
+| pnpm | 10.0.0 | `packageManager` in `package.json` |
+| TypeScript | 7.1 | `package.json` |
+| Vitest | 5.1 | `package.json` |
+| Vite, React | 8.4, 19.3 | `apps/web/package.json` |
+| Wrangler, Cloudflare's tool | 4.177.0 exactly | `apps/server/package.json` |
+
+`pnpm-lock.yaml` pins the exact release of each, and the checks refuse to run if it is behind. TypeScript is one major version ahead of AdventureGame's: it was the current release when this repository started. Node 22 is supported until April 2027.
+
+The packages need no library at run time. Fewer libraries means fewer places where an update could change a board that a seed gives.
+
+## The type check
+
+`pnpm run typecheck` runs four programs, so that code sees only what it will have where it runs:
+
+| Program | Covers | Has |
+|---|---|---|
+| `tsconfig.json` | `packages/`, without the tests | Neither the browser nor Node |
+| `apps/web/tsconfig.json` | The pages, without their tests | The browser |
+| `tools/tsconfig.json` | `tools/` | Node |
+| `tsconfig.tests.json` | The tests of the packages and the apps | Both |
+
+The tests are apart because Vitest's own types bring in Node's. In one program with the tests, a package that used Node by mistake would pass.
+
+There is no build step for the packages: Vite and Vitest read the TypeScript as it is, and so does Node. No linter or formatter is set up.
+
+## The tests
+
+- `pnpm test` runs all of them once. Each sits beside the code it covers, as `*.test.ts`.
+- Reference files are in [`golden/`](../golden/README.md), which says when updating one is legitimate.
+- Tests that read the repository's own files are in `tools/harness`, because only `tools/` may use Node.
+
+## Hosting
+
+The site is one Cloudflare Worker named `digdug`, set up in `apps/server/wrangler.jsonc`. For now it only serves the built pages. The server's code joins it in phase 5.
+
+- **Pull requests** each get a preview at an address of their own, `pr-<number>-digdug.<account>.workers.dev`, through Cloudflare's [Worker Previews](https://developers.cloudflare.com/workers/previews/). Once there is a server, each preview also has its own accounts and games. It is deleted when the pull request closes. Wrangler still calls the feature an open beta; if it fails us, the fallback is AdventureGame's one preview site shared by all pull requests.
+- **Main** is the live site, at `digdug.<account>.workers.dev`, updated by every merge.
+- **Every deploy is checked.** The page carries the commit it was built from. After deploying, the workflow opens the address and looks for that commit, and only then posts the link.
+
+The two secrets it needs, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, are set on the repository. The token must be allowed to edit Workers Scripts. A pull request from a fork never sees them, so it is checked but not deployed.

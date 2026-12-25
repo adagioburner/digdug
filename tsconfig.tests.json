@@ -1,0 +1,17 @@
+{
+  // The tests of the packages and the apps, and the settings of Vite and
+  // Vitest. All of it runs on Node, and a page's test may use the page's types.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "./packages/*/src/**/*.test.ts",
+    "./apps/*/src/**/*.test.ts",
+    "./apps/*/src/**/*.test.tsx",
+    "./apps/web/vite.config.ts",
+    "./vitest.config.ts"
+  ]
+}

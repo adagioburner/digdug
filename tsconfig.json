@@ -1,0 +1,8 @@
+{
+  // What the packages ship: no browser and no Node, because they run in a page,
+  // on the server and in the tools alike. Tests are left to tsconfig.tests.json:
+  // Vitest's own types bring in Node's, which would hide a slip here.
+  "extends": "./tsconfig.base.json",
+  "include": ["./packages/*/src/**/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}
