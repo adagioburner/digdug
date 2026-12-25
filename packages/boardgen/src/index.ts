@@ -13,6 +13,8 @@ export {
   measureBoard,
   reachesAcross,
   stepsToNearestNugget,
+  type Totals,
+  totals,
 } from './measure.ts';
 export {
   type Batch,

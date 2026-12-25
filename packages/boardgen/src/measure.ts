@@ -1,4 +1,4 @@
-import { type Range, ROCK_TYPES, type RockType } from '@digdug/config';
+import { type GameConfig, type Range, ROCK_TYPES, type RockType } from '@digdug/config';
 import {
   allHexes,
   type Board,
@@ -103,6 +103,72 @@ export function stepsToNearestNugget(board: Board, hex: HexId): number | undefin
 function stepsToNearest(board: Board, hex: HexId, among: readonly HexId[]): number | undefined {
   const steps = among.filter((other) => other !== hex).map((other) => distance(board, hex, other));
   return steps.length === 0 ? undefined : Math.min(...steps);
+}
+
+/** One board or many, added up. */
+export interface Totals {
+  readonly hexes: number;
+  readonly nuggets: number;
+  /** Hexes of each rock in each row, from the top, over all the boards. */
+  readonly rocksByRow: readonly Readonly<Record<RockType, number>>[];
+  /** Hexes of each rock on all the boards. */
+  readonly rocks: Readonly<Record<RockType, number>>;
+  readonly rockHexes: number;
+  /** For each nugget that has another on its board, the steps to the nearest one. */
+  readonly nearestNuggets: readonly number[];
+  /** The average of those, or undefined if there are none. */
+  readonly nearestAverage: number | undefined;
+  /** Nuggets that touch another. */
+  readonly touchingNuggets: number;
+  /** Rock hexes in clusters that stand in each number of columns. */
+  readonly rockByColumns: ReadonlyMap<number, number>;
+  /** Rock hexes in clusters as wide as Andrei's aim (`cluster_width_share`). */
+  readonly rockInTypicalClusters: number;
+}
+
+/** Adds up boards of one size. */
+export function totals(measures: readonly BoardMeasure[], { cluster_width_share }: GameConfig): Totals {
+  const [first] = measures;
+  if (first === undefined) throw new RangeError('there are no boards to add up');
+  const { width, height } = first.board;
+  const rocksByRow = Array.from({ length: height }, (_, row) =>
+    addRocks(measures.map((m) => m.rocksByRow[row] ?? rockCounts())),
+  );
+  const rocks = addRocks(rocksByRow);
+  const nearestNuggets = measures.flatMap((m) => m.nearestNuggets);
+
+  const rockByColumns = new Map<number, number>();
+  for (const cluster of measures.flatMap((m) => m.clusters)) {
+    const columns = columnsOf(cluster);
+    rockByColumns.set(columns, (rockByColumns.get(columns) ?? 0) + cluster.hexes.length);
+  }
+  const typical = [...rockByColumns].filter(
+    ([columns]) => columns >= cluster_width_share.min * width && columns <= cluster_width_share.max * width,
+  );
+
+  return {
+    hexes: measures.length * width * height,
+    nuggets: sum(measures.map((m) => m.nuggets)),
+    rocksByRow,
+    rocks,
+    rockHexes: sum(Object.values(rocks)),
+    nearestNuggets,
+    nearestAverage: nearestNuggets.length === 0 ? undefined : sum(nearestNuggets) / nearestNuggets.length,
+    touchingNuggets: nearestNuggets.filter((steps) => steps === 1).length,
+    rockByColumns,
+    rockInTypicalClusters: sum(typical.map(([, hexes]) => hexes)),
+  };
+}
+
+/** Counts for each rock, added up. */
+export function addRocks(counts: readonly Readonly<Record<RockType, number>>[]): Record<RockType, number> {
+  const added = rockCounts();
+  for (const count of counts) for (const rock of ROCK_TYPES) added[rock] += count[rock];
+  return added;
+}
+
+export function sum(values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
 }
 
 /** A count for each rock, all at 0. */
