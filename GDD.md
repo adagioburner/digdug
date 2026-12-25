@@ -1,6 +1,6 @@
 # Game Design Document: Digdug
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15 and Q20 to Q24 the same day. Nothing here is implemented, and no tech stack or build plan has been chosen.
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q28 the same day, with the one-place rule of §4 he added at 17:58 UTC. Nothing here is implemented, and no tech stack or build plan has been chosen.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -43,7 +43,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q15] Gold nuggets are common, "about 2-4 hexes apart on average". The aim: "There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game."
 
-[OPEN Q26] Which two rock types join sand, clay, sandstone, granite and basalt to make 7, and the order of all 7 by depth. [OPEN Q27] Whether nuggets may touch each other, and whether their spacing changes with depth.
+[SOURCE chat, 2026-12-25, Q26] The seven rock types, from the top down: sand, clay, sandstone, limestone, slate, granite, basalt. Sand, clay, sandstone, granite and basalt are Andrei's. Limestone and slate, and their place in the order, were chosen by Claude at his request ("Please improvise") and are his to change.
+
+[SOURCE chat, 2026-12-25, Q27] Nuggets may touch each other "from time to time".
 
 [SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
 
@@ -75,6 +77,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q2] The surface is the top edge of the board only.
 
+[SOURCE chat, 2026-12-25] On one turn a player can dig in only one place: "cleared hexes should form a connected set (including those where nuggets were)".
+
 [SOURCE ¶2] One tool can be used only once during each player's turn.
 
 [SOURCE chat, 2026-12-25, Q1] That is the only limit. In one turn a player can use each of their own tools once, plus each of everyone else's tools once if they pay.
@@ -97,7 +101,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED ¶1, ¶3] No tool digs a nugget: a nugget is not rock, and it is collected by clearing a hex next to it.
 
-[SOURCE chat, 2026-12-25, Q6] A collected nugget's hex becomes empty, and any nugget touching it is collected too, and so on along a chain. Andrei is "not sure if we will allow this situation": whether nuggets may touch at all is [OPEN Q27].
+[SOURCE chat, 2026-12-25, Q6] A collected nugget's hex becomes empty, and any nugget touching it is collected too, and so on along a chain. Andrei is "not sure if we will allow this situation": settled since: they may touch from time to time (§2, Q27).
 
 [SOURCE chat, 2026-12-25, Q22] Clearing one hex next to two nuggets collects both.
 
@@ -164,9 +168,9 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 |---|---|---|
 | `board_width` | not a number yet: fits comfortably on a phone screen with hexes still clickable | ¶1, Q13 |
 | `board_height` | not a number yet: deep enough for a game of 10 to 15 rounds | ¶1, Q13 |
-| `n_rock_types` | 7 | ¶1, Q13 |
+| `n_rock_types` | 7: sand, clay, sandstone, limestone, slate, granite, basalt | ¶1, Q13, Q26 |
 | `n_tools_max` | 3 | ¶2, Q13 |
-| `starting_money` | [OPEN Q28] | ¶4 |
+| `starting_money` | 50 | ¶4, Q28 |
 | `market_size` | 5 | ¶5, Q13 |
 | Players in a game | 2 to 6 | Q13 |
 | Tools a player starts with | 1 | ¶4 |

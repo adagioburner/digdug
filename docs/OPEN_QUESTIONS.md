@@ -4,9 +4,11 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q15 and Q20 to Q24, all on 2026-12-25.
+**Answered:** Q1 to Q15, Q20 to Q24 and Q26 to Q28, all on 2026-12-25.
 
-**Outstanding: 8.** Q26 to Q28 are needed before a full game can be tried out. Q16 to Q19 and Q25 can wait.
+**Outstanding: 5,** none of them needed before a game can be tried out: Q16 to Q19 and Q25.
+
+**A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.
 
 ---
 
@@ -270,12 +272,16 @@ GDD §6, from Q11. "A different random tool" could mean a tool for a different r
 GDD §7, from Q14. The goal mentions only money, which suggests no.
 
 <a id="q26"></a>
-### Q26. Which two rocks join sand, clay, sandstone, granite and basalt?
+### Q26. ~~Which two rocks join sand, clay, sandstone, granite and basalt?~~ **Answered 2026-12-25: left to Claude; limestone and slate, between sandstone and granite**
+
+Andrei, 2026-12-25 at 17:58 UTC: *"What other common rock types are there? Please improvise."* Chosen: limestone and slate, giving sand, clay, sandstone, limestone, slate, granite, basalt from the top down. The two names and their place are Claude's choice, made because Andrei asked for one, and his to change. The question as asked:
 
 GDD §2, from Q15 and Q13. Andrei named five rocks and then set `n_rock_types` to 7 (the question first asked whether the five were the full list). Which are the other two, and what is the order of all seven from the top down?
 
 <a id="q27"></a>
-### Q27. May nuggets touch, and do they get denser with depth?
+### Q27. ~~May nuggets touch, and do they get denser with depth?~~ **Answered 2026-12-25: they may touch from time to time; nothing said on depth, so spacing does not depend on it**
+
+Andrei, 2026-12-25 at 17:58 UTC: *"Yes, let them touch from time to time."* The question as asked:
 
 GDD §2 and §5, from Q6 and Q15. Touching nuggets are collected together in a chain (Q6), and Andrei was not sure the situation would be allowed. "More later in the game" could come from players owning more tools, or from more nuggets deeper down.
 
@@ -283,6 +289,8 @@ GDD §2 and §5, from Q6 and Q15. Touching nuggets are collected together in a c
 - Spacing: the same at every depth, or closer together deeper down?
 
 <a id="q28"></a>
-### Q28. What is `starting_money`?
+### Q28. ~~What is `starting_money`?~~ **Answered 2026-12-25: 50**
+
+Andrei, 2026-12-25 at 17:58 UTC: *"We can be generous, so people don't feel that their options are limited. Shall we say 50?"* The question as asked:
 
 GDD §3 and §9, from Q13, which gave every other starting value. For scale: a market tool starts at 10 coins, a nugget pays 5, and using someone else's tool costs 1.
