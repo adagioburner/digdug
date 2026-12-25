@@ -45,6 +45,10 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q26] The seven rock types, from the top down: sand, clay, sandstone, limestone, slate, granite, basalt. Sand, clay, sandstone, granite and basalt are Andrei's. Limestone and slate, and their place in the order, were chosen by Claude at his request ("Please improvise") and are his to change.
 
+[SOURCE chat, 2026-12-25, Q29] The rock types need seven textures "that would be easy to tell apart, by color and pattern".
+
+[OPEN Q29] Whether ice replaces sandstone or limestone, and where it sits in the order.
+
 [SOURCE chat, 2026-12-25, Q27] Nuggets may touch each other "from time to time".
 
 [SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
