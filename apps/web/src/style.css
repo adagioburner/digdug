@@ -1,0 +1,77 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#2a2118, #efe6d8);
+  --soft: light-dark(#6b5d4c, #b3a48f);
+  --page: light-dark(#fbf7f0, #1b1611);
+  --line: light-dark(#e2d8c8, #3a3027);
+  --gold: light-dark(#8a5a00, #f0b93a);
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 3rem
+    max(1rem, env(safe-area-inset-left));
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+h2 {
+  margin: 2rem 0 0;
+  font-size: 1.15rem;
+}
+
+a {
+  color: inherit;
+}
+
+.build {
+  color: var(--soft);
+}
+
+dl {
+  margin: 0.25rem 0 0;
+}
+
+.row {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+.source {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.held {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.waiting {
+  color: var(--gold);
+}

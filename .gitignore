@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+coverage/
+.wrangler/
+*.tsbuildinfo
+.DS_Store
+.env
+.env.local

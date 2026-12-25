@@ -1,0 +1,197 @@
+import type { GameConfig, PlayConfig } from './types.ts';
+
+/** A row of GDD §9 word for word, and the config values that hold it. */
+interface Row<Part extends string, Key extends string> {
+  /** Which part of the config holds it, and so which of §9's two tables it is in. */
+  readonly part: Part;
+  /** The three cells of the row, as GDD.md has them. */
+  readonly parameter: string;
+  readonly value: string;
+  readonly source: string;
+  readonly keys: readonly Key[];
+}
+
+export type GddRow = Row<'game', keyof GameConfig> | Row<'play', keyof PlayConfig>;
+
+/**
+ * GDD §9, in its order. A test in tools/harness reads GDD.md and fails when the
+ * two differ, so a number cannot change in the GDD without the config being
+ * looked at in the same pull request.
+ */
+export const GDD_ROWS: readonly GddRow[] = [
+  {
+    part: 'game',
+    parameter: '`board_width`',
+    value: 'not fixed yet: fits comfortably on a phone screen with hexes still clickable; 10 to try first',
+    source: '¶1, Q13, Q17',
+    keys: ['board_width'],
+  },
+  {
+    part: 'game',
+    parameter: '`board_height`',
+    value: 'not a number yet: deep enough for a game of 10 to 15 rounds',
+    source: '¶1, Q13',
+    keys: ['board_height'],
+  },
+  {
+    part: 'game',
+    parameter: '`n_rock_types`',
+    value: '7: sand, clay, ice, limestone, slate, granite, basalt',
+    source: '¶1, Q13, Q26, Q29',
+    keys: ['n_rock_types', 'rock_types'],
+  },
+  { part: 'game', parameter: '`n_tools_max`', value: '3', source: '¶2, Q13', keys: ['n_tools_max'] },
+  { part: 'game', parameter: '`starting_money`', value: '50', source: '¶4, Q28', keys: ['starting_money'] },
+  { part: 'game', parameter: '`market_size`', value: '5', source: '¶5, Q13', keys: ['market_size'] },
+  { part: 'game', parameter: 'Players in a game', value: '2 to 6', source: 'Q13', keys: ['players'] },
+  { part: 'game', parameter: 'Tools a player starts with', value: '1', source: '¶4', keys: ['starting_tools'] },
+  {
+    part: 'game',
+    parameter: "Fee for using someone else's excavator",
+    value: '1 coin',
+    source: '¶2',
+    keys: ['excavator_fee'],
+  },
+  {
+    part: 'game',
+    parameter: 'Tools a player may buy in a turn',
+    value: 'no limit',
+    source: 'Q8',
+    keys: ['purchases_per_turn_max'],
+  },
+  {
+    part: 'game',
+    parameter: 'Reward for a gold nugget',
+    value: '5 coins',
+    source: "Q15, replacing ¶3's 10",
+    keys: ['nugget_reward'],
+  },
+  {
+    part: 'game',
+    parameter: 'Starting price of a market tool',
+    value: '10 coins',
+    source: '¶5',
+    keys: ['market_starting_price'],
+  },
+  { part: 'game', parameter: 'Price drop each turn', value: '1 coin', source: '¶5', keys: ['market_price_drop'] },
+  {
+    part: 'game',
+    parameter: 'Price at which a market tool is replaced',
+    value: '0',
+    source: '¶5',
+    keys: ['market_replacement_price'],
+  },
+  {
+    part: 'game',
+    parameter: 'How likely each rock is when a market tool is drawn',
+    value: 'equal, for now',
+    source: 'Q39',
+    keys: ['market_draw_weights'],
+  },
+  {
+    part: 'game',
+    parameter: 'Average distance between gold nuggets',
+    value: 'about 2 to 4 hexes',
+    source: 'Q15',
+    keys: ['nugget_distance_average'],
+  },
+  {
+    part: 'game',
+    parameter: 'Width a rock cluster typically blocks',
+    value: "a quarter to half of the board's width",
+    source: 'Q15',
+    keys: ['cluster_width_share'],
+  },
+  {
+    part: 'play',
+    parameter: 'Seconds a computer player thinks for a move',
+    value: '10 to start with; set for each computer seat, 1 to 60',
+    source: 'Q16; AG §9, AG Q41',
+    keys: ['computer_thinking_seconds'],
+  },
+  {
+    part: 'play',
+    parameter: 'Seconds the computer thinks for a seat someone resigned',
+    value: '10',
+    source: 'Q16; AG Q56',
+    keys: ['resigned_seat_thinking_seconds'],
+  },
+  {
+    part: 'play',
+    parameter: "Exploration constant of the computer player's search",
+    value: '√2',
+    source: 'Q16; AG §12',
+    keys: ['search_exploration_constant'],
+  },
+  {
+    part: 'play',
+    parameter: 'Days an online game lasts',
+    value: '1, 3, 7 or 14, chosen when it is created; 3 to start with',
+    source: 'Q16; AG Q55',
+    keys: ['online_game_days'],
+  },
+  {
+    part: 'play',
+    parameter: 'Longest an online game can be extended to',
+    value: '14 days from its creation, a day at a time',
+    source: 'Q16; AG Q55',
+    keys: ['online_game_extension'],
+  },
+  {
+    part: 'play',
+    parameter: 'Days a finished or cancelled game is kept',
+    value: '7',
+    source: 'Q16; AG Q55',
+    keys: ['closed_game_kept_days'],
+  },
+  {
+    part: 'play',
+    parameter: 'Seconds between the signals an open page sends',
+    value: '20',
+    source: 'Q16; AG Q54',
+    keys: ['page_signal_seconds'],
+  },
+  {
+    part: 'play',
+    parameter: 'Seconds of silence before a player shows as away',
+    value: '60',
+    source: 'Q16; AG Q54',
+    keys: ['away_after_seconds'],
+  },
+  {
+    part: 'play',
+    parameter: 'Longest post on a message board',
+    value: '500 characters',
+    source: 'Q16; AG Q56, AG §6.1',
+    keys: ['post_max_characters'],
+  },
+  {
+    part: 'play',
+    parameter: "Days a post stays on the site's message board",
+    value: '14',
+    source: 'Q16; AG §6.1',
+    keys: ['site_post_kept_days'],
+  },
+  {
+    part: 'play',
+    parameter: 'Length of a username',
+    value: '3 to 20 letters, digits or underscores',
+    source: 'Q16; AG Q48',
+    keys: ['username_length'],
+  },
+  {
+    part: 'play',
+    parameter: 'Shortest password',
+    value: '8 characters',
+    source: 'Q16; AG Q48',
+    keys: ['password_min_length'],
+  },
+  { part: 'play', parameter: 'Days a login lasts', value: '30', source: 'Q16; AG Q48', keys: ['login_days'] },
+  {
+    part: 'play',
+    parameter: 'Excavator pictures to choose from',
+    value: 'not a number yet',
+    source: 'Q30, Q43',
+    keys: ['excavator_pictures'],
+  },
+];
