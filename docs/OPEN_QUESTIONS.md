@@ -17,6 +17,8 @@ When a question is answered, its heading is struck through and gains the answer 
 
 **A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.
 
+**Two numbers changed without a question.** Andrei, 2026-12-26 at 05:55 UTC: *"Also, let's update the initial number of tools to 2, and the macimum to 5. Otherwise players will find themselves too often without good moves"*. A player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3. It is recorded under [Q13](#q13), with what follows from it, and is in GDD §3 and §9.
+
 ---
 
 ## A. How the game plays: all answered
@@ -118,6 +120,8 @@ GDD §3.
 
 **Answered:** A ("9a").
 
+Since 2026-12-26 a player starts with two tools ([Q13](#q13)). The answer is read as holding for each of them, which is marked `[INFERRED]` in GDD §3.
+
 <a id="q10"></a>
 ### Q10. ~~What happens to a tool a player gets rid of?~~ **Answered 2026-12-25: it is gone, for nothing**
 
@@ -154,7 +158,8 @@ GDD §7.
 
 ## B. Numbers and the board
 
-### Q13. ~~What are the starting numbers?~~ **Answered 2026-12-25: 2 to 6 players; a board as wide as fits comfortably on a phone with hexes still clickable, and deep enough for 10 to 15 rounds; `n_tools_max` 3; `market_size` 5; `n_rock_types` 7; `starting_money` not given (Q28)**
+<a id="q13"></a>
+### Q13. ~~What are the starting numbers?~~ **Answered 2026-12-25: 2 to 6 players; a board as wide as fits comfortably on a phone with hexes still clickable, and deep enough for 10 to 15 rounds; `n_tools_max` 3; `market_size` 5; `n_rock_types` 7; `starting_money` not given (Q28). Changed 2026-12-26: `n_tools_max` 5, and 2 tools to start with**
 
 Andrei, 2026-12-25 at 17:45 UTC: *"number of players: 2 to 6, board_width: so it fis comfortably into the screen of a phone, eith hexes still clickable, and depth enough to work for a 10-15 round game, tools_max: let's start with 3, and market size of 5. n_rock_types can start at 7. We will probably change all these numbers but we need to start with something"*.
 
@@ -168,6 +173,18 @@ GDD §1 and §9. These are only first values to try, and live in the config.
 - `n_tools_max`
 - `starting_money`
 - `market_size`
+
+**The tools, changed 2026-12-26.** Andrei at 05:55 UTC: *"that woll do for the moment. Also, let's update the initial number of tools to 2, and the macimum to 5. Otherwise players will find themselves too often without good moves"*. The first sentence is about the depth of the board, a separate matter.
+
+- "The maximum" is `n_tools_max`: 5, replacing the 3 above.
+- "The initial number of tools" is the tools a player starts with: 2, replacing the "one tool" of his rules message (¶4). This question had not asked for it.
+
+`market_size`, `starting_money` and the prices were not mentioned and stay as they are.
+
+What follows from it, marked `[INFERRED]` in GDD §3 for Andrei to strike:
+
+- What was said of the one starting tool holds for each of the two: both are of the player's choice (¶4), free and of any type ([Q9](#q9)), and both are set on the setup screen ([Q35](#q35)).
+- A player's two starting tools may be for the same rock, since each is of any type (Q9) and an excavator may hold two tools for the same rock ([Q11](#q11)).
 
 ### Q14. ~~What happens on a tie, and do tools count at the end?~~ **Answered 2026-12-25: a tie is a shared victory; whether tools count is Q25**
 
@@ -421,7 +438,7 @@ GDD §11.7. Carried over: it is MCTS with the standard defaults, thinking for a 
 
 Nothing to answer now. A proposal for all three comes at the start of the computer player phase (phase 4), for Andrei to rule on, as happened in AdventureGame.
 
-Added 2026-12-25, from Q35: starting tools are set on the setup screen. The same proposal asks whether a computer seat's starting tool is chosen by the computer or by whoever sets up the game.
+Added 2026-12-25, from Q35: starting tools are set on the setup screen. The same proposal asks whether a computer seat's starting tool is chosen by the computer or by whoever sets up the game. Since 2026-12-26 that is two starting tools for each seat ([Q13](#q13)).
 
 <a id="q34"></a>
 ### Q34. ~~Can every player see everyone's money and tools at all times?~~ **Answered 2026-12-25: yes**
@@ -443,6 +460,8 @@ GDD §3 and §11.2. ¶4 gives each player "one tool of their choice", free, of a
 - C: All at once and in secret, shown together.
 
 **Answered:** A ("35 A"), in the answers of 19:56. It is in GDD §3 and §11.2. Who chooses for a computer seat is asked under [Q33](#q33).
+
+Since 2026-12-26 a player starts with two tools ([Q13](#q13)). Both are read as set this way, which is marked `[INFERRED]` in GDD §3.
 
 <a id="q36"></a>
 ### Q36. ~~Is the rest of the tech stack AdventureGame's too?~~ **Answered 2026-12-25: yes, as proposed, with the board drawn as SVG**
