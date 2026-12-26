@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 and 1 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page, the depth for now, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0, 1 and 2 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page, the depth for now, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -14,7 +14,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 |---|---|---|---|
 | [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | Nothing: built |
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Nothing: built |
-| [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Phase 1 |
+| [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Nothing: built |
 | [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43 |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
 | [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
@@ -155,6 +155,31 @@ Everything in GDD §3 to §7, as pure functions in `core`. No page, no server.
 
 **Done when:** a whole game plays from start to a winner or a shared win in a test, the written-out game reads correctly on GitHub, and the batch says how many rounds a game lasts at each number of players.
 
+### What actually landed
+
+Its detailed plan is [`plans/PHASE_2.md`](./plans/PHASE_2.md), and [`ARCHITECTURE.md`](./ARCHITECTURE.md) says how the rules are held and how the stand-ins play. All seven items are built.
+
+**How long games last** depends on how much players dig with each other's tools. At 12 hexes a player, 100 games between stand-ins at each number of players lasted, in rounds on average:
+
+| Stand-ins that | 2 players | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| dig with their own tools only | 13.2 | 13.6 | 13.6 | 13.7 | 13.8 |
+| use each other's tools where it pays | 10.8 | 9.3 | 8.1 | 7.4 | 6.7 |
+
+The aim is 10 to 15. So the depth is right for 2 players either way, and for more only if they keep to their own tools. What to do about it, if anything, is Andrei's: [Q48](./OPEN_QUESTIONS.md#q48) has the same numbers for other depths. The whole report is [`golden/games/rounds.txt`](../golden/games/rounds.txt).
+
+**The written-out game** is [`golden/games/digdug-2-players.txt`](../golden/games/digdug-2-players.txt). It was also checked from start to end by a separate program that shares no code with the engine: every dig, coin, price and the board at the end agreed.
+
+**Nothing in the rules was missing.** Ten points had to be read one way or another before they could be code. They are in GDD §2, §4, §6 and §7, marked `[INFERRED]`, for Andrei to strike. The one that may surprise is that a full excavator does not limit how many tools a player buys and uses in a turn, since a tool bought in place of a used one is new (§6).
+
+Where it differs from the plans, or adds to them:
+
+- **There are two kinds of stand-in, not one fixed rule,** because one would have hidden what the length of a game depends on.
+- **A stand-in that has collected nothing yet this turn buys its way to a nugget even at a loss.** The detailed plan had left that out, and without it games between those that never share lasted about 19 rounds.
+- **A stand-in with a full excavator still buys,** and never gets rid of a tool it is about to use. The detailed plan had it buy for a run only while there was room.
+- **Every statement of GDD §3 to §7 is tied to its tests** (`GDD_RULES`). A rule that changes in the GDD fails the Test check until its tests have been looked at.
+- **Finding the hexes a hex touches is faster** than phase 1 left it, with the same results. The rules ask it all the time, and batches of games were slow without it.
+
 ---
 
 ## Phase 3: the game on one device
@@ -256,7 +281,9 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
-**Whether the changed boards look right** on the board page, the redrawn textures included. That does not stop phase 2.
+**How deep the board should be** ([Q48](./OPEN_QUESTIONS.md#q48)), now that games have been measured. Phase 3 does not wait for it.
+
+**Whether the changed boards look right** on the board page, the redrawn textures included. That does not stop phase 3 either.
 
 And one thing is his to do when he likes: make the Typecheck and Test checks required on main, in the repository's settings (§5).
 

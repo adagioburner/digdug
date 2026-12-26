@@ -56,7 +56,7 @@ There is no build step for the packages: Vite and Vitest read the TypeScript as 
 
 - `pnpm test` runs all of them once. Each sits beside the code it covers, as `*.test.ts`.
 - Reference files are in [`golden/`](../golden/README.md), which says when updating one is legitimate.
-- Tests that read the repository's own files are in `tools/harness`, because only `tools/` may use Node.
+- Tests that read the repository's own files, and those that play whole games between stand-ins, are in `tools/harness`. Only `tools/` may use Node.
 
 ## Hosting
 

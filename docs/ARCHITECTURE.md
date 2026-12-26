@@ -20,7 +20,7 @@ tools/
 golden/       Committed reference outputs.
 ```
 
-After phase 1, `config` is complete, `core` has the random number generator, the hex grid and the board, `boardgen` makes and measures boards, `web` has the board page, `server` its settings, and `harness` the commands that print boards and two tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
+After phase 2, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `web` has the board page, `server` its settings, and `harness` the commands that print boards and games, the stand-in players, and the tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
 
 ## The five rules
 
@@ -40,13 +40,15 @@ Each comes from the project's rules.
 |---|---|
 | `game` | The first table of GDD §9: the game itself |
 | `play` | The second table of GDD §9: who plays and how |
-| `engineering` | Numbers the code needs for itself, in three groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try |
+| `engineering` | Numbers the code needs for itself, in five groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `standin`, how far a stand-in player looks; `game_report`, how many games a batch plays and on which depths |
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
 **A number that is not decided** is held as `{ not_decided: true, question: 'Q43' }`. `read(DEFAULT_CONFIG.play, 'excavator_pictures')` returns the value once there is one, and until then throws an error naming the question. The type of `excavator_pictures` does not let code use it without `read`. It is the only one waiting today. To try another value for a number of the game, decided or not, take a copy with it in place, with `withGameValues`.
 
 **The config and the GDD cannot drift apart.** `GDD_ROWS` (`packages/config/src/gdd.ts`) holds the rows of §9 word for word, each with the values that carry it. A test in `tools/harness` reads `GDD.md` and fails when a row differs. So changing a number takes one pull request with three edits: the GDD, the value, and the row.
+
+**Nor can the rules.** `GDD_RULES` (`packages/config/src/gdd-rules.ts`) holds every tagged statement of GDD §3 to §7 word for word, each under a short name. The tests of the rules are grouped by those names, in `packages/core/src/rules.*.test.ts`. One test in `tools/harness` fails when a statement and its copy differ, and another when a statement has no test. So a rule cannot change in the GDD without its tests being looked at in the same pull request. Only one statement is excused: that starting tools are chosen on the setup screen, which is for phase 3.
 
 ## `core`: random numbers
 
@@ -60,7 +62,7 @@ Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_roc
 
 **The grid** (`hex.ts`) has flat sides up (Q17): straight columns, every other one half a hex lower. A hex is held as one number, its id, `row * width + column`, with columns counted from the left and rows from the top of each column, both from 0. What people read counts from 1. A `Grid` is a width, a height and which columns are lowered (Q41), and it gives the hexes a hex touches, the steps between two hexes, every hex within some steps, the surface, and where a hex's middle is drawn. The tests check touching against the drawing and distance against walking, for even and odd widths with either columns lowered.
 
-**The board** (`board.ts`) is a grid and what each hex holds: one of the seven rocks, or a nugget. It carries its own shape, so whoever is sent a board needs nothing else to read it. Nothing in it changes during play; what has been cleared will belong to the state of a game.
+**The board** (`board.ts`) is a grid and what each hex holds: one of the seven rocks, or a nugget. It carries its own shape, so whoever is sent a board needs nothing else to read it. Nothing in it changes during play; what has been cleared belongs to the state of a game.
 
 **As text,** each row of hexes takes two lines, the high columns on the first and the lowered ones on the second. A rock is the first two letters of its name and a nugget is `Au`:
 
@@ -70,6 +72,24 @@ sa    cl    Au
 ```
 
 A hex touches the hexes two lines above and below it, and the four beside it on the lines just above and just below. `boardFromText` reads the same text back, which is how tests write small boards by hand.
+
+## `core`: the rules
+
+**The state of a game** (`state.ts`) is plain data that can be written as JSON and read back: the numbers it is played by, the board as it was before anyone dug, which hexes are empty now, each player's money and tools, the market, whose turn it is and what they have done in it, how many passes there were in a row, how many nuggets are left, and the result once there is one. The numbers are copied from the config when the game is created, so a stored game replays the same after a number changes. Players are seats, counted from 0 in turn order; the engine knows no names (rule 5).
+
+**There are three actions** (`actions.ts`): dig a hex with a tool, named by whose excavator holds it and its place there; buy the tool at a spot of the market, naming the tool to get rid of when the excavator is full; and end the turn. A turn that is ended with nothing done is a pass.
+
+**`applyAction(state, action, draws)`** (`apply.ts`) is the only thing that changes a game. It returns the new state and a list of what happened, in order: a hex dug, a fee paid, a nugget collected, a price dropped, a tool replaced, the game ended. The state it was given is left as it was. What the rules refuse it throws back, with one of a fixed list of reasons.
+
+**What is allowed** is in one place, `whyIllegal(state, action)` (`legal.ts`), which gives the reason or nothing. `legalActions(state)` lists everything the player on turn may do, and is exactly the actions `whyIllegal` has nothing against. A test tries every action there is, allowed or not, against `applyAction`.
+
+**One place a turn** is kept dig by dig: after a turn's first dig, each one must touch a hex emptied earlier in the same turn. This and the other points where the GDD's words had to be read one way are in the GDD, marked `[INFERRED]`.
+
+**The market's draws are passed in** (`market.ts`). `drawsNeeded(state, action)` says how many tools an action brings onto the market, `drawTools` draws them from a stream, and `applyAction` takes them as a list. A game is then its start and its actions, each with its draws, and `replay` (`replay.ts`) plays it again with no random numbers at all. `marketStream(seed)` is the stream a seeded game draws from. Online, the server will draw from a source of its own (GDD §11.4) and record the draws in the same way.
+
+**A position as text** (`position.ts`) is the board with `..` where a hex is empty.
+
+The tests also play 200 whole games at random, on boards of every shape. They check that no coin is made or lost, that every empty hex is joined to the surface, that a turn's hexes hang together, that no nugget is left beside a dug hex, that every game replays to the same end, and that every game ends.
 
 ## `boardgen`: how a board is made
 
@@ -95,6 +115,32 @@ pnpm board:batch --players=4             # the report on 200 boards
 ```
 
 Without `--players` it is 2. `--height=` tries another depth than the game's.
+
+## `harness`: stand-in players
+
+To write out a whole game, and to count how long games last, somebody has to play them. The stand-ins (`standin.ts`) do, by a fixed rule. They are measuring tools: neither people nor the computer player of phase 4, and nothing in them answers Q33.
+
+Every stand-in starts with tools for the two rocks there are most of in the top quarter of the board. On its turn it does the first of these that it can, and asks again after each action:
+
+1. **Collect a nugget.** It looks for the cheapest run to a nugget: up to `run_digs_max` digs, each touching the one before. A dig is free with a tool of its own, costs the fee with someone else's, and costs the price with a tool from the market. It takes the run if that is less than a nugget pays. If it has collected nothing yet this turn, it takes the run at any price it can pay, because a tool it buys stays its own.
+2. **Head for a nugget,** if it has collected nothing this turn. It takes the way that needs the least buying and digs along it with its own tools, buying the cheapest tool it lacks.
+3. **Buy a tool** for a rock it has none for, the cheapest, if it has done nothing at all.
+4. **End its turn.**
+
+When its excavator is full and it buys, it gets rid of the tool with the least of its rock left on the board, but never one that the run needs. Every tie goes to the lowest hex, seat, place or spot, so a game is an exact function of its seed.
+
+There are two kinds, because the length of a game turns on this one thing. `uses-all` digs with other players' tools where that pays, and `own-only` never does.
+
+`playStandInGame` (`play-game.ts`) plays a seed's game through `applyAction`, so a stand-in cannot do what the rules refuse. `game-text.ts` writes a game out and `games-report.ts` measures a batch.
+
+```sh
+pnpm game kodami --players=4             # one game, turn by turn
+pnpm game kodami --standin=own-only      # the same seed, each with their own tools only
+pnpm game:batch                          # 100 games at each number of players
+pnpm game:batch 100 --depths=12,16       # the same on boards of other depths, in hexes a player
+```
+
+`golden/games/` holds the game for the seed `digdug`, and the batch.
 
 ## `web`: the board page
 
