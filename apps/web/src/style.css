@@ -3,8 +3,13 @@
   --ink: light-dark(#2a2118, #efe6d8);
   --soft: light-dark(#6b5d4c, #b3a48f);
   --page: light-dark(#fbf7f0, #1b1611);
-  --line: light-dark(#e2d8c8, #3a3027);
+  --raised: light-dark(#ffffff, #28211a);
+  --line: light-dark(#dccfba, #453a2f);
   --gold: light-dark(#8a5a00, #f0b93a);
+  --chosen: light-dark(#4a3115, #f0b93a);
+  --on-chosen: light-dark(#ffffff, #2a1d08);
+  --good: light-dark(#2f6b32, #8fce8b);
+  --bad: light-dark(#a3261b, #ff9a8c);
   font:
     16px/1.45 system-ui,
     sans-serif;
@@ -17,21 +22,25 @@ body {
 }
 
 main {
-  max-width: 42rem;
+  --side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  max-width: 30rem;
   margin: 0 auto;
-  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 3rem
-    max(1rem, env(safe-area-inset-left));
+  padding: max(1.25rem, env(safe-area-inset-top)) var(--side) 3rem;
 }
 
 h1 {
   margin: 0;
-  font-size: 2.25rem;
+  font-size: 2rem;
   line-height: 1.1;
   color: var(--gold);
 }
 
+header p {
+  margin: 0.35rem 0 0;
+}
+
 h2 {
-  margin: 2rem 0 0;
+  margin: 2.25rem 0 0.5rem;
   font-size: 1.15rem;
 }
 
@@ -39,8 +48,342 @@ a {
   color: inherit;
 }
 
-.build {
+.note,
+.hex-size,
+footer {
   color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.note {
+  margin: 0.35rem 0 0;
+}
+
+footer {
+  margin-top: 2rem;
+}
+
+/* Everything that is tapped is at least 44 px high. */
+button,
+summary,
+.offered span,
+.seed input {
+  box-sizing: border-box;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+button {
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: var(--raised);
+  cursor: pointer;
+}
+
+button:disabled {
+  color: var(--soft);
+  cursor: progress;
+}
+
+:is(button, summary, .seed input):focus-visible,
+.offered input:focus-visible + span {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+form {
+  margin: 1.25rem 0;
+}
+
+.seed {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 0.5rem;
+}
+
+.seed label {
+  grid-column: 1 / -1;
+}
+
+.seed label,
+.choice legend {
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.seed input {
+  min-width: 0;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  /* Below 16 px a phone zooms in when the box is tapped. */
+  font: inherit;
+  color: inherit;
+  background: var(--raised);
+}
+
+.choice {
+  min-width: 0;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.offered {
+  display: flex;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--raised);
+}
+
+.offered label {
+  flex: 1;
+  cursor: pointer;
+}
+
+.offered label + label {
+  border-left: 1px solid var(--line);
+}
+
+.offered input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.offered span {
+  display: grid;
+  place-items: center;
+  padding: 0 0.25rem;
+}
+
+.offered input:checked + span {
+  font-weight: 600;
+  color: var(--on-chosen);
+  background: var(--chosen);
+}
+
+.offered input:focus-visible + span {
+  outline-offset: -4px;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+summary::before {
+  content: '▸';
+  width: 1.25rem;
+  color: var(--soft);
+}
+
+[open] > summary::before {
+  content: '▾';
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+form details {
+  margin-top: 0.5rem;
+}
+
+form details .choice:first-of-type {
+  margin-top: 0;
+}
+
+/* The bar below the board reaches the edges of the screen, and the board almost
+   does, as it will in the game. */
+.board {
+  margin: 0 calc(-1 * var(--side));
+}
+
+.board-view {
+  display: block;
+  width: calc(100% - 8px);
+  height: auto;
+  margin: 0 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  /* The outline of a tapped cluster may lie a little past the last hexes. */
+  overflow: visible;
+}
+
+.hexes polygon {
+  stroke: rgb(0 0 0 / 0.42);
+  stroke-width: 0.9;
+}
+
+.nuggets,
+.tapped-hexes {
+  pointer-events: none;
+}
+
+.tapped-hexes path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.tapped-hexes .halo {
+  stroke: #000000;
+  stroke-width: 5.6;
+}
+
+.tapped-hexes polygon {
+  fill: rgb(255 255 255 / 0.35);
+  stroke: #000000;
+  stroke-width: 1.6;
+}
+
+/* Stays in sight at the bottom of the screen while the board is scrolled. */
+.tapped {
+  position: sticky;
+  bottom: 0;
+  margin: 0.5rem 0 0;
+  z-index: 1;
+  padding: 0.6rem var(--side) max(0.6rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+}
+
+.hex-size {
+  margin: 0.5rem var(--side) 0;
+}
+
+.key {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  gap: 0.5rem 1rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.swatch {
+  flex: none;
+  overflow: visible;
+}
+
+.swatch polygon {
+  stroke: rgb(0 0 0 / 0.42);
+  stroke-width: 0.9;
+}
+
+.facts,
+.checks {
+  margin: 0.5rem 0;
+  padding-left: 1.1rem;
+}
+
+.facts li,
+.checks li {
+  margin-top: 0.35rem;
+}
+
+table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+caption {
+  padding-bottom: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--soft);
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.3rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+th:first-child {
+  text-align: left;
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+tbody .swatch {
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+td.none {
+  color: var(--soft);
+  opacity: 0.6;
+}
+
+.checks {
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  padding-left: 1.6rem;
+  text-indent: -1.6rem;
+}
+
+.checks li::before {
+  display: inline-block;
+  width: 1.6rem;
+  text-indent: 0;
+  font-weight: 700;
+}
+
+.checks .holds::before {
+  content: '✓';
+  color: var(--good);
+}
+
+.checks .misses::before {
+  content: '✗';
+  color: var(--bad);
+}
+
+.aim {
+  display: block;
+  text-indent: 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.numbers {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.numbers h2 {
+  margin-top: 1rem;
 }
 
 dl {
@@ -54,6 +397,7 @@ dl {
 
 dt {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 dd {

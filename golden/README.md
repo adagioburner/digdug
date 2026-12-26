@@ -29,3 +29,4 @@ Then read what changed before committing it. The Test check never rewrites a fil
 | Folder | What it copies |
 |---|---|
 | `rng/` | The random number generator's stream. Every later file rests on it: if this one moves, every board and every game has moved too, and no other change means anything until this one is explained. |
+| `boards/` | `digdug-10x24.txt` is the board for one seed and 2 players, drawn as it lies ([`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) says how to read it). `report-10x24.txt` measures 200 boards for 2 players against Andrei's aims for them (GDD §2). A change to how boards are made moves the report nearly always, and the one board often. 10 by 24 is the size of a board for 2. |

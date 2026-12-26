@@ -17,7 +17,7 @@ Agreed on 2026-12-25 (Q36, GDD §11.8): AdventureGame's stack with one change, t
 
 - a tall board scrolls with the phone's own scrolling, so there is no camera to write;
 - each hex is its own element, so tapping one needs no hit-testing code, and tests can find a hex by its position;
-- the seven textures are SVG patterns, colour plus pattern (Q29), kept as text in the repository;
+- the seven textures are SVG patterns, colour plus pattern (Q29), kept as text in the repository (`apps/web/src/board/textures.tsx`);
 - it stays sharp at any zoom.
 
 The board sits behind one component, so it can be redrawn on a canvas later if a phone ever struggles.
@@ -50,7 +50,7 @@ The packages need no library at run time. Fewer libraries means fewer places whe
 
 The tests are apart because Vitest's own types bring in Node's. In one program with the tests, a package that used Node by mistake would pass.
 
-There is no build step for the packages: Vite and Vitest read the TypeScript as it is, and so does Node. No linter or formatter is set up.
+There is no build step for the packages: Vite and Vitest read the TypeScript as it is, and so does Node, which is how `pnpm board` runs. Node can only erase types, not translate the few parts of TypeScript that are more than types, such as enums; the setting `erasableSyntaxOnly` makes the type check refuse those. No linter or formatter is set up.
 
 ## The tests
 

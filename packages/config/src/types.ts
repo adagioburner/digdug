@@ -1,11 +1,14 @@
 import type { Setting } from './setting.ts';
-import type { RockType } from './vocabulary.ts';
+import type { LowerColumns, RockType } from './vocabulary.ts';
 
 /** A range of whole numbers or shares, both ends included. */
 export interface Range {
   readonly min: number;
   readonly max: number;
 }
+
+/** Hexes in each column of the board, by the number of players. */
+export type HeightByPlayers = Readonly<Record<number, number>>;
 
 /**
  * GDD §9, first table: the game itself. Exactly its rows, nothing more.
@@ -15,9 +18,13 @@ export interface Range {
  */
 export interface GameConfig {
   /** Columns of the board (GDD §2). */
-  readonly board_width: Setting<number>;
-  /** Hexes in each column of the board (GDD §2). */
-  readonly board_height: Setting<number>;
+  readonly board_width: number;
+  /** Hexes in each column of the board, for each number of players (GDD §2, Q47). */
+  readonly board_height: HeightByPlayers;
+  /** The rounds a game should last, which `board_height` has to be deep enough for (Q13). */
+  readonly rounds: Range;
+  /** Which columns sit half a hex lower. With an even width, nothing depends on it (Q41). */
+  readonly lower_columns: LowerColumns;
   readonly n_rock_types: number;
   /** The rock types themselves, from the top of the board down. */
   readonly rock_types: readonly RockType[];
@@ -47,8 +54,14 @@ export interface GameConfig {
   readonly market_draw_weights: Readonly<Record<RockType, number>>;
   /** An aim for the board generator: hexes between nuggets, on average. */
   readonly nugget_distance_average: Range;
+  /** The fewest steps between two nuggets, so that no dig collects both (Q27). */
+  readonly nugget_distance_min: number;
+  /** Rows from the top with no nugget in them (Q45). */
+  readonly nugget_free_rows: number;
   /** An aim for the board generator: the share of the width a cluster blocks. */
   readonly cluster_width_share: Range;
+  /** Hexes in the largest cluster a board may have (Q46). */
+  readonly cluster_size_max: number;
 }
 
 /** GDD §9, second table: the numbers of §11, who plays and how. */
@@ -83,12 +96,52 @@ export interface PlayConfig {
   readonly excavator_pictures: Setting<number>;
 }
 
+/** The board generator's knobs. */
+export interface BoardgenKnobs {
+  /**
+   * Steps a nugget keeps other nuggets away, `nugget_distance_min` or more.
+   * Between two whole numbers, each nugget draws the one below or the one above.
+   */
+  readonly nugget_spacing: number;
+  /** The same for the hexes that clusters start from: the closer, the smaller clusters are. */
+  readonly cluster_spacing: number;
+  /** How far a rock strays from its home depth, as a share of the board's depth. */
+  readonly layer_spread: number;
+  /** Boards thrown away before giving up. */
+  readonly max_attempts: number;
+}
+
+/** How the report turns Andrei's words about the board into checks (GDD §2). */
+export interface BoardChecks {
+  /** The share of the rows that counts as the top, and as the bottom. */
+  readonly depth_band_share: number;
+  /** How many rocks, from the first, are "mostly" at the top (Q15, Q29). */
+  readonly top_rocks: number;
+  /** How many rocks, from the last, the board "goes down to" (Q15). */
+  readonly bottom_rocks: number;
+  /** "Mostly" is more than this share. */
+  readonly mostly_share: number;
+  /** "Typically" is at least this share. */
+  readonly typical_share: number;
+  /** Boards in a batch. */
+  readonly report_boards: number;
+}
+
+/** What the board page offers to try. None of it is a decision. */
+export interface BoardPage {
+  readonly nugget_spacing_candidates: readonly number[];
+  readonly layer_spread_candidates: readonly number[];
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
- * that what Andrei decided and what the code added cannot be confused. The
- * board generator's inner knobs will be the first (phase 1).
+ * that what Andrei decided and what the code added cannot be confused.
  */
-export type EngineeringConfig = Readonly<Record<string, never>>;
+export interface EngineeringConfig {
+  readonly boardgen: BoardgenKnobs;
+  readonly board_checks: BoardChecks;
+  readonly board_page: BoardPage;
+}
 
 export interface Config {
   readonly game: GameConfig;

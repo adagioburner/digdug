@@ -2,7 +2,7 @@
 
 An online multiplayer game about digging for gold. Dig It Up is the name as it stands; Digdug was the working title and is still the repository's name.
 
-The rules are decided, and the game is being built in phases. There is nothing to play yet.
+The rules are decided, and the game is being built in phases. There is nothing to play yet, but the board can be looked at: any seed's, for 2 to 6 players.
 
 ## Looking at the work, with nothing to install
 
@@ -29,7 +29,9 @@ It needs Node 22.19 or later, and pnpm.
 pnpm install
 pnpm run typecheck
 pnpm test
-pnpm dev                    # the site, at http://localhost:5173
-pnpm build                  # the site, as files in apps/web/dist
-pnpm run test:update-golden # only after reading golden/README.md
+pnpm dev                       # the site, at http://localhost:5173
+pnpm build                     # the site, as files in apps/web/dist
+pnpm board digdug --players=2  # a board as text, for any seed
+pnpm board:batch --players=2   # 200 boards measured against the design's aims
+pnpm run test:update-golden    # only after reading golden/README.md
 ```

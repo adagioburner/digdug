@@ -2,7 +2,7 @@
 
 Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). No rule here is implemented yet; the numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, which he settled for now at 05:55 (Q47). The board of §2 is built and can be looked at on the site, no other rule is yet, and the numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
 Changed on 2026-12-26 at 05:55 UTC, at Andrei's word: a player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3 (§3, §9, Q13).
 
@@ -42,15 +42,29 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶1] Rocks of the same kind tend to cluster.
 
-[SOURCE chat, 2026-12-25, Q13] The board's width is set "so it fits comfortably into the screen of a phone, with hexes still clickable", and its depth is "enough to work for a 10-15 round game". No numbers are fixed yet.
+[SOURCE chat, 2026-12-25, Q13] The board's width is set "so it fits comfortably into the screen of a phone, with hexes still clickable", and its depth is "enough to work for a 10-15 round game".
+
+[SOURCE chat, 2026-12-26, Q13] The board is 10 hexes across. Andrei, having seen it on his phone: "10 across works well".
+
+[SOURCE chat, 2026-12-26, Q47] "The depth should depend on the number of players."
+
+[SOURCE chat, 2026-12-26, Q47] For now it is 12 hexes deep for each player: 24 for 2 players, 36 for 3, 48 for 4, 60 for 5 and 72 for 6. Claude worked these out from the 10 to 15 rounds above and from everyone getting a nugget each turn (below), and Andrei took them "for the moment".
 
 [SOURCE chat, 2026-12-25, Q13] These are starting values: "We will probably change all these numbers but we need to start with something".
 
 [SOURCE chat, 2026-12-25, Q15] Which rock types are more common changes with depth: "it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt."
 
+[INFERRED Q15, Q26, Q29] "Mostly" is read as more than half: at the top of the board, sand, clay and ice, which took sandstone's place, are together more than half of the rock, and at the bottom granite and basalt are. Each rock lies deeper on average than the one before it in the order below.
+
 [SOURCE chat, 2026-12-25, Q15] Clusters "should be big enough to typically block a quarter to half width, though it should still be possible to dig around them."
 
+[SOURCE chat, 2026-12-26, Q46] A cluster of 12 hexes or more is too large: "large clusters: 12+ is I guess too large". [INFERRED Q46] The largest a board may have is therefore 11.
+
+[INFERRED Q15] A cluster is a group of hexes of one rock, each touching another of the group. The width it blocks is the number of columns it stands in, and "typically" is counted by how much of the rock is in clusters of that width, not by how many clusters there are. "Possible to dig around them" is read as a rule every board keeps: no cluster reaches from one side of the board to the other.
+
 [SOURCE chat, 2026-12-25, Q15] Gold nuggets are common, "about 2-4 hexes apart on average". The aim: "There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game."
+
+[INFERRED Q15] The distance is counted in steps from a hex to one it touches, so two nuggets that touched would be 1 apart. It is measured from each nugget to the nearest other one, and the average of those is what lies between 2 and 4.
 
 [SOURCE chat, 2026-12-25, Q26] The seven rock types, from the top down: sand, clay, ice, limestone, slate, granite, basalt. Sand, clay, granite and basalt are Andrei's. Limestone and slate, and their place in the order, were chosen by Claude at his request ("Please improvise") and are his to change.
 
@@ -58,13 +72,21 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q29] The rock types need seven textures "that would be easy to tell apart, by color and pattern".
 
-[SOURCE chat, 2026-12-25, Q27] Nuggets may touch each other "from time to time".
+[SOURCE chat, 2026-12-26, Q29] None of them has a pattern like bricks, which the first ones did for some rocks and which "does not work".
+
+[SOURCE chat, 2026-12-26, Q27] Nuggets are kept apart: "let us keep nuggets from clustering after all. it's unfair" when a player gets "two or more with no effort". This replaces his answer of the day before, that they may touch "from time to time".
+
+[INFERRED Q27] So no two nuggets are closer than 3 steps. At 1 step they touch, and one dig collects both along the chain (§5); at 2 steps there is always a hex that touches both, and digging it collects both. From 3 steps on, one dig never collects more than one.
+
+[INFERRED Q27] How far apart nuggets are does not depend on depth. Andrei was asked whether they should lie closer together deeper down, and answered only whether they may touch.
+
+[SOURCE chat, 2026-12-26, Q45] There are no nuggets in the first two rows. [INFERRED Q45] That is the top two hexes of every column.
 
 [SOURCE chat, 2026-12-25, Q4] Players see the whole board, all rocks and all nuggets, from the start. Andrei added that "hiding some far parts of the board can be an option later"; that is not decided.
 
 [SOURCE chat, 2026-12-25, Q17] The hexes have flat sides up: columns are straight and rows zigzag, so the top edge is uneven. Andrei said so at 19:27 UTC, changed to points up at 19:38, and came back to it at 19:48 on seeing how many fit across a phone each way: "point taken, let's go back to flat side up, so we can fit 10 across".
 
-[INFERRED Q13, Q17] 10 across is therefore the first `board_width` to try. It is not fixed until Andrei has held it on his phone (Q13).
+[SOURCE chat, 2026-12-26, Q17] The hexes are drawn regular, "not flattened".
 
 [INFERRED ¶1, Q17] `board_width` counts columns and `board_height` counts the hexes in each column.
 
@@ -72,7 +94,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED Q17] What Andrei said at 19:40 about drawing the hexes "pretty flat, almost as bricks overlayed by half their length" was about hexes with points up, and is not carried over to flat sides up.
 
-[OPEN Q41] Which columns sit half a hex lower. With an even `board_width`, 10 included, nothing depends on it.
+[INFERRED Q13, Q17] Every other column sits half a hex lower, starting with the second. With 10 across, starting with the first would only give the mirror image, so nothing depends on it. It would become a question again (Q41) if `board_width` became odd.
 
 ---
 
@@ -132,9 +154,9 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED ¶1, ¶3] No tool digs a nugget: a nugget is not rock, and it is collected by clearing a hex next to it.
 
-[SOURCE chat, 2026-12-25, Q6] A collected nugget's hex becomes empty, and any nugget touching it is collected too, and so on along a chain. Andrei is "not sure if we will allow this situation": settled since: they may touch from time to time (§2, Q27).
+[SOURCE chat, 2026-12-25, Q6] A collected nugget's hex becomes empty, and any nugget touching it is collected too, and so on along a chain. Andrei is "not sure if we will allow this situation": settled since: nuggets are kept apart (§2, Q27), so on the boards as they are made it does not come up.
 
-[SOURCE chat, 2026-12-25, Q22] Clearing one hex next to two nuggets collects both.
+[SOURCE chat, 2026-12-25, Q22] Clearing one hex next to two nuggets collects both. [INFERRED Q27] With nuggets kept apart this does not come up either.
 
 ---
 
@@ -203,12 +225,14 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 ## 9. Configuration Parameters
 
-Every number lives in the config, never inline in the code. Names in `code` are Andrei's; the rows without one are numbers he gave without naming them.
+Every number lives in the config, never inline in the code. Names in `code` are Andrei's; the rows without one are numbers he gave without naming them, but for two: the smallest distance between nuggets is worked out from what he said it is for (§2, Q27), and the columns that sit lower make no difference.
 
 | Parameter | Value | Source |
 |---|---|---|
-| `board_width` | not fixed yet: fits comfortably on a phone screen with hexes still clickable; 10 to try first | ¶1, Q13, Q17 |
-| `board_height` | not a number yet: deep enough for a game of 10 to 15 rounds | ¶1, Q13 |
+| `board_width` | 10 | ¶1, Q13, Q17 |
+| `board_height` | 12 for each player, for now: 24, 36, 48, 60 and 72 for 2 to 6 players | ¶1, Q47 |
+| Rounds a game should last | 10 to 15 | Q13 |
+| Columns that sit half a hex lower | every other one; which makes no difference while `board_width` is even | Q17, Q41 |
 | `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
 | `n_tools_max` | 5 | ¶2, Q13 |
 | `starting_money` | 50 | ¶4, Q28 |
@@ -223,7 +247,10 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Price at which a market tool is replaced | 0 | ¶5 |
 | How likely each rock is when a market tool is drawn | equal, for now | Q39 |
 | Average distance between gold nuggets | about 2 to 4 hexes | Q15 |
+| Smallest distance between two gold nuggets | 3 hexes, so that no dig collects two | Q27 |
+| Rows from the top with no gold nuggets | 2 | Q45 |
 | Width a rock cluster typically blocks | a quarter to half of the board's width | Q15 |
+| Hexes in the largest rock cluster | 11 | Q46 |
 
 The numbers of §11, carried over from AdventureGame (Q16) except the last. None of them has a name from Andrei.
 

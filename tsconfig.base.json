@@ -23,6 +23,9 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "noEmit": true,
+    // Node runs the tools as they are, by erasing the types; anything that
+    // cannot be erased (an enum, a namespace) would stop them.
+    "erasableSyntaxOnly": true,
     // Nothing gets Node's or the browser's globals unless its own program asks
     // for them: the packages run in a page, on the server and in the tools, and
     // may not quietly lean on any one of those.

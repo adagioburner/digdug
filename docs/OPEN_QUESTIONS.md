@@ -4,13 +4,12 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40, all on 2026-12-25. **Withdrawn:** Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q45 to Q47 on 2026-12-26. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 4.** Q33, how the computer chooses its move; Q41, from the answer to Q17; and Q43 and Q44, from the answers to Q30 and Q31. None is needed to start building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 3.** Q33, how the computer chooses its move; and Q43 and Q44, from the answers to Q30 and Q31. None stops the building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
-| The board is finished (phase 1) | [Q41](#q41), which matters only if `board_width` is odd |
 | The first game screens (phase 3) | [Q43](#q43) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
@@ -163,7 +162,11 @@ GDD §7.
 
 Andrei, 2026-12-25 at 17:45 UTC: *"number of players: 2 to 6, board_width: so it fis comfortably into the screen of a phone, eith hexes still clickable, and depth enough to work for a 10-15 round game, tools_max: let's start with 3, and market size of 5. n_rock_types can start at 7. We will probably change all these numbers but we need to start with something"*.
 
-The board's width and height are given as aims, not numbers. The numbers have to come from measuring: a width from a phone mock-up, a depth from played-out games, both for Andrei to confirm. The question as asked:
+The board's width and height are given as aims, not numbers. The numbers have to come from measuring: a width from a phone mock-up, a depth from played-out games, both for Andrei to confirm.
+
+**The width, 2026-12-26: 10 across,** in his [answers on seeing the board](#i-raised-by-building-the-board): "10 across works well, not flattened." The depth depends on the number of players: [Q47](#q47).
+
+The question as asked:
 
 GDD §1 and §9. These are only first values to try, and live in the config.
 
@@ -262,7 +265,7 @@ GDD §2. With points up, rows are straight and columns zigzag. With flat sides u
 
 What follows from the answer, marked `[INFERRED]` in GDD §2 for Andrei to strike:
 
-- 10 across is the first `board_width` to try, and is not fixed until he has held it on his phone (Q13).
+- 10 across is the first `board_width` to try, and is not fixed until he has held it on his phone (Q13). He has since: it is 10, with the hexes drawn regular, "not flattened" (2026-12-26).
 - `board_width` counts columns and `board_height` the hexes in each column.
 - The top hex of every column is on the surface, the columns that sit half a hex lower included, since nothing is above them.
 - The drawing "pretty flat, almost as bricks" was said of hexes with points up and is not carried over to flat sides up.
@@ -353,9 +356,13 @@ Andrei, 2026-12-25 at 17:58 UTC: *"What other common rock types are there? Pleas
 GDD §2, from Q15 and Q13. Andrei named five rocks and then set `n_rock_types` to 7 (the question first asked whether the five were the full list). Which are the other two, and what is the order of all seven from the top down?
 
 <a id="q27"></a>
-### Q27. ~~May nuggets touch, and do they get denser with depth?~~ **Answered 2026-12-25: they may touch from time to time; nothing said on depth, so spacing does not depend on it**
+### Q27. ~~May nuggets touch, and do they get denser with depth?~~ **Changed 2026-12-26: they are kept apart, so that no one gets two with no effort (on 2026-12-25: they may touch from time to time); nothing said on depth, so spacing does not depend on it**
 
-Andrei, 2026-12-25 at 17:58 UTC: *"Yes, let them touch from time to time."* The question as asked:
+Andrei, 2026-12-25 at 17:58 UTC: *"Yes, let them touch from time to time."* Then, on seeing the boards, 2026-12-26 at 00:23 UTC: *"and let us keep nuggets from clustering after all. it's unfair ehen a player grts two or more with no effort"*. The second stands.
+
+Read as at least 3 steps between any two, marked `[INFERRED]` in GDD §2 for Andrei to strike: nuggets 1 step apart touch, and two that are 2 steps apart always have a hex between them that touches both, so one dig would still collect two. From 3 steps on, one dig never does. The rules for collecting several at once (Q6, Q22) stay as they are and no longer come up.
+
+The question as asked:
 
 GDD §2 and §5, from Q6 and Q15. Touching nuggets are collected together in a chain (Q6), and Andrei was not sure the situation would be allowed. "More later in the game" could come from players owning more tools, or from more nuggets deeper down.
 
@@ -532,16 +539,18 @@ The wording suggests A.
 ## G. Follow-ups to Q17
 
 <a id="q41"></a>
-### Q41. With flat sides up, which columns sit half a hex lower?
+### Q41. ~~With flat sides up, which columns sit half a hex lower?~~ **Withdrawn 2026-12-26: `board_width` is 10, and with an even width nothing depends on it**
 
 GDD §2, from Q17. Every other column sits half a hex lower than its neighbours. Counting the leftmost column as the first:
 
 - A: The even columns sit lower, so the first column is a high one.
 - B: The odd columns sit lower, so the first column is a low one.
 
-With an even `board_width` the two are mirror images and nothing depends on the choice. That includes 10, the width to try first (Q17). With an odd one they differ: under A both edge columns are high ones, under B both are low ones. Nothing has to be answered now: if the width ends up odd, the board page of phase 1 shows both, for Andrei to pick by looking.
+With an even `board_width` the two are mirror images and nothing depends on the choice. That includes 10, the width to try first (Q17). With an odd one they differ: under A both edge columns are high ones, under B both are low ones.
 
-This question was withdrawn at 19:38 UTC, when Q17 changed to points up, and reopened at 19:48, when it changed back. It has not been answered.
+Andrei chose 10 across on 2026-12-26 (Q13), so the question falls away. The boards are made as in A. It comes back if the width ever becomes odd.
+
+It had been withdrawn once before, on 2026-12-25 at 19:38 UTC, when Q17 changed to points up, and reopened at 19:48, when it changed back.
 
 <a id="q42"></a>
 ### Q42. ~~With points up, does every row have the same number of hexes?~~ **Withdrawn 2026-12-25: Q17 went back to flat sides up, so no row is set off**
@@ -579,3 +588,50 @@ GDD §11.5, from Q31.
 - If the player had already dug or bought something in that turn: does the computer carry on from there, keeping what was done?
 
 Needed before online play (phase 6).
+
+---
+
+## I. Raised by building the board
+
+Andrei looked at the first boards on his phone and answered in two messages on 2026-12-26, quoted here in full. At 00:22 UTC:
+
+> 10 across works well, not flattened. The depth should depend on the number of players.
+> What does not work:
+> nuggets in the first two rows
+> brivk like pattern for some rock types
+> large clusters: 12+ is I guess too large
+
+And at 00:23 UTC:
+
+> and let us keep nuggets from clustering after all. it's unfair ehen a player grts two or more with no effort
+
+What each part settles: the width, [Q13](#q13), and with it [Q41](#q41); hexes drawn regular, [Q17](#q17); the depth, [Q47](#q47); the first two rows, [Q45](#q45); the size of clusters, [Q46](#q46); nuggets kept apart, [Q27](#q27). The brick-like patterns are about [Q29](#q29): clay, limestone and basalt had rows of pieces with shifted joints, and have been drawn again without them.
+
+<a id="q45"></a>
+### Q45. ~~May a nugget lie in the top row?~~ **Answered 2026-12-26: no, and not in the second row either**
+
+GDD §2 and §5. Q15 asked whether nuggets can be anywhere or only below some depth, and the answer did not say. On the first boards they could be anywhere, and a board 10 across had two in the top row on average. Such a nugget can be collected on the very first turn, by clearing any hex beside it.
+
+- A: Yes, anywhere.
+- B: Not in the top row.
+- C: Only below some depth. How deep?
+
+**Answered:** C, below the second row. "Nuggets in the first two rows" is on his list of what does not work.
+
+<a id="q46"></a>
+### Q46. ~~How large may a cluster of one rock be?~~ **Answered 2026-12-26: 12 hexes or more is too large**
+
+GDD §2, from Q15, which gave the width a cluster blocks and not its size. This was not asked: Andrei said it on seeing the boards, where half of all the rock was in clusters of 12 hexes or more, up to 23. With his "I guess", 11 is the largest for now and his to change.
+
+<a id="q47"></a>
+### Q47. ~~How deep is the board for each number of players?~~ **Answered 2026-12-26: 12 hexes for each player, for now**
+
+GDD §2 and §9, from Q13. Andrei, 2026-12-26 at 00:22 UTC: *"The depth should depend on the number of players."* He gave no numbers, so these were put on the board page and to him, to confirm or replace:
+
+| Players | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Hexes deep | 24 | 36 | 48 | 60 | 72 |
+
+They are worked out from two things he said: a game lasts 10 to 15 rounds (Q13), and there should be enough nuggets for everyone to get at least one each turn (Q15). At 12 hexes a player, each has 12 to 13 nuggets, one for each round of a game in the middle of that range. On a phone 360 wide a board for 2 is about one and a third screens tall, and one for 6 about four.
+
+**Answered** at 05:55 UTC: *"that woll do for the moment"*. How many rounds a game really lasts is not known until games are played. Phase 2 measures it for each number of players, and if it is not 10 to 15, brings other depths for Andrei to rule on.

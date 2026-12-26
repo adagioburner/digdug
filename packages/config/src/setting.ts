@@ -6,8 +6,6 @@
 export interface NotDecided {
   readonly not_decided: true;
   readonly question: string;
-  /** A value Andrei has named to try first. Trying it does not decide it. */
-  readonly first_to_try?: number;
 }
 
 /** A value of the config: decided, or waiting for its question's answer. */
@@ -22,9 +20,8 @@ export class NotDecidedError extends Error {
   readonly parameter: string;
   readonly question: string;
 
-  constructor(parameter: string, { question, first_to_try }: NotDecided) {
-    const candidate = first_to_try === undefined ? '' : ` The value to try first is ${first_to_try}.`;
-    super(`${parameter} has no value yet: it waits for ${question} in docs/OPEN_QUESTIONS.md.${candidate}`);
+  constructor(parameter: string, { question }: NotDecided) {
+    super(`${parameter} has no value yet: it waits for ${question} in docs/OPEN_QUESTIONS.md.`);
     this.name = 'NotDecidedError';
     this.parameter = parameter;
     this.question = question;
@@ -33,8 +30,8 @@ export class NotDecidedError extends Error {
 
 /**
  * The value of `part[key]`. A number that is not decided has no default: this
- * throws and names its question. To try a candidate, pass a copy of the part
- * with that row replaced.
+ * throws and names its question. To try a candidate, pass a copy with that row
+ * replaced (`withGameValues`).
  */
 export function read<Part extends object, Key extends keyof Part & string>(
   part: Part,

@@ -26,9 +26,15 @@ importers:
 
   apps/web:
     dependencies:
+      '@digdug/boardgen':
+        specifier: workspace:*
+        version: link:../../packages/boardgen
       '@digdug/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@digdug/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -48,11 +54,22 @@ importers:
 
   packages/ai: {}
 
-  packages/boardgen: {}
+  packages/boardgen:
+    dependencies:
+      '@digdug/config':
+        specifier: workspace:*
+        version: link:../config
+      '@digdug/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/config: {}
 
-  packages/core: {}
+  packages/core:
+    dependencies:
+      '@digdug/config':
+        specifier: workspace:*
+        version: link:../config
 
   packages/protocol: {}
 
@@ -60,9 +77,15 @@ importers:
 
   tools/harness:
     dependencies:
+      '@digdug/boardgen':
+        specifier: workspace:*
+        version: link:../../packages/boardgen
       '@digdug/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@digdug/core':
+        specifier: workspace:*
+        version: link:../../packages/core
 
 packages:
 

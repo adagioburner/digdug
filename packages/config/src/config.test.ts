@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_CONFIG, GAME_CONFIG, GDD_ROWS, PLAY_CONFIG, ROCK_TYPES } from './index.ts';
+import {
+  DEFAULT_CONFIG,
+  ENGINEERING_CONFIG,
+  GAME_CONFIG,
+  GDD_ROWS,
+  PLAY_CONFIG,
+  ROCK_TYPES,
+  withBoardgenKnobs,
+  withGameValues,
+} from './index.ts';
 
 /** Every `{ min, max }` anywhere in the config, with where it is. */
 function rangesIn(value: unknown, path: string): { path: string; min: number; max: number }[] {
@@ -19,6 +28,12 @@ describe('the config', () => {
   it('weighs exactly the rocks there are when a market tool is drawn, all alike (Q39)', () => {
     expect(Object.keys(GAME_CONFIG.market_draw_weights).sort()).toEqual([...ROCK_TYPES].sort());
     expect(new Set(Object.values(GAME_CONFIG.market_draw_weights)).size).toBe(1);
+  });
+
+  it('has a depth for each number of players, 12 hexes a player (Q47)', () => {
+    const { board_height, players } = GAME_CONFIG;
+    const each = Array.from({ length: players.max - players.min + 1 }, (_, i) => players.min + i);
+    expect(board_height).toEqual(Object.fromEntries(each.map((n) => [n, 12 * n])));
   });
 
   it('has no range upside down', () => {
@@ -45,5 +60,53 @@ describe('GDD_ROWS', () => {
     const named = GDD_ROWS.filter((row) => row.parameter.startsWith('`'));
     expect(named).toHaveLength(6);
     for (const row of named) expect(row.keys).toContain(row.parameter.replaceAll('`', ''));
+  });
+});
+
+describe('the numbers the code adds', () => {
+  const { boardgen, board_checks, board_page } = ENGINEERING_CONFIG;
+
+  it('keeps every share between 0 and 1', () => {
+    const shares = {
+      layer_spread: boardgen.layer_spread,
+      depth_band_share: board_checks.depth_band_share,
+      mostly_share: board_checks.mostly_share,
+      typical_share: board_checks.typical_share,
+    };
+    for (const [name, share] of Object.entries(shares)) {
+      expect(share, name).toBeGreaterThan(0);
+      expect(share, name).toBeLessThan(1);
+    }
+  });
+
+  it('spaces nuggets within the distances Andrei gave (Q15, Q27)', () => {
+    for (const spacing of [boardgen.nugget_spacing, ...board_page.nugget_spacing_candidates]) {
+      expect(spacing).toBeGreaterThanOrEqual(GAME_CONFIG.nugget_distance_min);
+      expect(spacing).toBeLessThanOrEqual(GAME_CONFIG.nugget_distance_average.max);
+    }
+  });
+
+  it.each([
+    ['nugget_spacing_candidates', board_page.nugget_spacing_candidates],
+    ['layer_spread_candidates', board_page.layer_spread_candidates],
+  ])('offers %s in order, none twice', (_, candidates) => {
+    expect([...new Set(candidates)].sort((a, b) => a - b)).toEqual(candidates);
+  });
+
+  it('offers what the generator starts with', () => {
+    expect(board_page.nugget_spacing_candidates).toContain(boardgen.nugget_spacing);
+    expect(board_page.layer_spread_candidates).toContain(boardgen.layer_spread);
+  });
+});
+
+describe('withGameValues and withBoardgenKnobs', () => {
+  it('tries a candidate in a copy, and leaves the config alone', () => {
+    const before = JSON.stringify(DEFAULT_CONFIG);
+    const sized = withGameValues(DEFAULT_CONFIG, { board_width: 9, board_height: { 2: 16 } });
+    const tried = withBoardgenKnobs(sized, { nugget_spacing: 2 });
+    expect(tried.game).toMatchObject({ board_width: 9, board_height: { 2: 16 } });
+    expect(tried.game.starting_money).toBe(GAME_CONFIG.starting_money);
+    expect(tried.engineering.boardgen).toEqual({ ...ENGINEERING_CONFIG.boardgen, nugget_spacing: 2 });
+    expect(JSON.stringify(DEFAULT_CONFIG)).toBe(before);
   });
 });

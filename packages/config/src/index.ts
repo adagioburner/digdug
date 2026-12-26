@@ -5,7 +5,7 @@
 import { ENGINEERING_CONFIG } from './engineering.ts';
 import { GAME_CONFIG } from './game.ts';
 import { PLAY_CONFIG } from './play.ts';
-import type { Config } from './types.ts';
+import type { BoardgenKnobs, Config, GameConfig } from './types.ts';
 
 export * from './vocabulary.ts';
 export * from './setting.ts';
@@ -19,3 +19,17 @@ export const DEFAULT_CONFIG: Config = {
   play: PLAY_CONFIG,
   engineering: ENGINEERING_CONFIG,
 };
+
+/**
+ * A copy of the config with some of the game's values replaced. This is how
+ * another value for a number is tried; it decides nothing.
+ */
+export function withGameValues(config: Config, values: Partial<GameConfig>): Config {
+  return { ...config, game: { ...config.game, ...values } };
+}
+
+/** A copy of the config with some of the board generator's knobs turned. */
+export function withBoardgenKnobs(config: Config, knobs: Partial<BoardgenKnobs>): Config {
+  const { engineering } = config;
+  return { ...config, engineering: { ...engineering, boardgen: { ...engineering.boardgen, ...knobs } } };
+}

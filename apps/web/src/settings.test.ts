@@ -1,0 +1,50 @@
+import { gridOf } from '@digdug/boardgen';
+import { DEFAULT_CONFIG } from '@digdug/config';
+import { describe, expect, it } from 'vitest';
+
+import { addressOf, anotherSeed, configOf, OFFERED, type Settings, settingsFrom, START } from './settings.ts';
+
+const OTHER: Settings = { seed: 'Ко мне & co', players: 5, nuggets: 3.5, layers: 0.16 };
+
+describe('the settings in the address', () => {
+  it('come back as they were sent, whatever the seed is made of', () => {
+    expect(settingsFrom(addressOf(OTHER))).toEqual(OTHER);
+    expect(settingsFrom(addressOf(START))).toEqual(START);
+  });
+
+  it('start as they should when the address says nothing', () => {
+    expect(settingsFrom('')).toEqual(START);
+    expect(START.players).toBe(2);
+  });
+
+  it.each(['players=7', 'players=', 'players=two', 'nuggets=0', 'layers=9', 'width=8'])(
+    'start as they should when it asks for what is not offered: %s',
+    (search) => {
+      expect(settingsFrom(`?${search}`)).toEqual(START);
+    },
+  );
+
+  it('offers what each starts at', () => {
+    for (const name of Object.keys(OFFERED) as (keyof typeof OFFERED)[]) expect(OFFERED[name]).toContain(START[name]);
+  });
+});
+
+describe('configOf', () => {
+  it('gives every number of players a board 10 across, and turns the knobs', () => {
+    const config = configOf(OTHER);
+    for (const players of OFFERED.players) expect(gridOf(players, config).width).toBe(10);
+    expect(config.engineering.boardgen).toMatchObject({ nugget_spacing: 3.5, layer_spread: 0.16 });
+  });
+
+  it('starts from the generator as the config has it', () => {
+    expect(configOf(START).engineering).toEqual(DEFAULT_CONFIG.engineering);
+  });
+});
+
+describe('anotherSeed', () => {
+  it('gives a word that can be read out', () => {
+    expect(anotherSeed(() => 0)).toBe('bababa');
+    expect(anotherSeed(() => 0.9999)).toBe('papapa');
+    expect(anotherSeed()).toMatch(/^([bdgklmnp][aiou]){3}$/);
+  });
+});

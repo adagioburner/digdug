@@ -9,7 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@digdug/boardgen": "workspace:*",
     "@digdug/config": "workspace:*",
+    "@digdug/core": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -7,3 +7,12 @@
 export const ROCK_TYPES = ['sand', 'clay', 'ice', 'limestone', 'slate', 'granite', 'basalt'] as const;
 
 export type RockType = (typeof ROCK_TYPES)[number];
+
+/**
+ * Which columns sit half a hex lower, counting the leftmost column as the
+ * first (Q41): `'even'` is its option A, the first column a high one, and
+ * `'odd'` its option B, the first column a low one.
+ */
+export const LOWER_COLUMNS = ['even', 'odd'] as const;
+
+export type LowerColumns = (typeof LOWER_COLUMNS)[number];
