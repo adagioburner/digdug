@@ -10,7 +10,6 @@ describe('read', () => {
   });
 
   it.each([
-    [GAME_CONFIG, 'board_height', 'Q47'],
     [PLAY_CONFIG, 'excavator_pictures', 'Q43'],
   ] as const)('refuses a number that is not decided, naming it and its question (%#)', (part, key, question) => {
     const attempt = (): unknown => read(part as object, key as never);
@@ -19,13 +18,13 @@ describe('read', () => {
   });
 
   it('reads a candidate put in place of a number that is not decided', () => {
-    expect(read({ ...GAME_CONFIG, board_height: { 2: 24 } }, 'board_height')).toEqual({ 2: 24 });
+    expect(read({ ...PLAY_CONFIG, excavator_pictures: 6 }, 'excavator_pictures')).toBe(6);
   });
 });
 
 describe('isNotDecided', () => {
   it('tells a waiting number from any decided value', () => {
-    expect(isNotDecided(GAME_CONFIG.board_height)).toBe(true);
+    expect(isNotDecided(PLAY_CONFIG.excavator_pictures)).toBe(true);
     for (const value of [0, 7, 'no limit', null, undefined, [1, 3], { min: 2, max: 6 }]) {
       expect(isNotDecided(value)).toBe(false);
     }

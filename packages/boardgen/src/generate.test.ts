@@ -1,32 +1,31 @@
-import { type Config, DEFAULT_CONFIG, LOWER_COLUMNS, NotDecidedError, withBoardgenKnobs, withGameValues } from '@digdug/config';
+import { type Config, DEFAULT_CONFIG, LOWER_COLUMNS, withBoardgenKnobs, withGameValues } from '@digdug/config';
 import { type Board, boardToText, depthShare, nuggets } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
 import { BoardGenerationFailed, generateBoard, generateBoardWithAttempts, gridOf } from './generate.ts';
 import { findClusters } from './measure.ts';
 import { batchSeed, formatBoardReport, generateBatch, reportOnBatch } from './report.ts';
-import { sized, TRIED } from './sized.ts';
+import { sized } from './sized.ts';
 
 const { board_checks } = DEFAULT_CONFIG.engineering;
 
 describe('generateBoard', () => {
   it('makes the same board from the same seed, players and config, and another from another seed', () => {
-    expect(generateBoard('digdug', 2, TRIED)).toEqual(generateBoard('digdug', 2, TRIED));
-    expect(generateBoard('digdug', 2, TRIED)).not.toEqual(generateBoard('digdug ', 2, TRIED));
+    expect(generateBoard('digdug', 2, DEFAULT_CONFIG)).toEqual(generateBoard('digdug', 2, DEFAULT_CONFIG));
+    expect(generateBoard('digdug', 2, DEFAULT_CONFIG)).not.toEqual(generateBoard('digdug ', 2, DEFAULT_CONFIG));
   });
 
   it('is as deep as the number of players asks for (Q47)', () => {
-    const { heights_to_try } = DEFAULT_CONFIG.engineering.board_page;
-    for (const [players, height] of Object.entries(heights_to_try)) {
-      expect(generateBoard('digdug', Number(players), TRIED)).toMatchObject({ width: 10, height });
+    for (const [players, height] of Object.entries(DEFAULT_CONFIG.game.board_height)) {
+      expect(generateBoard('digdug', Number(players), DEFAULT_CONFIG)).toMatchObject({ width: 10, height });
     }
-    expect(() => generateBoard('digdug', 7, TRIED)).toThrow('there is no board_height for 7 players');
+    expect(() => generateBoard('digdug', 7, DEFAULT_CONFIG)).toThrow('there is no board_height for 7 players');
   });
 
   it('leaves the config it was given as it was', () => {
-    const before = JSON.stringify(TRIED);
-    generateBoard('digdug', 2, TRIED);
-    expect(JSON.stringify(TRIED)).toBe(before);
+    const before = JSON.stringify(DEFAULT_CONFIG);
+    generateBoard('digdug', 2, DEFAULT_CONFIG);
+    expect(JSON.stringify(DEFAULT_CONFIG)).toBe(before);
   });
 
   it('has the shape asked for, every hex filled', () => {
@@ -35,11 +34,6 @@ describe('generateBoard', () => {
       expect(board).toMatchObject({ width: 9, height: 16, lowerColumns });
       expect(board.cells).toHaveLength(9 * 16);
     }
-  });
-
-  it('stops at the depth while it is not decided, with its question', () => {
-    expect(() => generateBoard('digdug', 2, DEFAULT_CONFIG)).toThrow(NotDecidedError);
-    expect(() => generateBoard('digdug', 2, DEFAULT_CONFIG)).toThrow('board_height has no value yet: it waits for Q47');
   });
 
   it.each([
@@ -56,18 +50,18 @@ describe('generateBoard', () => {
       generateBatch(2, config, 40).boards.reduce((sum, board) => sum + count(board), 0);
 
     const gold = (nugget_spacing: number): number =>
-      total(withBoardgenKnobs(TRIED, { nugget_spacing }), (board) => nuggets(board).length);
+      total(withBoardgenKnobs(DEFAULT_CONFIG, { nugget_spacing }), (board) => nuggets(board).length);
     expect(gold(3.5)).toBeLessThan(gold(3));
     expect(gold(4)).toBeLessThan(gold(3.5));
 
     const clusters = (cluster_spacing: number): number =>
-      total(withBoardgenKnobs(TRIED, { cluster_spacing }), (board) => findClusters(board).length);
+      total(withBoardgenKnobs(DEFAULT_CONFIG, { cluster_spacing }), (board) => findClusters(board).length);
     expect(clusters(3)).toBeLessThan(clusters(2.5));
     expect(clusters(2.5)).toBeLessThan(clusters(2));
 
     // Rocks of the top found in the bottom half, and the other way round.
     const strays = (layerSpread: number): number =>
-      total(withBoardgenKnobs(TRIED, { layer_spread: layerSpread }), (board) => {
+      total(withBoardgenKnobs(DEFAULT_CONFIG, { layer_spread: layerSpread }), (board) => {
         const rocks = DEFAULT_CONFIG.game.rock_types;
         return board.cells.filter((cell, hex) => {
           const deep = depthShare(board, hex) > 0.5;
@@ -92,21 +86,21 @@ describe('generateBoard', () => {
 
 describe('the reference files (golden/README.md before updating them)', () => {
   it('match the board for the seed digdug', async () => {
-    const { board, attempts } = generateBoardWithAttempts('digdug', 2, TRIED);
+    const { board, attempts } = generateBoardWithAttempts('digdug', 2, DEFAULT_CONFIG);
     const text =
       `# The board for the seed "digdug" and 2 players, 10 wide and 24 deep.\n` +
       `# ${nuggets(board).length} nuggets, ${findClusters(board).length} clusters, made in ${attempts} attempt.\n` +
-      `# The depth is one to look at, not a decision (Q47). How to read it: docs/ARCHITECTURE.md.\n\n` +
+      `# How to read it: docs/ARCHITECTURE.md.\n\n` +
       boardToText(board);
     await expect(text).toMatchFileSnapshot('../../../golden/boards/digdug-10x24.txt');
   });
 
   it('match the report on 200 boards', async () => {
-    const report = formatBoardReport(reportOnBatch(generateBatch(2, TRIED, board_checks.report_boards), TRIED));
+    const report = formatBoardReport(reportOnBatch(generateBatch(2, DEFAULT_CONFIG, board_checks.report_boards), DEFAULT_CONFIG));
     await expect(report).toMatchFileSnapshot('../../../golden/boards/report-10x24.txt');
   });
 
   it('come from the seeds the report names', () => {
-    expect(generateBatch(2, TRIED, 2).boards).toEqual([1, 2].map((i) => generateBoard(batchSeed(i), 2, TRIED)));
+    expect(generateBatch(2, DEFAULT_CONFIG, 2).boards).toEqual([1, 2].map((i) => generateBoard(batchSeed(i), 2, DEFAULT_CONFIG)));
   });
 });

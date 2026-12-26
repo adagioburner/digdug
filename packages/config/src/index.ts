@@ -21,16 +21,11 @@ export const DEFAULT_CONFIG: Config = {
 };
 
 /**
- * A copy of the config with some of the game's values replaced. This is how a
- * candidate for a number that is not decided is tried; it decides nothing.
+ * A copy of the config with some of the game's values replaced. This is how
+ * another value for a number is tried; it decides nothing.
  */
 export function withGameValues(config: Config, values: Partial<GameConfig>): Config {
   return { ...config, game: { ...config.game, ...values } };
-}
-
-/** The config with the depths to look at in place of `board_height`, which is not decided (Q47). */
-export function withHeightsToTry(config: Config): Config {
-  return withGameValues(config, { board_height: config.engineering.board_page.heights_to_try });
 }
 
 /** A copy of the config with some of the board generator's knobs turned. */

@@ -24,9 +24,6 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     report_boards: 200,
   },
   board_page: {
-    // Twelve for each player gives each 12 to 13 nuggets, one a turn for the
-    // middle of his "10-15 round game" (Q13, Q15).
-    heights_to_try: { 2: 24, 3: 36, 4: 48, 5: 60, 6: 72 },
     nugget_spacing_candidates: [3, 3.5],
     layer_spread_candidates: [0.06, 0.1, 0.16],
   },

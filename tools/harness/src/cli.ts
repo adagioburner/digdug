@@ -1,5 +1,5 @@
 import { formatBoardReport, generateBatch, generateBoardWithAttempts, reportOnBatch } from '@digdug/boardgen';
-import { type Config, DEFAULT_CONFIG, withGameValues, withHeightsToTry } from '@digdug/config';
+import { type Config, DEFAULT_CONFIG, withGameValues } from '@digdug/config';
 import { boardToText, nuggets } from '@digdug/core';
 
 /**
@@ -12,7 +12,7 @@ const USAGE = `\
 
 Both take:
   --players=<n>              how many the boards are for; 2 if not given
-  --height=<hexes>           another depth than the one to try for that many (Q47)
+  --height=<hexes>           another depth than the game's for that many (Q47)
 `;
 
 /** What was asked for, or a mistake in how it was asked. */
@@ -38,7 +38,7 @@ function printReport(boards: number, players: number, config: Config): void {
   print(formatBoardReport(reportOnBatch(generateBatch(players, config, boards), config)));
 }
 
-/** How many players were asked for, and the config with a depth to try for them. */
+/** How many players were asked for, and the config with the depth asked for, if any. */
 function askedFor(args: readonly string[]): { players: number; config: Config } {
   const option = (name: string): number | undefined => {
     const given = args.find((arg) => arg.startsWith(`--${name}=`));
@@ -51,8 +51,8 @@ function askedFor(args: readonly string[]): { players: number; config: Config } 
   const players = option('players') ?? min;
   if (players < min || players > max) throw new UsageError(`a game takes ${min} to ${max} players, not ${players}`);
   const height = option('height');
-  const tried = withHeightsToTry(DEFAULT_CONFIG);
-  return { players, config: height === undefined ? tried : withGameValues(tried, { board_height: { [players]: height } }) };
+  if (height === undefined) return { players, config: DEFAULT_CONFIG };
+  return { players, config: withGameValues(DEFAULT_CONFIG, { board_height: { [players]: height } }) };
 }
 
 function wholeNumber(text: string): number {

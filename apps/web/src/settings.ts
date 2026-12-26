@@ -1,4 +1,4 @@
-import { type Config, DEFAULT_CONFIG, withBoardgenKnobs, withHeightsToTry } from '@digdug/config';
+import { type Config, DEFAULT_CONFIG, withBoardgenKnobs } from '@digdug/config';
 
 const { engineering, game } = DEFAULT_CONFIG;
 const { board_page, boardgen } = engineering;
@@ -24,7 +24,7 @@ export const START: Settings = {
 
 /** The values the page offers for each setting that is a number. */
 export const OFFERED = {
-  players: Object.keys(board_page.heights_to_try).map(Number),
+  players: Object.keys(game.board_height).map(Number),
   nuggets: board_page.nugget_spacing_candidates,
   layers: board_page.layer_spread_candidates,
 } as const;
@@ -52,9 +52,9 @@ export function addressOf(settings: Settings): string {
   return `?${new URLSearchParams(Object.entries(settings).map(([name, value]) => [name, String(value)]))}`;
 }
 
-/** The config with these settings, and with the depths to try in place of what is not decided (Q47). */
+/** The config with these settings. */
 export function configOf({ nuggets, layers }: Pick<Settings, 'nuggets' | 'layers'>): Config {
-  return withBoardgenKnobs(withHeightsToTry(DEFAULT_CONFIG), { nugget_spacing: nuggets, layer_spread: layers });
+  return withBoardgenKnobs(DEFAULT_CONFIG, { nugget_spacing: nuggets, layer_spread: layers });
 }
 
 const SOUNDS = ['ba', 'da', 'di', 'do', 'ga', 'go', 'ka', 'ki', 'ko', 'la', 'lo', 'lu', 'ma', 'mi', 'mo', 'na', 'ni', 'pa'];

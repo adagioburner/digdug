@@ -20,8 +20,8 @@ export interface GameConfig {
   /** Columns of the board (GDD §2). */
   readonly board_width: number;
   /** Hexes in each column of the board, for each number of players (GDD §2, Q47). */
-  readonly board_height: Setting<HeightByPlayers>;
-  /** An aim for `board_height`: the rounds a game lasts. */
+  readonly board_height: HeightByPlayers;
+  /** The rounds a game should last, which `board_height` has to be deep enough for (Q13). */
   readonly rounds: Range;
   /** Which columns sit half a hex lower. With an even width, nothing depends on it (Q41). */
   readonly lower_columns: LowerColumns;
@@ -129,8 +129,6 @@ export interface BoardChecks {
 
 /** What the board page offers to try. None of it is a decision. */
 export interface BoardPage {
-  /** Depths to look at until `board_height` is decided (Q47). */
-  readonly heights_to_try: HeightByPlayers;
   readonly nugget_spacing_candidates: readonly number[];
   readonly layer_spread_candidates: readonly number[];
 }

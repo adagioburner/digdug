@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 and 1 are built. Andrei chose `board_width` on 2026-12-26 from the board page, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 and 1 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page, the depth for now, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -122,7 +122,7 @@ Its detailed plan is [`plans/PHASE_1.md`](./plans/PHASE_1.md), and [`ARCHITECTUR
 **Andrei looked at the first boards on his phone on 2026-12-26,** and what he said ([register, section I](./OPEN_QUESTIONS.md#i-raised-by-building-the-board)) is built too, in the same pull request:
 
 - 10 across, with regular hexes. The page's switches for width, first column and hex shape are gone.
-- The depth depends on the number of players. The page has the number of players in place of the depth, with 12 hexes a player to look at until phase 2 has measured games ([Q47](./OPEN_QUESTIONS.md#q47)).
+- The depth depends on the number of players. The page has the number of players in place of the depth, which is 12 hexes a player until phase 2 has measured games ([Q47](./OPEN_QUESTIONS.md#q47)).
 - No nuggets in the first two rows (Q45), and none closer than 3 steps to another, so that one dig never collects two (Q27).
 - No cluster of 12 hexes or more (Q46). On the first boards half of the rock was in such clusters.
 - Clay, limestone and basalt drawn again, without the look of bricks (Q29).
@@ -147,13 +147,13 @@ Everything in GDD §3 to §7, as pure functions in `core`. No page, no server.
 4. **Each rule, with its source:** which hexes are exposed (¶2, Q2); a tool clears one rock and works once a turn (¶2, Q1); another player's tool costs 1 coin a dig, paid to its owner, who cannot refuse and can still use it on their own turn (Q5, Q20, Q21); one turn's digging forms a connected set, counting hexes where nuggets were (the rule of 17:58); clearing a hex collects every nugget next to it for 5 coins each, along a chain (¶3, Q6, Q15, Q22); the market's prices, their drop after every turn, replacement at 0 and on purchase, with a tool that arrived during the turn keeping its 10, and every rock equally likely in a draw (¶5, Q7, Q23, Q24, Q38, Q39); buying any number of tools and using them at once (Q8); a full excavator (¶5, Q10); the ending at once on the last nugget (¶6, Q40); the ending when every player in a row does nothing at all on their turn (Q12, Q37); the most money, with tools counting for nothing, and a shared win (Q14, Q25).
 5. **`legalActions(state)`:** everything the player on turn may do. The screens will offer exactly this, the computer player will choose from it, and the server will refuse anything outside it.
 6. **A game written out.** A command plays a whole game on a seed, with stand-in players that follow one fixed simple rule (not the computer player of phase 4), and prints it turn by turn so every coin can be checked by hand. One such game is committed as a reference file.
-7. **First numbers for `board_height`,** one for each number of players ([Q47](./OPEN_QUESTIONS.md#q47)). A batch of those games reports how many rounds a game lasts at each number of players, for a range of depths, against Andrei's aim of 10 to 15 rounds (Q13). Stand-in players are not people, so these are first values to try. They are measured again with the computer player in phase 4, and Andrei's own games in phase 3 will say more. The numbers are put to him to rule on.
+7. **Whether `board_height` is right,** at each number of players. It is 12 hexes a player for now ([Q47](./OPEN_QUESTIONS.md#q47)). A batch of those games reports how many rounds a game lasts at each number of players, for a range of depths, against Andrei's aim of 10 to 15 rounds (Q13). Stand-in players are not people, so this is a first look. It is measured again with the computer player in phase 4, and Andrei's own games in phase 3 will say more. If the rounds come out wrong, other depths are put to him to rule on.
 
 **Waits for:** phase 1. The five rules points it needed (Q25, Q37 to Q40) are answered.
 
 **Tests:** at least one per tagged statement of GDD §3 to §7, named after it, on small hand-made boards that can be read line by line. Then, over many random games: every game ends; coins are conserved (all the money in play is what the players started with, plus 5 for each nugget collected, minus what was paid to the market); the same seed, actions and draws give the same game; `applyAction` never changes the state it was given; everything `legalActions` lists is accepted, and what it does not list is refused.
 
-**Done when:** a whole game plays from start to a winner or a shared win in a test, the written-out game reads correctly on GitHub, and the batch gives a depth to propose for each number of players.
+**Done when:** a whole game plays from start to a winner or a shared win in a test, the written-out game reads correctly on GitHub, and the batch says how many rounds a game lasts at each number of players.
 
 ---
 
@@ -262,7 +262,7 @@ And one thing is his to do when he likes: make the Typecheck and Test checks req
 
 The plan was agreed on 2026-12-25 by merging its pull request. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
 
-The other questions that are open each wait for their phase: how deep the board is for each number of players (Q47), the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
+The other questions that are open each wait for their phase: the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
 
 The register's first table says which phase needs which.
 

@@ -4,13 +4,13 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q45 and Q46 on 2026-12-26. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q45 to Q47 on 2026-12-26. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 4.** Q33, how the computer chooses its move; Q43 and Q44, from the answers to Q30 and Q31; and Q47, how deep the board is for each number of players. None stops the building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 3.** Q33, how the computer chooses its move; and Q43 and Q44, from the answers to Q30 and Q31. None stops the building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
-| The first game screens (phase 3) | [Q43](#q43); [Q47](#q47), as numbers measured on played games and brought to Andrei at the end of phase 2 |
+| The first game screens (phase 3) | [Q43](#q43) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
 
@@ -159,7 +159,7 @@ Andrei, 2026-12-25 at 17:45 UTC: *"number of players: 2 to 6, board_width: so it
 
 The board's width and height are given as aims, not numbers. The numbers have to come from measuring: a width from a phone mock-up, a depth from played-out games, both for Andrei to confirm.
 
-**The width, 2026-12-26: 10 across,** in his [answers on seeing the board](#i-raised-by-building-the-board): "10 across works well, not flattened." The depth depends on the number of players and is now [Q47](#q47).
+**The width, 2026-12-26: 10 across,** in his [answers on seeing the board](#i-raised-by-building-the-board): "10 across works well, not flattened." The depth depends on the number of players: [Q47](#q47).
 
 The question as asked:
 
@@ -605,16 +605,14 @@ GDD §2 and §5. Q15 asked whether nuggets can be anywhere or only below some de
 GDD §2, from Q15, which gave the width a cluster blocks and not its size. This was not asked: Andrei said it on seeing the boards, where half of all the rock was in clusters of 12 hexes or more, up to 23. With his "I guess", 11 is the largest for now and his to change.
 
 <a id="q47"></a>
-### Q47. How deep is the board for each number of players?
+### Q47. ~~How deep is the board for each number of players?~~ **Answered 2026-12-26: 12 hexes for each player, for now**
 
-GDD §2 and §9, from Q13. Andrei, 2026-12-26: *"The depth should depend on the number of players."* The numbers are not given.
-
-**To look at until it is answered: 12 hexes for each player.**
+GDD §2 and §9, from Q13. Andrei, 2026-12-26 at 00:22 UTC: *"The depth should depend on the number of players."* He gave no numbers, so these were put on the board page and to him, to confirm or replace:
 
 | Players | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|
 | Hexes deep | 24 | 36 | 48 | 60 | 72 |
 
-It is worked out from two things he said: a game lasts 10 to 15 rounds (Q13), and there should be enough nuggets for everyone to get at least one each turn (Q15). At 12 hexes a player, each has 12 to 13 nuggets, one for each round of a game in the middle of that range. How many rounds a game really lasts is not known until games are played: phase 2 measures it for each number of players and brings numbers here for Andrei to rule on.
+They are worked out from two things he said: a game lasts 10 to 15 rounds (Q13), and there should be enough nuggets for everyone to get at least one each turn (Q15). At 12 hexes a player, each has 12 to 13 nuggets, one for each round of a game in the middle of that range. On a phone 360 wide a board for 2 is about one and a third screens tall, and one for 6 about four.
 
-On a phone 360 wide a board for 2 is about one and a third screens tall, and one for 6 about four.
+**Answered** at 05:55 UTC: *"that woll do for the moment"*. How many rounds a game really lasts is not known until games are played. Phase 2 measures it for each number of players, and if it is not 10 to 15, brings other depths for Andrei to rule on.

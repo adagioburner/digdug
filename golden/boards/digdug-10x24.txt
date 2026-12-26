@@ -1,6 +1,6 @@
 # The board for the seed "digdug" and 2 players, 10 wide and 24 deep.
 # 24 nuggets, 34 clusters, made in 1 attempt.
-# The depth is one to look at, not a decision (Q47). How to read it: docs/ARCHITECTURE.md.
+# How to read it: docs/ARCHITECTURE.md.
 
 cl    cl    sa    cl    sa
    cl    cl    sa    cl    cl

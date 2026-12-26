@@ -44,7 +44,7 @@ Each comes from the project's rules.
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
-**A number that is not decided** is held as `{ not_decided: true, question: 'Q47' }`. `read(DEFAULT_CONFIG.game, 'board_height')` returns the value once there is one, and until then throws an error naming the question. The type of `board_height` does not let code use it without `read`. To try a candidate, take a copy with it in place, with `withGameValues`. Two are waiting today: `board_height`, which is one depth for each number of players, and `excavator_pictures`. The board page, the commands and the tests all use `withHeightsToTry`, which puts the depths to look at (`heights_to_try` in `board_page`) in the place of `board_height`.
+**A number that is not decided** is held as `{ not_decided: true, question: 'Q43' }`. `read(DEFAULT_CONFIG.play, 'excavator_pictures')` returns the value once there is one, and until then throws an error naming the question. The type of `excavator_pictures` does not let code use it without `read`. It is the only one waiting today. To try another value for a number of the game, decided or not, take a copy with it in place, with `withGameValues`.
 
 **The config and the GDD cannot drift apart.** `GDD_ROWS` (`packages/config/src/gdd.ts`) holds the rows of §9 word for word, each with the values that carry it. A test in `tools/harness` reads `GDD.md` and fails when a row differs. So changing a number takes one pull request with three edits: the GDD, the value, and the row.
 
@@ -83,7 +83,7 @@ The board is then checked against the hard rules, and made again from the seed's
 
 **The report** (`report.ts`) measures a batch of boards against Andrei's aims for them. How each aim is read is in GDD §2, marked `[INFERRED]`. The thresholds are the code's own, in `board_checks`, and are not Andrei's numbers: "the top" and "the bottom" are a quarter of the rows each; "mostly" is more than half; "typically" is at least half. The tests hold every check at each number of players, 200 boards each.
 
-**How the knobs were found.** `nugget_spacing` is the middle of Andrei's 2 to 4. `cluster_spacing` was tried from 2.5 to 4 over 200 boards each: all of them keep the aims, and the smaller it is, the fewer clusters end up at exactly the largest size and the fewer hexes are left on their own. At 2.5 a cluster has 5.6 hexes on average, one in twelve has the full 11, and 80% of the rock is still in clusters a quarter to half as wide as the board. `layer_spread` is from the phase's plan ([`plans/PHASE_1.md`](./plans/PHASE_1.md) §5.5). `heights_to_try` is 12 hexes a player, which gives each 12 to 13 nuggets (Q47).
+**How the knobs were found.** `nugget_spacing` is the middle of Andrei's 2 to 4. `cluster_spacing` was tried from 2.5 to 4 over 200 boards each: all of them keep the aims, and the smaller it is, the fewer clusters end up at exactly the largest size and the fewer hexes are left on their own. At 2.5 a cluster has 5.6 hexes on average, one in twelve has the full 11, and 80% of the rock is still in clusters a quarter to half as wide as the board. `layer_spread` is from the phase's plan ([`plans/PHASE_1.md`](./plans/PHASE_1.md) §5.5). The depth, `board_height`, is not a knob but Andrei's: 12 hexes a player, which gives each 12 to 13 nuggets (Q47).
 
 `golden/boards/` holds one board, and the report on 200.
 
@@ -94,7 +94,7 @@ pnpm board kodami --players=4            # one board, as text
 pnpm board:batch --players=4             # the report on 200 boards
 ```
 
-Without `--players` it is 2. `--height=` tries another depth than the one in `heights_to_try`.
+Without `--players` it is 2. `--height=` tries another depth than the game's.
 
 ## `web`: the board page
 

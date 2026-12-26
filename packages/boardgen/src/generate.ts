@@ -1,4 +1,4 @@
-import { type Config, type GameConfig, read } from '@digdug/config';
+import type { Config, GameConfig } from '@digdug/config';
 import {
   allHexes,
   type Board,
@@ -22,8 +22,6 @@ import { scatter } from './scatter.ts';
 /**
  * The board for a seed and a number of players (GDD §2). It is an exact
  * function of the two and the config, so any board can be made again from them.
- *
- * It needs `board_height`, and stops with its question while it is not decided.
  */
 export function generateBoard(seed: Seed, players: number, config: Config): Board {
   return generateBoardWithAttempts(seed, players, config).board;
@@ -61,7 +59,7 @@ export class BoardGenerationFailed extends Error {
 /** The shape of the board the config asks for with this many players. */
 export function gridOf(players: number, { game }: Config): Grid {
   const { board_width: width, lower_columns: lowerColumns } = game;
-  const height = read(game, 'board_height')[players];
+  const height = game.board_height[players];
   if (height === undefined) throw new RangeError(`there is no board_height for ${players} players`);
   // One column could not be dug around, whatever was in it.
   if (!Number.isInteger(width) || width < 2) throw new RangeError(`board_width must be a whole number from 2, not ${width}`);

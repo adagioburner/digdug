@@ -9,7 +9,10 @@ export function inWords(value: unknown): string {
   if (typeof value === 'object' && value !== null) {
     const { min, max, ...rest } = value as Record<string, unknown>;
     const range = min === undefined || max === undefined ? [] : [`${inWords(min)} to ${inWords(max)}`];
-    const others = Object.entries(rest).map(([key, item]) => `${key.replaceAll('_', ' ')} ${inWords(item)}`);
+    const others = Object.entries(rest).map(([key, item]) =>
+      // A number for each number of players, such as the board's depth.
+      /^\d+$/.test(key) ? `${inWords(item)} for ${key}` : `${key.replaceAll('_', ' ')} ${inWords(item)}`,
+    );
     return [...range, ...others].join(', ');
   }
   return String(value);
