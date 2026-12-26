@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0, 1 and 2 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 to 3 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -15,7 +15,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 | [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | Nothing: built |
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Nothing: built |
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Nothing: built |
-| [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43, Q51 to Q59 |
+| [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Nothing: built |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
 | [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
 | [6](#phase-6-playing-online) | Online play from start to end, with the game master's controls | A full online game between two devices | Q44, phase 4 |
@@ -167,7 +167,7 @@ Its detailed plan is [`plans/PHASE_2.md`](./plans/PHASE_2.md), and [`ARCHITECTUR
 | Turns | 25.1 | 29.0 | 32.7 | 34.8 | 37.9 |
 | Rounds | 12.8 | 10.0 | 8.5 | 7.4 | 6.8 |
 
-The whole report is [`golden/games/game-lengths.txt`](../golden/games/game-lengths.txt).
+The whole report is [`golden/games/game-lengths.txt`](../golden/games/game-lengths.txt). It moved a little in phase 3, with the rule that a bought tool's place on the market stays empty until the next turn.
 
 **The written-out game** is [`golden/games/digdug-2-players.txt`](../golden/games/digdug-2-players.txt). It was also checked from start to end by a separate program that shares no code with the engine: every dig, coin, price and the board at the end agreed.
 
@@ -198,11 +198,32 @@ It opens with the details page of §2. Among the things that page will ask, none
 5. **The game survives a reload:** it is kept in that browser as its seed and actions and replayed (GDD §11.6).
 6. **One screen for both kinds of game.** The play screen takes its game from a source: here, the engine in the page; from phase 6, the server. Online play then adds no second screen.
 
-**Waits for:** [Q43](./OPEN_QUESTIONS.md#q43), the excavator pictures, which goes on this phase's details page. The page carries the name as it stands, Dig It Up (Q18).
+**Waits for:** nothing. Andrei answered the details page on 2026-12-26 at 14:11 UTC. The page carries the name as it stands, Dig It Up (Q18).
 
 **Tests:** the screen's logic against the engine; a scripted game played through the built page in a headless browser, start to end, as part of the Test check.
 
 **Done when:** Andrei can play a whole game on his phone from the preview link, and every number on the screen came out of `core`.
+
+### What actually landed
+
+All six items, by the detailed plan, [`plans/PHASE_3.md`](./plans/PHASE_3.md), as Andrei's answers changed it. [`ARCHITECTURE.md`](./ARCHITECTURE.md#web-the-game-on-one-device) says how the pages are laid out. The site's address now opens the game, and the board page is at `?page=board`.
+
+**Two answers changed the rules** ([Q51](./OPEN_QUESTIONS.md#q51)). A turn can be started over until it ends, and the tool that takes the place of one just bought is not shown until the next turn. So the market's tools are now all drawn as a turn ends, and a turn has at most the five purchases that were there when it began. Both reference files of games moved with it. In the written-out game a tool comes in at the end of the turn; on turn 18, where one was bought and another reached 0, the two draws changed places; and on turn 26 Ben can no longer buy the granite tool that his own purchase had just brought in, so the game ends a turn later, and Ben wins it. Over 100 games at each number of players:
+
+| | 2 players | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Turns before | 25.1 | 29.0 | 32.7 | 34.8 | 37.9 |
+| Turns now | 25.3 | 29.3 | 33.2 | 35.4 | 38.0 |
+
+That is still Andrei's aim of about 25 up to about 40 (Q49).
+
+Where it differs from the detailed plan, or adds to it:
+
+- **Everything on the play screen scrolls** ([Q56](./OPEN_QUESTIONS.md#q56)). The plan had bars that stay at the top and the bottom. What a tapped hex costs, and its Dig button, are now on the board beside the hex, and the buttons for the turn are both above the board and below it.
+- **What is kept is the start and the actions,** without the first market: the market's seed gives it.
+- **The scripted game also starts a turn over,** and tries the questions before a pass and before New game.
+- **The browser of the Test check is fetched on every run,** and not cached.
+- **The largest board redraws in under a tenth of a second** after a tap or a dig, all 700 hexes of it, on a browser slowed down six times to stand for a phone.
 
 ---
 
@@ -284,13 +305,13 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
-**Whether the changed boards look right** on the board page, the redrawn textures included. That does not stop phase 3.
+**What Andrei makes of the first playable game,** on a phone: the eight excavators, which are first drafts (Q43), how long a real game lasts, and anything in the way of playing it. And whether the changed boards look right, the redrawn textures included.
 
 And one thing is his to do when he likes: make the Typecheck and Test checks required on main, in the repository's settings (§5).
 
 The plan was agreed on 2026-12-25 by merging its pull request. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
 
-The other questions that are open each wait for their phase: the excavator pictures (Q43), how the computer chooses its move (Q33), and the details of moving a player on (Q44).
+The other questions that are open each wait for their phase: how the computer chooses its move (Q33), and the details of moving a player on (Q44).
 
 The register's first table says which phase needs which.
 

@@ -46,3 +46,8 @@ jobs:
       # A changed reference file fails here, and is never rewritten
       # (golden/README.md).
       - run: pnpm test
+      # A whole game played by taps on the built pages (docs/STACK.md). It is
+      # last, so that a browser that would not download is not taken for a
+      # failed test.
+      - run: pnpm --filter @digdug/web exec playwright install --with-deps --only-shell chromium
+      - run: pnpm run test:e2e

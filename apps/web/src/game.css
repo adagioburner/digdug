@@ -232,7 +232,7 @@ main.play {
   color: var(--soft);
 }
 
-.play h2 {
+.play section h2 {
   margin: 0 0 0.3rem;
   font-size: 0.9rem;
 }

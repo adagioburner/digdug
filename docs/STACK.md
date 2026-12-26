@@ -9,6 +9,7 @@ Agreed on 2026-12-25 (Q36, GDD §11.8): AdventureGame's stack with one change, t
 | Language | TypeScript everywhere, strict settings | One rules engine is then the same code in the page, on the server, in the computer player and in the tools. What a page offers a player to tap is the very check the server will make. |
 | Workspace | pnpm, with `packages/`, `apps/` and `tools/` | As AdventureGame. The lockfile pins every tool, so a pull request and Andrei's preview run the same code. |
 | Tests | Vitest, with committed reference files in `golden/` | As AdventureGame. A board or a game is an exact function of its seed, so a committed copy is the cheapest alarm there is. |
+| A game played by taps | Playwright, in Chromium | As the plan asks of phase 3. It is the one test that needs a browser: everything else about the pages is plain functions, or markup checked as text. |
 | Pages | Vite and React | As AdventureGame. Setup screens, lists and panels are ordinary forms. |
 | The board on screen | **SVG, not PixiJS** | See below. |
 | Online games | Cloudflare Workers and Durable Objects, behind adapters | Decided: GDD §11.8. |
@@ -31,6 +32,7 @@ The board sits behind one component, so it can be redrawn on a canvas later if a
 | TypeScript | 7.1 | `package.json` |
 | Vitest | 5.1 | `package.json` |
 | Vite, React | 8.4, 19.3 | `apps/web/package.json` |
+| Playwright | 1.63.0 exactly, since each release wants a browser of its own | `apps/web/package.json` |
 | Wrangler, Cloudflare's tool | 4.177.0 exactly | `apps/server/package.json` |
 
 `pnpm-lock.yaml` pins the exact release of each, and the checks refuse to run if it is behind. TypeScript is one major version ahead of AdventureGame's: it was the current release when this repository started. Node 22 is supported until April 2027.
@@ -54,7 +56,8 @@ There is no build step for the packages: Vite and Vitest read the TypeScript as 
 
 ## The tests
 
-- `pnpm test` runs all of them once. Each sits beside the code it covers, as `*.test.ts`.
+- `pnpm test` runs all of them once but the one below. Each sits beside the code it covers, as `*.test.ts`.
+- `pnpm run test:e2e` builds the pages and plays a whole game on them by taps, at the size of a small phone (`apps/web/e2e/`). It takes about a minute. The browser has to be there: `pnpm --filter @digdug/web exec playwright install chromium` fetches it. The Test check runs it last.
 - Reference files are in [`golden/`](../golden/README.md), which says when updating one is legitimate.
 - Tests that read the repository's own files, and those that play whole games between stand-ins, are in `tools/harness`. Only `tools/` may use Node.
 

@@ -20,7 +20,7 @@ tools/
 golden/       Committed reference outputs.
 ```
 
-After phase 2, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `web` has the board page, `server` its settings, and `harness` the commands that print boards and games, the stand-in players, and the tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
+After phase 3, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `web` has the game on one device and the board page, `server` its settings, and `harness` the commands that print boards and games, the stand-in players, and the tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
 
 ## The five rules
 
@@ -40,15 +40,15 @@ Each comes from the project's rules.
 |---|---|
 | `game` | The first table of GDD §9: the game itself |
 | `play` | The second table of GDD §9: who plays and how |
-| `engineering` | Numbers the code needs for itself, in five groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `standin`, how far a stand-in player looks; `game_report`, how many games a batch plays and on which depths |
+| `engineering` | Numbers the code needs for itself, in six groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `game_page`, the longest name and seed, and how long a notice stays; `standin`, how far a stand-in player looks; `game_report`, how many games a batch plays and on which depths |
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
-**A number that is not decided** is held as `{ not_decided: true, question: 'Q43' }`. `read(DEFAULT_CONFIG.play, 'excavator_pictures')` returns the value once there is one, and until then throws an error naming the question. The type of `excavator_pictures` does not let code use it without `read`. It is the only one waiting today. To try another value for a number of the game, decided or not, take a copy with it in place, with `withGameValues`.
+**A number that is not decided** is held as `{ not_decided: true, question: 'Q99' }`, and typed `Setting<number>`, which does not let code use it without `read`. `read(part, 'the_number')` returns the value once there is one, and until then throws an error naming the question. None is waiting today. To try another value for a number of the game, decided or not, take a copy with it in place, with `withGameValues`.
 
 **The config and the GDD cannot drift apart.** `GDD_ROWS` (`packages/config/src/gdd.ts`) holds the rows of §9 word for word, each with the values that carry it. A test in `tools/harness` reads `GDD.md` and fails when a row differs. So changing a number takes one pull request with three edits: the GDD, the value, and the row.
 
-**Nor can the rules.** `GDD_RULES` (`packages/config/src/gdd-rules.ts`) holds every tagged statement of GDD §3 to §7 word for word, each under a short name. The tests of the rules are grouped by those names, in `packages/core/src/rules.*.test.ts`. One test in `tools/harness` fails when a statement and its copy differ, and another when a statement has no test. So a rule cannot change in the GDD without its tests being looked at in the same pull request. Only one statement is excused: that starting tools are chosen on the setup screen, which is for phase 3.
+**Nor can the rules.** `GDD_RULES` (`packages/config/src/gdd-rules.ts`) holds every tagged statement of GDD §3 to §7 word for word, each under a short name. The tests of the rules are grouped by those names, in `packages/core/src/rules.*.test.ts`, and in `apps/web/src/setup/rules.setup.test.tsx` for the one statement that is about a screen: starting tools are chosen on the setup screen, with the board in view. One test in `tools/harness` fails when a statement and its copy differ, and another when a statement has no test. So a rule cannot change in the GDD without its tests being looked at in the same pull request.
 
 ## `core`: random numbers
 
@@ -83,11 +83,13 @@ A hex touches the hexes two lines above and below it, and the four beside it on 
 
 **What is allowed** is in one place, `whyIllegal(state, action)` (`legal.ts`), which gives the reason or nothing. `legalActions(state)` lists everything the player on turn may do, and is exactly the actions `whyIllegal` has nothing against. A test tries every action there is, allowed or not, against `applyAction`.
 
-**No player chooses the tool for a dig.** `toolForDig(state, hex)` gives the tool the rules take, whose it is and what it costs: the player's own if one can still dig that rock this turn, otherwise that of the next player in turn order who has one (GDD §4).
+**No player chooses the tool for a dig.** `toolForDig(state, hex)` gives the tool the rules take, whose it is and what it costs: the player's own if one can still dig that rock this turn, otherwise that of the next player in turn order who has one (GDD §4). `toolForRock` and `whyNoTool` answer the same for a rock wherever it lies.
 
 **One place a turn** is kept dig by dig: after a turn's first dig, each one must touch a hex emptied earlier in the same turn. This and the other points where the GDD's words had to be read one way are in the GDD, marked `[INFERRED]`.
 
 **The market's draws are passed in** (`market.ts`). `drawsNeeded(state, action)` says how many tools an action brings onto the market, `drawTools` draws them from a stream, and `applyAction` takes them as a list. A game is then its start and its actions, each with its draws, and `replay` (`replay.ts`) plays it again with no random numbers at all. `marketStream(seed)` is the stream a seeded game draws from. Online, the server will draw from a source of its own (GDD §11.4) and record the draws in the same way.
+
+**A turn can be started over** until it ends (GDD §4, Q51). Tools come onto the market only as a turn ends, those in place of bought ones included, so a turn being played has no draws in it and has shown nothing of what comes next. Starting it over is then only dropping its steps: `endedTurns(steps)` gives those that stay, and `canStartOver(state)` says whether there is anything to take back. It is not an action, since a game's record has no trace of it. Until the turn ends, the spot of a bought tool is null in the state.
 
 **A position as text** (`position.ts`) is the board with `..` where a hex is empty.
 
@@ -140,6 +142,26 @@ pnpm game:batch 100 --depths=30,60       # turns on boards of these depths, each
 ```
 
 `golden/games/` holds the game for the seed `digdug`, and the batch.
+
+## `web`: the game on one device
+
+**Two pages** (`App.tsx`). The address opens the game: the one this browser has kept, or New game when there is none. `?page=board` opens the board page.
+
+**`game/` is the game behind the screens,** with no component in it:
+
+| File | What it is |
+|---|---|
+| `source.ts` | `PlaySource`, what the play screen plays: the game so far, a way to play an action, a way to start the turn over, and a way to hear of changes. From phase 6 a game on the server is another one, and the screen stays the same. |
+| `hotseat.ts` | The source on one device: the engine in the page, every seat played here, and the market drawn from the game's own seed (Q59). |
+| `view.ts` | What the screen shows of a game, all of it asked of `core`. A test holds that what it offers is exactly `legalActions`, over whole random games. No component decides what may be done. |
+| `kept.ts` | The game as the browser keeps it: its start, with its own rules and board, and every action since. It is played again on opening the page. |
+| `journal.ts`, `words.ts` | The turn log, and everything else a page of the game says. |
+
+**`setup/`** is New game: `local.ts` has the seats and what may be done with them, `start.ts` makes a game of them, and `SetupScreen.tsx` shows them. **`play/`** is the play screen and its parts. Nothing on it stays in place while the page scrolls (Q56): what a tapped hex costs, and its Dig button, lie on the board beside the hex (`HexNote.tsx`).
+
+**Randomness is passed in here too** (`random.ts`): whatever draws takes a `Draw`, and only the pages hand it the browser's secure source. The scan of `packages/` does not cover the pages.
+
+**The scripted game** (`e2e/game.spec.ts`) plays a whole game by taps on the built pages, in a browser with no window. It chooses what to tap by what the page says and nothing else, and at the end compares the page with the engine playing the kept game again. [`STACK.md`](./STACK.md#the-tests) says how it runs.
 
 ## `web`: the board page
 
