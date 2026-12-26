@@ -7,8 +7,8 @@ const GRID: Grid = { width: 10, height: 24, lowerColumns: 'even' };
 const hexes = allHexes(GRID);
 
 /** The scatter for each of a few seeds. */
-function scattered(spacing: number, strayChance = 0, from = hexes): number[][] {
-  return ['a', 'b', 'c', 'd', 'e'].map((seed) => scatter(GRID, from, spacing, strayChance, createRng(seed)));
+function scattered(spacing: number, from = hexes): number[][] {
+  return ['a', 'b', 'c', 'd', 'e'].map((seed) => scatter(GRID, from, spacing, createRng(seed)));
 }
 
 function pairs(taken: readonly number[]): [number, number][] {
@@ -35,15 +35,8 @@ describe('scatter', () => {
     expect(new Set(counts).size).toBe(counts.length);
   });
 
-  it('lets strays touch, and nothing else', () => {
-    const touching = (strayChance: number): number =>
-      scattered(3, strayChance).flatMap(pairs).filter(([a, b]) => distance(GRID, a, b) === 1).length;
-    expect(touching(0)).toBe(0);
-    expect(touching(0.05)).toBeGreaterThan(0);
-  });
-
   it('takes only from the hexes it is given', () => {
     const some = hexes.filter((hex) => hex % 3 === 0);
-    for (const taken of scattered(3, 0.05, some)) expect(taken.every((hex) => some.includes(hex))).toBe(true);
+    for (const taken of scattered(3, some)) expect(taken.every((hex) => some.includes(hex))).toBe(true);
   });
 });

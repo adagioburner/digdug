@@ -7,6 +7,9 @@ export interface Range {
   readonly max: number;
 }
 
+/** Hexes in each column of the board, by the number of players. */
+export type HeightByPlayers = Readonly<Record<number, number>>;
+
 /**
  * GDD §9, first table: the game itself. Exactly its rows, nothing more.
  * `board_width`, `board_height`, `n_rock_types`, `n_tools_max`,
@@ -15,11 +18,13 @@ export interface Range {
  */
 export interface GameConfig {
   /** Columns of the board (GDD §2). */
-  readonly board_width: Setting<number>;
-  /** Hexes in each column of the board (GDD §2). */
-  readonly board_height: Setting<number>;
-  /** Which columns sit half a hex lower (GDD §2, Q41). */
-  readonly lower_columns: Setting<LowerColumns>;
+  readonly board_width: number;
+  /** Hexes in each column of the board, for each number of players (GDD §2, Q47). */
+  readonly board_height: Setting<HeightByPlayers>;
+  /** An aim for `board_height`: the rounds a game lasts. */
+  readonly rounds: Range;
+  /** Which columns sit half a hex lower. With an even width, nothing depends on it (Q41). */
+  readonly lower_columns: LowerColumns;
   readonly n_rock_types: number;
   /** The rock types themselves, from the top of the board down. */
   readonly rock_types: readonly RockType[];
@@ -49,8 +54,14 @@ export interface GameConfig {
   readonly market_draw_weights: Readonly<Record<RockType, number>>;
   /** An aim for the board generator: hexes between nuggets, on average. */
   readonly nugget_distance_average: Range;
+  /** The fewest steps between two nuggets, so that no dig collects both (Q27). */
+  readonly nugget_distance_min: number;
+  /** Rows from the top with no nugget in them (Q45). */
+  readonly nugget_free_rows: number;
   /** An aim for the board generator: the share of the width a cluster blocks. */
   readonly cluster_width_share: Range;
+  /** Hexes in the largest cluster a board may have (Q46). */
+  readonly cluster_size_max: number;
 }
 
 /** GDD §9, second table: the numbers of §11, who plays and how. */
@@ -88,12 +99,12 @@ export interface PlayConfig {
 /** The board generator's knobs. */
 export interface BoardgenKnobs {
   /**
-   * Steps a nugget keeps other nuggets away. Between two whole numbers, each
-   * nugget draws the one below or the one above.
+   * Steps a nugget keeps other nuggets away, `nugget_distance_min` or more.
+   * Between two whole numbers, each nugget draws the one below or the one above.
    */
   readonly nugget_spacing: number;
-  /** For each hex, the chance of a nugget that keeps no distance (Q27). */
-  readonly nugget_stray_chance: number;
+  /** The same for the hexes that clusters start from: the closer, the smaller clusters are. */
+  readonly cluster_spacing: number;
   /** How far a rock strays from its home depth, as a share of the board's depth. */
   readonly layer_spread: number;
   /** Boards thrown away before giving up. */
@@ -112,19 +123,14 @@ export interface BoardChecks {
   readonly mostly_share: number;
   /** "Typically" is at least this share. */
   readonly typical_share: number;
-  /** "From time to time" is no more than this share of nuggets, and not none. */
-  readonly touching_share_max: number;
   /** Boards in a batch. */
   readonly report_boards: number;
 }
 
 /** What the board page offers to try. None of it is a decision. */
 export interface BoardPage {
-  readonly width_candidates: readonly number[];
-  readonly height_candidates: readonly number[];
-  readonly height_start: number;
-  /** How tall a hex is drawn, as a share of a regular one's height. */
-  readonly hex_height_shares: readonly number[];
+  /** Depths to look at until `board_height` is decided (Q47). */
+  readonly heights_to_try: HeightByPlayers;
   readonly nugget_spacing_candidates: readonly number[];
   readonly layer_spread_candidates: readonly number[];
 }

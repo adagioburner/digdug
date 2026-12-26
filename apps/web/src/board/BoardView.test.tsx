@@ -8,10 +8,10 @@ import { configOf, START } from '../settings.ts';
 import { BoardView } from './BoardView.tsx';
 import { fillOf, TextureDefinitions, TEXTURES } from './textures.tsx';
 
-const BOARD = generateBoard('digdug', configOf(START));
+const BOARD = generateBoard('digdug', START.players, configOf(START));
 
 describe('BoardView', () => {
-  const drawn = renderToStaticMarkup(<BoardView board={BOARD} shape={1} />);
+  const drawn = renderToStaticMarkup(<BoardView board={BOARD} />);
   const hexes = [...drawn.matchAll(/<polygon ([^>]*)>/g)].map(([, attributes]) =>
     Object.fromEntries([...(attributes as string).matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])),
   );
@@ -31,7 +31,7 @@ describe('BoardView', () => {
 
   it('outlines what was tapped', () => {
     expect(drawn).not.toContain('tapped-hexes');
-    const tapped = renderToStaticMarkup(<BoardView board={BOARD} shape={1} tapped={{ hex: 0, group: [0, 1] }} />);
+    const tapped = renderToStaticMarkup(<BoardView board={BOARD} tapped={{ hex: 0, group: [0, 1] }} />);
     expect(tapped).toContain('tapped-hexes');
   });
 });

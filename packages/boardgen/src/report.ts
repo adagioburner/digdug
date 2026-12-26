@@ -6,6 +6,8 @@ import { addRocks, measureBoard, sum, totals } from './measure.ts';
 
 /** Boards made one after another, for measuring. */
 export interface Batch {
+  /** How many players the boards are for. */
+  readonly players: number;
   readonly boards: readonly Board[];
   /** How many attempts each board took. */
   readonly attempts: readonly number[];
@@ -16,9 +18,9 @@ export function batchSeed(i: number): Seed {
   return `board-${i}`;
 }
 
-export function generateBatch(config: Config, count: number): Batch {
-  const made = Array.from({ length: count }, (_, i) => generateBoardWithAttempts(batchSeed(i + 1), config));
-  return { boards: made.map(({ board }) => board), attempts: made.map(({ attempts }) => attempts) };
+export function generateBatch(players: number, config: Config, count: number): Batch {
+  const made = Array.from({ length: count }, (_, i) => generateBoardWithAttempts(batchSeed(i + 1), players, config));
+  return { players, boards: made.map(({ board }) => board), attempts: made.map(({ attempts }) => attempts) };
 }
 
 /** One aim, what was measured, and whether it holds. */
@@ -31,6 +33,7 @@ export interface Check {
 
 /** A batch measured against the aims of GDD §2, with the numbers behind the checks. */
 export interface BoardReport {
+  readonly players: number;
   readonly boards: number;
   readonly shape: string;
   readonly checks: readonly Check[];
@@ -41,7 +44,7 @@ export interface BoardReport {
   readonly rocksByRow: readonly Readonly<Record<RockType, number>>[];
 }
 
-export function reportOnBatch({ boards, attempts }: Batch, config: Config): BoardReport {
+export function reportOnBatch({ players, boards, attempts }: Batch, config: Config): BoardReport {
   const { game, engineering } = config;
   const checks = engineering.board_checks;
   const { rock_types: rockTypes, cluster_width_share: widths, nugget_distance_average: distances } = game;
@@ -62,10 +65,12 @@ export function reportOnBatch({ boards, attempts }: Batch, config: Config): Boar
 
   const typical = found.rockInTypicalClusters / rockHexes;
   const nearest = nearestAverage ?? Number.NaN;
-  const touching = found.touchingNuggets / nearestNuggets.length;
   const onEach = measures.map((m) => m.nuggets);
+  const forEachPlayer = nuggets / boards.length / players;
+  const sizes = measures.flatMap((m) => m.clusters.map((cluster) => cluster.hexes.length));
 
   return {
+    players,
     boards: boards.length,
     shape: `${width} wide and ${height} deep, with the ${lowerColumns} columns half a hex lower`,
     checks: [
@@ -88,25 +93,38 @@ export function reportOnBatch({ boards, attempts }: Batch, config: Config): Boar
         measured: percent(typical),
         holds: typical >= checks.typical_share,
       },
+      none(
+        `Boards with a cluster of more than ${game.cluster_size_max} hexes`,
+        measures.filter((m) => m.clusters.some(({ hexes: { length } }) => length > game.cluster_size_max)).length,
+      ),
       none('Boards with one rock from side to side', measures.filter((m) => m.blocked).length),
+      {
+        name: 'Nuggets for each player, on average',
+        aim: `${game.rounds.min} to ${game.rounds.max}, one for each round`,
+        measured: forEachPlayer.toFixed(1),
+        holds: forEachPlayer >= game.rounds.min && forEachPlayer <= game.rounds.max,
+      },
       {
         name: 'Steps from a nugget to the nearest other, on average',
         aim: `${distances.min} to ${distances.max}`,
         measured: nearest.toFixed(2),
         holds: nearest >= distances.min && nearest <= distances.max,
       },
-      {
-        name: 'Nuggets that touch another',
-        aim: `more than none and at most ${percent(checks.touching_share_max)}`,
-        measured: percent(touching),
-        holds: touching > 0 && touching <= checks.touching_share_max,
-      },
-      none('Boards with no nugget or no rock', measures.filter((m) => m.nuggets === 0 || m.clusters.length === 0).length),
+      none(
+        `Nuggets closer than ${game.nugget_distance_min} steps to another`,
+        nearestNuggets.filter((steps) => steps < game.nugget_distance_min).length,
+      ),
+      none(
+        `Boards with a nugget in the first ${game.nugget_free_rows} rows`,
+        measures.filter((m) => m.rowsAboveNuggets < game.nugget_free_rows).length,
+      ),
+      none('Boards with no nugget', measures.filter((m) => m.nuggets === 0).length),
     ],
     notes: [
       `Nuggets on a board: ${(nuggets / boards.length).toFixed(1)} on average, from ${Math.min(...onEach)} ` +
         `to ${Math.max(...onEach)}, which is ${percent(nuggets / hexes)} of the hexes`,
       `Steps from a nugget to the nearest other: ${distribution(tally(nearestNuggets), nearestNuggets.length)}`,
+      `Hexes in a cluster: ${(sum(sizes) / sizes.length).toFixed(1)} on average; ${distribution(tally(sizes), sizes.length)}`,
       `Columns a cluster stands in, by its share of the rock: ${distribution([...found.rockByColumns], rockHexes)}`,
       `Each rock's share of all the rock: ${rockTypes.map((rock) => `${rock} ${percent(rocks[rock] / rockHexes)}`).join(', ')}`,
       `Boards thrown away and made again: ${sum(attempts) - attempts.length}`,
@@ -121,11 +139,11 @@ export function reportOnBatch({ boards, attempts }: Batch, config: Config): Boar
 
 /** The report as plain text, one record on a line. */
 export function formatBoardReport(report: BoardReport): string {
-  const { boards, shape, checks, notes, rocks, rocksByRow } = report;
+  const { players, boards, shape, checks, notes, rocks, rocksByRow } = report;
   const seeds = boards === 1 ? `seed ${batchSeed(1)}` : `seeds ${batchSeed(1)} to ${batchSeed(boards)}`;
   const width = Math.max(...rocks.map((rock) => rock.length)) + 2;
   return [
-    `${boards} ${boards === 1 ? 'board' : 'boards'}, ${shape}. The ${seeds}.`,
+    `${boards} ${boards === 1 ? 'board' : 'boards'} for ${players} players, ${shape}. The ${seeds}.`,
     '',
     ...checks.map(({ name, aim, measured, holds }) => `${holds ? '[ok]  ' : '[MISS]'} ${name}: ${measured} (aim: ${aim})`),
     '',

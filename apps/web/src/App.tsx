@@ -11,13 +11,12 @@ import { Choice } from './Choice.tsx';
 import { Build, Numbers } from './Numbers.tsx';
 import { addressOf, anotherSeed, configOf, OFFERED, type Settings, settingsFrom } from './settings.ts';
 
-const SHAPES = ['Regular', 'Flatter', 'Flattest'];
 const LAYERS = ['Sharp', 'Medium', 'Loose'];
 
 /**
- * The board page: any seed's board, and the choices about it that are Andrei's
- * to make by looking (phase 1 of docs/IMPLEMENTATION_PLAN.md). Nothing on it
- * can be played.
+ * The board page: any seed's board, for any number of players, and what about
+ * it is still Andrei's to judge by looking (phase 1 of
+ * docs/IMPLEMENTATION_PLAN.md). Nothing on it can be played.
  */
 export function App() {
   const [settings, setSettings] = useState(() => settingsFrom(window.location.search));
@@ -30,12 +29,9 @@ export function App() {
 
   // Typing a seed stays quick on a slow phone: the board may lag a keystroke.
   const shown = useDeferredValue(settings);
-  const { seed, width, depth, lower, nuggets, layers } = shown;
-  const config = useMemo(
-    () => configOf({ seed: '', width, depth, lower, shape: 1, nuggets, layers }),
-    [width, depth, lower, nuggets, layers],
-  );
-  const board = useMemo(() => generateBoard(seed, config), [seed, config]);
+  const { seed, players, nuggets, layers } = shown;
+  const config = useMemo(() => configOf({ nuggets, layers }), [nuggets, layers]);
+  const board = useMemo(() => generateBoard(seed, players, config), [seed, players, config]);
 
   return (
     <main>
@@ -61,18 +57,11 @@ export function App() {
           </button>
         </div>
         <Choice
-          legend="Hexes deep"
-          note="Only to look at: the real depth will come from measuring played games."
-          offered={OFFERED.depth}
-          chosen={settings.depth}
-          onChoose={(value) => change({ depth: value })}
-        />
-        <Choice
-          legend="Hex shape"
-          offered={OFFERED.shape}
-          words={SHAPES}
-          chosen={settings.shape}
-          onChoose={(value) => change({ shape: value })}
+          legend="Players"
+          note={`The board is ${board.height} hexes deep for ${players} players. That is a first guess: the real depths will come from measuring played games.`}
+          offered={OFFERED.players}
+          chosen={settings.players}
+          onChoose={(value) => change({ players: value })}
         />
         <details>
           <summary>More to try</summary>
@@ -93,12 +82,11 @@ export function App() {
       </form>
 
       <section className="board">
-        <WidthBar settings={settings} change={change} />
-        <BoardOnScreen board={board} shape={shown.shape} />
+        <BoardOnScreen board={board} />
       </section>
       <BoardKey />
-      <BoardNumbers board={board} config={config} />
-      <ManyBoards key={addressOf({ ...shown, seed: '', shape: 1 })} config={config} />
+      <BoardNumbers board={board} players={players} config={config} />
+      <ManyBoards key={addressOf({ ...shown, seed: '' })} players={players} config={config} />
       <Numbers />
       <footer>
         <Build />
@@ -107,35 +95,8 @@ export function App() {
   );
 }
 
-/**
- * How many hexes across: the question this page is mostly for (Q13). It stays
- * at the top of the screen while the board is scrolled, so widths can be
- * compared without going back up.
- */
-function WidthBar({ settings, change }: { readonly settings: Settings; readonly change: (to: Partial<Settings>) => void }) {
-  return (
-    <div className="width-bar">
-      <Choice
-        legend="Hexes across"
-        offered={OFFERED.width}
-        chosen={settings.width}
-        onChoose={(value) => change({ width: value })}
-      />
-      {settings.width % 2 === 1 && (
-        <Choice
-          legend="First column"
-          offered={['even', 'odd'] as const}
-          words={['High', 'Low']}
-          chosen={settings.lower}
-          onChoose={(value) => change({ lower: value })}
-        />
-      )}
-    </div>
-  );
-}
-
 /** The board as wide as the screen, how big its hexes come out, and what was tapped. */
-function BoardOnScreen({ board, shape }: { readonly board: Board; readonly shape: number }) {
+function BoardOnScreen({ board }: { readonly board: Board }) {
   const [tap, setTap] = useState<{ readonly board: Board; readonly hex: HexId }>();
   const drawing = useRef<SVGSVGElement>(null);
   const width = useWidth(drawing);
@@ -143,14 +104,13 @@ function BoardOnScreen({ board, shape }: { readonly board: Board; readonly shape
   // A tap belongs to the board it was made on, and goes when another replaces it.
   const hex = tap?.board === board ? tap.hex : undefined;
   const cluster = hex === undefined ? undefined : clusterAt(board, hex);
-  const scale = (width / drawingSize(board, shape).width) * CORNER;
+  const scale = (width / drawingSize(board).width) * CORNER;
 
   return (
     <>
       <BoardView
         ref={drawing}
         board={board}
-        shape={shape}
         tapped={hex === undefined ? undefined : { hex, group: cluster?.hexes ?? [hex] }}
         onTap={(at) => setTap({ board, hex: at })}
       />
@@ -159,7 +119,7 @@ function BoardOnScreen({ board, shape }: { readonly board: Board; readonly shape
       </p>
       {width > 0 && (
         <p className="hex-size">
-          On this screen a hex is {Math.round(2 * scale)} px wide and {Math.round(Math.sqrt(3) * scale * shape)} px tall.
+          On this screen a hex is {Math.round(2 * scale)} px wide and {Math.round(Math.sqrt(3) * scale)} px tall.
         </p>
       )}
     </>
@@ -175,7 +135,7 @@ function Tapped({ board, hex }: { readonly board: Board; readonly hex: HexId }) 
     return (
       <>
         {place}: <strong>gold {NUGGET}</strong>, worth {DEFAULT_CONFIG.game.nugget_reward} coins.
-        {steps !== undefined && ` The nearest other is ${steps === 1 ? 'touching it' : `${steps} steps away`}.`}
+        {steps !== undefined && ` The nearest other is ${steps} steps away.`}
       </>
     );
   }

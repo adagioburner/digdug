@@ -1,4 +1,4 @@
-import { GAME_CONFIG, ROCK_TYPES, type RockType } from '@digdug/config';
+import { ENGINEERING_CONFIG, GAME_CONFIG, ROCK_TYPES, type RockType } from '@digdug/config';
 import { allHexes, createRng, depthShare, type Grid, neighbours } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
@@ -8,8 +8,12 @@ import { chooseRocks } from './rocks.ts';
 const GRID: Grid = { width: 10, height: 24, lowerColumns: 'even' };
 const SEEDS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
+const { cluster_spacing } = ENGINEERING_CONFIG.boardgen;
+
 /** Clusters over the whole board, with no nuggets, for each seed. */
-const grown = SEEDS.map((seed) => growClusters(GRID, allHexes(GRID), GAME_CONFIG.cluster_width_share, createRng(seed)));
+const grown = SEEDS.map((seed) =>
+  growClusters(GRID, allHexes(GRID), GAME_CONFIG, cluster_spacing, createRng(seed)),
+);
 
 function chosen(layerSpread: number, rocks: readonly RockType[] = ROCK_TYPES): RockType[][] {
   return grown.map((clusters, i) => chooseRocks(GRID, clusters, rocks, layerSpread, createRng(`rocks ${SEEDS[i]}`)));

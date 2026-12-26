@@ -15,9 +15,9 @@ const CORNERS = [
   [0.5, -HALF_HEIGHT],
 ] as const;
 
-/** A point of the drawing. `shape` is how tall hexes are drawn, 1 for regular ones. */
-function point(x: number, y: number, shape: number): string {
-  return `${round(x * CORNER)},${round(y * CORNER * shape)}`;
+/** A point of the drawing. */
+function point(x: number, y: number): string {
+  return `${round(x * CORNER)},${round(y * CORNER)}`;
 }
 
 /** Two decimals are finer than any screen, and keep the page small. */
@@ -26,25 +26,25 @@ function round(value: number): number {
 }
 
 /** The size of the whole drawing. */
-export function drawingSize(grid: Grid, shape: number): { readonly width: number; readonly height: number } {
+export function drawingSize(grid: Grid): { readonly width: number; readonly height: number } {
   const { width, height } = extent(grid);
-  return { width: round(width * CORNER), height: round(height * CORNER * shape) };
+  return { width: round(width * CORNER), height: round(height * CORNER) };
 }
 
 /** Where the middle of a hex is drawn. */
-export function middleOf(grid: Grid, hex: HexId, shape: number): { readonly x: number; readonly y: number } {
+export function middleOf(grid: Grid, hex: HexId): { readonly x: number; readonly y: number } {
   const { x, y } = centre(grid, hex);
-  return { x: round(x * CORNER), y: round(y * CORNER * shape) };
+  return { x: round(x * CORNER), y: round(y * CORNER) };
 }
 
 /** The corners of a hex, as the points of an SVG polygon. */
-export function hexPoints(grid: Grid, hex: HexId, shape: number): string {
+export function hexPoints(grid: Grid, hex: HexId): string {
   const { x, y } = centre(grid, hex);
-  return CORNERS.map(([dx, dy]) => point(x + dx, y + dy, shape)).join(' ');
+  return CORNERS.map(([dx, dy]) => point(x + dx, y + dy)).join(' ');
 }
 
 /** The line around a group of hexes: every side that no other hex of the group shares, as an SVG path. */
-export function outline(board: Board, hexes: readonly HexId[], shape: number): string {
+export function outline(board: Board, hexes: readonly HexId[]): string {
   const group = new Set(hexes);
   return hexes
     .flatMap((hex) => {
@@ -60,7 +60,7 @@ export function outline(board: Board, hexes: readonly HexId[], shape: number): s
       return CORNERS.flatMap(([dx, dy], side) => {
         if (shared.has(side)) return [];
         const [nx, ny] = CORNERS[(side + 1) % 6] as readonly [number, number];
-        return [`M${point(x + dx, y + dy, shape)}L${point(x + nx, y + ny, shape)}`];
+        return [`M${point(x + dx, y + dy)}L${point(x + nx, y + ny)}`];
       });
     })
     .join('');

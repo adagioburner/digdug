@@ -28,6 +28,11 @@ export function withGameValues(config: Config, values: Partial<GameConfig>): Con
   return { ...config, game: { ...config.game, ...values } };
 }
 
+/** The config with the depths to look at in place of `board_height`, which is not decided (Q47). */
+export function withHeightsToTry(config: Config): Config {
+  return withGameValues(config, { board_height: config.engineering.board_page.heights_to_try });
+}
+
 /** A copy of the config with some of the board generator's knobs turned. */
 export function withBoardgenKnobs(config: Config, knobs: Partial<BoardgenKnobs>): Config {
   const { engineering } = config;

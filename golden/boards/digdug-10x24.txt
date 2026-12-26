@@ -1,52 +1,52 @@
-# The board for the seed "digdug", 10 wide and 24 deep, the even columns lower.
-# 26 nuggets, 25 clusters, made in 1 attempt.
-# A size to look at, not a decision (Q13, Q41). How to read it: docs/ARCHITECTURE.md.
+# The board for the seed "digdug" and 2 players, 10 wide and 24 deep.
+# 24 nuggets, 34 clusters, made in 1 attempt.
+# The depth is one to look at, not a decision (Q47). How to read it: docs/ARCHITECTURE.md.
 
-sa    cl    Au    sa    sa
-   Au    cl    sa    sa    Au
-sa    cl    cl    sa    sa
-   Au    cl    sa    sa    cl
-sa    ic    ic    sa    sa
-   ic    ic    sa    sa    cl
-sa    ic    ic    Au    ic
-   Au    ic    sa    ic    ic
-cl    ic    ic    ic    ic
-   ic    ic    cl    ic    ic
-cl    ic    ic    ic    Au
-   ic    ic    cl    ic    ic
-cl    sa    cl    ic    ic
-   sa    sa    cl    li    li
-Au    sa    Au    li    li
-   sa    sa    ic    li    li
-ic    sa    ic    li    Au
-   sa    sa    ic    li    li
-ic    Au    ic    li    li
-   ic    ic    Au    li    li
-li    li    li    sl    ic
-   li    li    sl    sl    Au
-sl    sl    li    sl    ic
-   sl    li    sl    sl    ic
-sl    Au    li    sl    ic
-   sl    li    Au    sl    ic
-sl    sl    li    gr    Au
-   sl    li    gr    gr    gr
-li    li    li    sl    gr
-   li    Au    sl    sl    gr
-Au    gr    gr    sl    gr
-   gr    gr    sl    sl    gr
-sl    gr    gr    sl    gr
-   gr    gr    sl    Au    gr
-sl    gr    gr    ba    gr
-   gr    gr    ba    ba    gr
-Au    gr    Au    ba    sl
-   sl    gr    ba    ba    sl
-sl    sl    ba    ba    sl
-   sl    ba    ba    ba    sl
-sl    sl    ba    sl    sl
-   sl    ba    Au    sl    Au
-sl    gr    ba    sl    ba
-   Au    ba    sl    ba    ba
-gr    gr    gr    sl    ba
-   gr    gr    sl    ba    ba
-gr    gr    gr    ba    Au
-   gr    gr    Au    ba    ba
+cl    cl    sa    cl    sa
+   cl    cl    sa    cl    cl
+cl    cl    sa    sa    cl
+   cl    cl    sa    cl    cl
+cl    cl    Au    sa    cl
+   Au    ic    sa    cl    cl
+cl    sa    ic    li    Au
+   sa    sa    ic    li    cl
+sa    sa    ic    li    sa
+   sa    ic    Au    li    sa
+sa    Au    li    li    sa
+   sa    ic    li    li    sa
+cl    sa    li    ic    sa
+   sa    sa    li    ic    sa
+cl    cl    li    ic    Au
+   cl    cl    ic    cl    cl
+cl    cl    Au    ic    cl
+   Au    sl    ic    cl    cl
+cl    cl    ic    li    cl
+   sl    sl    li    cl    Au
+sl    sl    li    li    cl
+   sl    sl    ic    li    ic
+sl    sl    Au    li    ic
+   sl    ic    ic    Au    ic
+gr    ic    ic    li    ic
+   sl    ic    ic    gr    ic
+Au    ic    li    gr    gr
+   li    Au    li    gr    sl
+li    sl    li    gr    Au
+   sl    sl    li    gr    sl
+li    sl    li    gr    sl
+   sl    sl    ba    sl    sl
+li    sl    ba    Au    sl
+   sl    ba    ba    sl    sl
+gr    gr    ba    sl    sl
+   Au    gr    ba    sl    Au
+ba    ba    Au    gr    ba
+   ba    gr    gr    ba    ba
+ba    ba    sl    li    ba
+   ba    sl    li    li    ba
+ba    sl    sl    li    ba
+   Au    ba    li    Au    ba
+gr    ic    Au    li    gr
+   gr    ba    li    gr    gr
+gr    ic    ic    li    gr
+   gr    ic    li    li    gr
+gr    Au    ic    li    Au
+   gr    ic    Au    ba    gr

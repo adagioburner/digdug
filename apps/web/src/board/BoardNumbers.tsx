@@ -14,8 +14,8 @@ function Swatch({ cell }: { readonly cell: Cell }) {
   const height = Math.sqrt(3) * CORNER;
   return (
     <svg className="swatch" viewBox={`0 0 ${2 * CORNER} ${height}`} width={CORNER * 1.8} aria-hidden="true">
-      <polygon points={hexPoints(ONE_HEX, 0, 1)} fill={fillOf(cell)} />
-      {cell === NUGGET && <Nugget {...middleOf(ONE_HEX, 0, 1)} />}
+      <polygon points={hexPoints(ONE_HEX, 0)} fill={fillOf(cell)} />
+      {cell === NUGGET && <Nugget {...middleOf(ONE_HEX, 0)} />}
     </svg>
   );
 }
@@ -41,10 +41,16 @@ export function BoardKey() {
 const percent = (share: number): string => `${Math.round(100 * share)}%`;
 const QUARTERS = [0, 1, 2, 3];
 
+interface OnePage {
+  readonly players: number;
+  readonly config: Config;
+}
+
 /** One board counted. */
-export function BoardNumbers({ board, config }: { readonly board: Board; readonly config: Config }) {
+export function BoardNumbers({ board, players, config }: OnePage & { readonly board: Board }) {
   const measure = measureBoard(board);
-  const { hexes, nuggets, rockHexes, nearestAverage, touchingNuggets, rockInTypicalClusters } = totals([measure], config.game);
+  const { hexes, nuggets, rockHexes, nearestAverage, rockInTypicalClusters } = totals([measure], config.game);
+  const sizes = measure.clusters.map((cluster) => cluster.hexes.length);
 
   /** Each quarter of the rows, with its rock counted up. */
   const quarters = QUARTERS.map((quarter) => {
@@ -58,18 +64,19 @@ export function BoardNumbers({ board, config }: { readonly board: Board; readonl
       <h2>This board in numbers</h2>
       <ul className="facts">
         <li>
-          {hexes} hexes: {rockHexes} of rock and <strong>{nuggets} nuggets</strong> ({percent(nuggets / hexes)}), worth{' '}
-          {nuggets * config.game.nugget_reward} coins in all.
+          {hexes} hexes: {rockHexes} of rock and <strong>{nuggets} nuggets</strong>, {(nuggets / players).toFixed(1)} for
+          each of {players} players.
         </li>
         {nearestAverage !== undefined && (
           <li>
-            From a nugget to the nearest other: <strong>{nearestAverage.toFixed(1)} steps</strong> on average.{' '}
-            {touchingNuggets === 0 ? 'None touch.' : `${touchingNuggets} touch another.`}
+            From a nugget to the nearest other: <strong>{nearestAverage.toFixed(1)} steps</strong> on average, and never
+            fewer than {Math.min(...measure.nearestNuggets)}.
           </li>
         )}
         <li>
-          {measure.clusters.length} clusters. <strong>{percent(rockInTypicalClusters / rockHexes)}</strong> of the rock is
-          in clusters that stand in a quarter to half of the columns.
+          {sizes.length} clusters of rock, the largest of <strong>{Math.max(...sizes)} hexes</strong>.{' '}
+          {percent(rockInTypicalClusters / rockHexes)} of the rock is in clusters that stand in a quarter to half of the
+          columns.
         </li>
       </ul>
       <table>
@@ -105,14 +112,14 @@ export function BoardNumbers({ board, config }: { readonly board: Board; readonl
 }
 
 /** Many boards with the page's settings, measured against the aims of GDD §2. */
-export function ManyBoards({ config }: { readonly config: Config }) {
+export function ManyBoards({ players, config }: OnePage) {
   const { report_boards } = DEFAULT_CONFIG.engineering.board_checks;
   const [report, setReport] = useState<BoardReport | 'measuring'>();
 
   const measure = (): void => {
     setReport('measuring');
     // Let the button say so before the page is busy.
-    setTimeout(() => setReport(reportOnBatch(generateBatch(config, report_boards), config)), 30);
+    setTimeout(() => setReport(reportOnBatch(generateBatch(players, config, report_boards), config)), 30);
   };
 
   return (

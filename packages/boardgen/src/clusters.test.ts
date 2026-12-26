@@ -1,19 +1,20 @@
-import { GAME_CONFIG } from '@digdug/config';
+import { ENGINEERING_CONFIG, GAME_CONFIG } from '@digdug/config';
 import { allHexes, colOf, createRng, type Grid, type HexId, neighbours, rowOf } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
 import { clusterColumns, type Clusters, growClusters } from './clusters.ts';
 import { scatter } from './scatter.ts';
 
-const SHARE = GAME_CONFIG.cluster_width_share;
+const { cluster_width_share: SHARE, cluster_size_max } = GAME_CONFIG;
+const { cluster_spacing } = ENGINEERING_CONFIG.boardgen;
 const GRID: Grid = { width: 10, height: 24, lowerColumns: 'even' };
 const hexes = allHexes(GRID);
 
 /** Clusters grown between nuggets, for a few seeds, with the rock hexes they were grown in. */
 const grown = ['a', 'b', 'c', 'd', 'e'].map((seed): { rocks: HexId[]; clusters: Clusters } => {
-  const gold = new Set(scatter(GRID, hexes, 3, 0, createRng(seed)));
+  const gold = new Set(scatter(GRID, hexes, 3, createRng(seed)));
   const rocks = hexes.filter((hex) => !gold.has(hex));
-  return { rocks, clusters: growClusters(GRID, rocks, SHARE, createRng(seed)) };
+  return { rocks, clusters: growClusters(GRID, rocks, GAME_CONFIG, cluster_spacing, createRng(seed)) };
 });
 
 const span = (values: readonly number[]): number => Math.max(...values) - Math.min(...values) + 1;
@@ -60,5 +61,16 @@ describe('growClusters', () => {
         expect(span(cluster.map((hex) => rowOf(GRID, hex)))).toBeLessThanOrEqual(max);
       }
     }
+  });
+
+  it('never grows a cluster past the largest size, and does reach it (Q46)', () => {
+    const sizes = grown.flatMap(({ clusters }) => clusters.hexes.map((cluster) => cluster.length));
+    expect(Math.max(...sizes)).toBe(cluster_size_max);
+  });
+
+  it('makes smaller clusters the closer they start', () => {
+    const count = (spacing: number): number =>
+      grown.reduce((sum, { rocks }) => sum + growClusters(GRID, rocks, GAME_CONFIG, spacing, createRng('a')).hexes.length, 0);
+    expect(count(2)).toBeGreaterThan(count(3));
   });
 });

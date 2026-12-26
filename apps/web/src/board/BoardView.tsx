@@ -6,8 +6,6 @@ import { fillOf, Nugget } from './textures.tsx';
 
 interface Props {
   readonly board: Board;
-  /** How tall hexes are drawn, 1 for regular ones. */
-  readonly shape: number;
   /** The hex that was tapped, and the hexes to outline with it. */
   readonly tapped?: { readonly hex: HexId; readonly group: readonly HexId[] } | undefined;
   readonly onTap?: (hex: HexId) => void;
@@ -18,8 +16,8 @@ interface Props {
  * The board as a drawing, as wide as the room it is given (docs/STACK.md says
  * why SVG). It draws and reports taps, and knows nothing of the game's rules.
  */
-export function BoardView({ board, shape, tapped, onTap, ref }: Props) {
-  const { width, height } = drawingSize(board, shape);
+export function BoardView({ board, tapped, onTap, ref }: Props) {
+  const { width, height } = drawingSize(board);
 
   const tap = (event: MouseEvent<SVGSVGElement>): void => {
     const hex = (event.target as SVGElement).dataset['hex'];
@@ -28,12 +26,12 @@ export function BoardView({ board, shape, tapped, onTap, ref }: Props) {
 
   return (
     <svg ref={ref} className="board-view" viewBox={`0 0 ${width} ${height}`} onClick={tap} role="img" aria-label="The board">
-      <Hexes board={board} shape={shape} />
+      <Hexes board={board} />
       {tapped && (
         <g className="tapped-hexes">
-          <path className="halo" d={outline(board, tapped.group, shape)} />
-          <path d={outline(board, tapped.group, shape)} />
-          <polygon points={hexPoints(board, tapped.hex, shape)} />
+          <path className="halo" d={outline(board, tapped.group)} />
+          <path d={outline(board, tapped.group)} />
+          <polygon points={hexPoints(board, tapped.hex)} />
         </g>
       )}
     </svg>
@@ -41,7 +39,7 @@ export function BoardView({ board, shape, tapped, onTap, ref }: Props) {
 }
 
 /** The hexes themselves. They stay as they are when only the tapped hex changes. */
-const Hexes = memo(function Hexes({ board, shape }: { readonly board: Board; readonly shape: number }) {
+const Hexes = memo(function Hexes({ board }: { readonly board: Board }) {
   return (
     <g className="hexes">
       {allHexes(board).map((hex) => {
@@ -49,7 +47,7 @@ const Hexes = memo(function Hexes({ board, shape }: { readonly board: Board; rea
         return (
           <polygon
             key={hex}
-            points={hexPoints(board, hex, shape)}
+            points={hexPoints(board, hex)}
             fill={fillOf(cell)}
             data-hex={hex}
             data-col={colOf(board, hex)}
@@ -62,7 +60,7 @@ const Hexes = memo(function Hexes({ board, shape }: { readonly board: Board; rea
         {allHexes(board)
           .filter((hex) => cellAt(board, hex) === NUGGET)
           .map((hex) => (
-            <Nugget key={hex} {...middleOf(board, hex, shape)} />
+            <Nugget key={hex} {...middleOf(board, hex)} />
           ))}
       </g>
     </g>

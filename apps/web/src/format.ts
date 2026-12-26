@@ -3,8 +3,7 @@ import { isNotDecided } from '@digdug/config';
 /** A value of the config, in words: what the code holds, not the GDD's wording. */
 export function inWords(value: unknown): string {
   if (isNotDecided(value)) {
-    const candidate = value.first_to_try === undefined ? '' : `, ${value.first_to_try} to try first`;
-    return `not decided yet (${value.question})${candidate}`;
+    return `not decided yet (${value.question})`;
   }
   if (Array.isArray(value)) return value.map(inWords).join(', ');
   if (typeof value === 'object' && value !== null) {

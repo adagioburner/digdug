@@ -5,12 +5,12 @@ import {
   ENGINEERING_CONFIG,
   GAME_CONFIG,
   GDD_ROWS,
-  isNotDecided,
   PLAY_CONFIG,
   read,
   ROCK_TYPES,
   withBoardgenKnobs,
   withGameValues,
+  withHeightsToTry,
 } from './index.ts';
 
 /** Every `{ min, max }` anywhere in the config, with where it is. */
@@ -60,12 +60,10 @@ describe('the numbers the code adds', () => {
 
   it('keeps every share between 0 and 1', () => {
     const shares = {
-      nugget_stray_chance: boardgen.nugget_stray_chance,
       layer_spread: boardgen.layer_spread,
       depth_band_share: board_checks.depth_band_share,
       mostly_share: board_checks.mostly_share,
       typical_share: board_checks.typical_share,
-      touching_share_max: board_checks.touching_share_max,
     };
     for (const [name, share] of Object.entries(shares)) {
       expect(share, name).toBeGreaterThan(0);
@@ -73,44 +71,44 @@ describe('the numbers the code adds', () => {
     }
   });
 
-  it('spaces nuggets within the distance Andrei gave (Q15)', () => {
-    const { min, max } = GAME_CONFIG.nugget_distance_average;
+  it('spaces nuggets within the distances Andrei gave (Q15, Q27)', () => {
     for (const spacing of [boardgen.nugget_spacing, ...board_page.nugget_spacing_candidates]) {
-      expect(spacing).toBeGreaterThanOrEqual(min);
-      expect(spacing).toBeLessThanOrEqual(max);
+      expect(spacing).toBeGreaterThanOrEqual(GAME_CONFIG.nugget_distance_min);
+      expect(spacing).toBeLessThanOrEqual(GAME_CONFIG.nugget_distance_average.max);
     }
   });
 
+  it('has a depth to try for every number of players, deeper for more (Q47)', () => {
+    const { min, max } = GAME_CONFIG.players;
+    const heights = Object.entries(board_page.heights_to_try);
+    expect(heights.map(([players]) => Number(players))).toEqual(Array.from({ length: max - min + 1 }, (_, i) => min + i));
+    const deep = heights.map(([, height]) => height);
+    expect([...new Set(deep)].sort((a, b) => a - b)).toEqual(deep);
+  });
+
   it.each([
-    ['width_candidates', board_page.width_candidates],
-    ['height_candidates', board_page.height_candidates],
     ['nugget_spacing_candidates', board_page.nugget_spacing_candidates],
     ['layer_spread_candidates', board_page.layer_spread_candidates],
   ])('offers %s in order, none twice', (_, candidates) => {
     expect([...new Set(candidates)].sort((a, b) => a - b)).toEqual(candidates);
   });
 
-  it('offers what the page and the generator start with', () => {
-    const width = GAME_CONFIG.board_width;
-    expect(isNotDecided(width) && width.first_to_try).toBe(10);
-    expect(board_page.width_candidates).toContain(10);
-    expect(board_page.height_candidates).toContain(board_page.height_start);
-    expect(board_page.hex_height_shares[0]).toBe(1);
+  it('offers what the generator starts with', () => {
     expect(board_page.nugget_spacing_candidates).toContain(boardgen.nugget_spacing);
     expect(board_page.layer_spread_candidates).toContain(boardgen.layer_spread);
   });
 });
 
-describe('withGameValues and withBoardgenKnobs', () => {
+describe('withGameValues, withBoardgenKnobs and withHeightsToTry', () => {
   it('tries a candidate in a copy, and leaves the config alone', () => {
     const before = JSON.stringify(DEFAULT_CONFIG);
-    const sized = withGameValues(DEFAULT_CONFIG, { board_width: 9, lower_columns: 'odd' });
+    const sized = withHeightsToTry(withGameValues(DEFAULT_CONFIG, { board_width: 9, lower_columns: 'odd' }));
     const tried = withBoardgenKnobs(sized, { nugget_spacing: 2 });
-    expect(read(tried.game, 'board_width')).toBe(9);
-    expect(read(tried.game, 'lower_columns')).toBe('odd');
+    expect(tried.game).toMatchObject({ board_width: 9, lower_columns: 'odd' });
+    expect(read(tried.game, 'board_height')).toEqual(ENGINEERING_CONFIG.board_page.heights_to_try);
     expect(tried.game.starting_money).toBe(GAME_CONFIG.starting_money);
     expect(tried.engineering.boardgen).toEqual({ ...ENGINEERING_CONFIG.boardgen, nugget_spacing: 2 });
     expect(JSON.stringify(DEFAULT_CONFIG)).toBe(before);
-    expect(() => read(DEFAULT_CONFIG.game, 'board_width')).toThrow();
+    expect(() => read(DEFAULT_CONFIG.game, 'board_height')).toThrow();
   });
 });

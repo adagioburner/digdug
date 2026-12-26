@@ -65,6 +65,8 @@ export interface BoardMeasure {
   /** Whether some cluster reaches from side to side. */
   readonly blocked: boolean;
   readonly nuggets: number;
+  /** Rows above the highest nugget; every row if there is no nugget. */
+  readonly rowsAboveNuggets: number;
   /** For each nugget, the steps to the nearest other; empty if there is no other. */
   readonly nearestNuggets: readonly number[];
   /** How many hexes of each rock each row has, from the top. */
@@ -89,6 +91,7 @@ export function measureBoard(board: Board): BoardMeasure {
     clusters,
     blocked: clusters.some((cluster) => reachesAcross(board, cluster)),
     nuggets: gold.length,
+    rowsAboveNuggets: Math.min(board.height, ...gold.map((hex) => rowOf(board, hex))),
     nearestNuggets: gold.flatMap((hex) => stepsToNearest(board, hex, gold) ?? []),
     rocksByRow,
     depthSums,
@@ -118,8 +121,6 @@ export interface Totals {
   readonly nearestNuggets: readonly number[];
   /** The average of those, or undefined if there are none. */
   readonly nearestAverage: number | undefined;
-  /** Nuggets that touch another. */
-  readonly touchingNuggets: number;
   /** Rock hexes in clusters that stand in each number of columns. */
   readonly rockByColumns: ReadonlyMap<number, number>;
   /** Rock hexes in clusters as wide as Andrei's aim (`cluster_width_share`). */
@@ -154,7 +155,6 @@ export function totals(measures: readonly BoardMeasure[], { cluster_width_share 
     rockHexes: sum(Object.values(rocks)),
     nearestNuggets,
     nearestAverage: nearestNuggets.length === 0 ? undefined : sum(nearestNuggets) / nearestNuggets.length,
-    touchingNuggets: nearestNuggets.filter((steps) => steps === 1).length,
     rockByColumns,
     rockInTypicalClusters: sum(typical.map(([, hexes]) => hexes)),
   };

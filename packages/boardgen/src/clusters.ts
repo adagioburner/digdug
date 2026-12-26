@@ -1,4 +1,4 @@
-import type { Range } from '@digdug/config';
+import type { GameConfig, Range } from '@digdug/config';
 import { colOf, type Grid, type HexId, neighbours, type Rng, rowOf } from '@digdug/core';
 
 import { scatter } from './scatter.ts';
@@ -27,16 +27,24 @@ interface Growing {
 
 /**
  * Splits every rock hex into clusters that each stand in a quarter to half of
- * the board's columns (GDD §2, Q15), or fewer where there was no room.
+ * the board's columns (GDD §2, Q15), or fewer where there was no room, and
+ * have no more hexes than a cluster may (Q46).
  *
- * Starting hexes are scattered, and the clusters then grow all at once: every
- * hex beside a cluster is a candidate for it, once for each side it touches it
- * on, and candidates are drawn at random until none is left. A cluster may not
- * grow wider than its limit, nor taller, or it would run down the board as a
- * vein. Hexes that no cluster could take each start a cluster of their own.
+ * Starting hexes are scattered `spacing` apart, and the clusters then grow all
+ * at once: every hex beside a cluster is a candidate for it, once for each side
+ * it touches it on, and candidates are drawn at random until none is left. A
+ * cluster may not grow wider than its limit, nor taller, or it would run down
+ * the board as a vein. Hexes that no cluster could take each start a cluster of
+ * their own.
  */
-export function growClusters(grid: Grid, rocks: readonly HexId[], share: Range, rng: Rng): Clusters {
-  const { min, max } = clusterColumns(grid.width, share);
+export function growClusters(
+  grid: Grid,
+  rocks: readonly HexId[],
+  { cluster_width_share, cluster_size_max }: Pick<GameConfig, 'cluster_width_share' | 'cluster_size_max'>,
+  spacing: number,
+  rng: Rng,
+): Clusters {
+  const { min, max } = clusterColumns(grid.width, cluster_width_share);
   const clusters: Growing[] = [];
   const of: (number | undefined)[] = Array.from({ length: grid.width * grid.height });
   const isRock = new Set(rocks);
@@ -72,6 +80,7 @@ export function growClusters(grid: Grid, rocks: readonly HexId[], share: Range, 
       if (of[hex] !== undefined) continue;
 
       const growing = clusters[cluster] as Growing;
+      if (growing.hexes.length === cluster_size_max) continue;
       const cols = widened(growing.cols, colOf(grid, hex));
       const rows = widened(growing.rows, rowOf(grid, hex));
       if (span(cols) > growing.limit || span(rows) > growing.limit) continue;
@@ -81,8 +90,7 @@ export function growClusters(grid: Grid, rocks: readonly HexId[], share: Range, 
     }
   };
 
-  const spacing = (grid.width * (share.min + share.max)) / 2;
-  for (const hex of scatter(grid, rocks, spacing, 0, rng.fork('starts'))) start(hex);
+  for (const hex of scatter(grid, rocks, spacing, rng.fork('starts'))) start(hex);
   grow();
   for (const hex of rng.fork('leftovers').shuffle(rocks)) {
     if (of[hex] !== undefined) continue;

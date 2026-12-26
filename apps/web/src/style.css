@@ -203,42 +203,10 @@ form details .choice:first-of-type {
   margin-top: 0;
 }
 
-/* The bars above and below the board reach the edges of the screen, and the
-   board almost does, as it will in the game: the width is chosen by how it
-   fits (Q13). */
+/* The bar below the board reaches the edges of the screen, and the board almost
+   does, as it will in the game. */
 .board {
   margin: 0 calc(-1 * var(--side));
-}
-
-/* Stays in sight at the top of the screen while the board is scrolled. */
-.width-bar {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin-bottom: 0.5rem;
-  padding: max(0.4rem, env(safe-area-inset-top)) var(--side) 0.5rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--page);
-}
-
-.width-bar .choice {
-  display: grid;
-  grid-template-columns: 6.25rem 1fr;
-  align-items: center;
-  margin: 0;
-}
-
-.width-bar .choice + .choice {
-  margin-top: 0.4rem;
-}
-
-/* A legend is only laid out like other boxes once it floats. */
-.width-bar legend {
-  float: left;
-}
-
-.width-bar .offered {
-  margin-top: 0;
 }
 
 .board-view {
@@ -362,10 +330,12 @@ th:first-child {
 }
 
 tbody th {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
   font-weight: 400;
+}
+
+tbody .swatch {
+  margin-right: 0.5rem;
+  vertical-align: middle;
 }
 
 td.none {

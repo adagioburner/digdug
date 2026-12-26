@@ -8,7 +8,7 @@ How the code is laid out, and what holds it together. The tools it is built with
 packages/
   config/     Every number of GDD §9, under Andrei's names. Depends on nothing.
   core/       The hex grid, the board, the state of a game, and the rules engine.
-  boardgen/   generateBoard(seed, config).
+  boardgen/   generateBoard(seed, players, config).
   ai/         The computer player.
   protocol/   The messages between a page and the server, as plain data.
   session/    Online: who may do what, and in what order. Setting up a game.
@@ -27,7 +27,7 @@ After phase 1, `config` is complete, `core` has the random number generator, the
 Each comes from the project's rules.
 
 1. **The rules of the game live in `core` and nowhere else.** The pages, the server, the computer player and the tools all import it. A page and the server disagreeing about a move is then a bug, never a difference of opinion.
-2. **Randomness and time are passed in.** Nothing in `packages/` calls the clock or the system's random numbers; a test scans the source to keep it so. A board comes from `(seed, config)`, and a game replays exactly from its seed, its actions and the market draws recorded with them.
+2. **Randomness and time are passed in.** Nothing in `packages/` calls the clock or the system's random numbers; a test scans the source to keep it so. A board comes from `(seed, players, config)`, and a game replays exactly from its seed, its actions and the market draws recorded with them.
 3. **Every design number is in `config`.** A number Andrei has not given has no default: reading it fails and names its question. Numbers that are only engineering (the generator's inner knobs, for one) are kept in a separate part, so what Andrei specified and what the code added cannot be confused.
 4. **Hosting sits behind adapters.** `session` imports no network, storage or timer. It reaches them through a few named ports, its tests run on in-memory ones, and Durable Objects are one set of adapters in `apps/server`.
 5. **The engine does not know who is the game master or who is a computer.** Authority belongs to `session`; the engine only plays actions.
@@ -44,7 +44,7 @@ Each comes from the project's rules.
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
-**A number that is not decided** is held as `{ not_decided: true, question: 'Q13' }`. `read(DEFAULT_CONFIG.game, 'board_width')` returns a number once there is one, and until then throws an error naming the question. The type of `board_width` does not let code use it as a number without `read`. To try a candidate, take a copy with it in place: `withGameValues(DEFAULT_CONFIG, { board_width: 9 })`. Four are waiting today: `board_width`, `board_height`, `lower_columns`, which is a choice and not a number, and `excavator_pictures`.
+**A number that is not decided** is held as `{ not_decided: true, question: 'Q47' }`. `read(DEFAULT_CONFIG.game, 'board_height')` returns the value once there is one, and until then throws an error naming the question. The type of `board_height` does not let code use it without `read`. To try a candidate, take a copy with it in place, with `withGameValues`. Two are waiting today: `board_height`, which is one depth for each number of players, and `excavator_pictures`. The board page, the commands and the tests all use `withHeightsToTry`, which puts the depths to look at (`heights_to_try` in `board_page`) in the place of `board_height`.
 
 **The config and the GDD cannot drift apart.** `GDD_ROWS` (`packages/config/src/gdd.ts`) holds the rows of §9 word for word, each with the values that carry it. A test in `tools/harness` reads `GDD.md` and fails when a row differs. So changing a number takes one pull request with three edits: the GDD, the value, and the row.
 
@@ -73,30 +73,32 @@ A hex touches the hexes two lines above and below it, and the four beside it on 
 
 ## `boardgen`: how a board is made
 
-`generateBoard(seed, config)` makes the board for a seed in three steps, each drawing from a stream of its own, so that a change to one step cannot move the others.
+`generateBoard(seed, players, config)` makes the board for a seed and a number of players, which sets its depth (Q47). So the same seed gives different boards for 2 players and for 3. There are three steps, each drawing from a stream of its own, so that a change to one step cannot move the others.
 
-1. **Nuggets** (`scatter.ts`). Every hex is tried once, in shuffled order, and becomes a nugget if every nugget already placed is `nugget_spacing` steps away. A spacing between two whole numbers is met by each nugget drawing one or the other. A small chance for each hex, `nugget_stray_chance`, of a nugget that ignores the spacing is what lets two touch (Q27).
-2. **Clusters** (`clusters.ts`). Starting hexes are scattered through the rock in the same way, and clusters then grow from all of them at once, one hex drawn at random at a time. Each draws the most columns it may stand in, from a quarter to half of the board's, and may be no taller than that either, so that clusters are round and not veins. Rock that no cluster could take starts small clusters of its own.
-3. **Rocks** (`rocks.ts`). Each rock has a home depth, spread evenly down the board in their order, and each cluster draws its rock by a bell curve, `layer_spread` wide, around the depth it lies at. No cluster takes the rock of one it touches, so clusters never merge into wider ones. They choose from the top down: chosen in any order, a late cluster near the top could find every rock of the top taken around it, and end up as slate.
+1. **Nuggets** (`scatter.ts`). Every hex below the first `nugget_free_rows` (Q45) is tried once, in shuffled order, and becomes a nugget if every nugget already placed is `nugget_spacing` steps away. A spacing between two whole numbers is met by each nugget drawing one or the other. It is never less than `nugget_distance_min`, 3 steps, the nearest two nuggets can be without some hex touching both (Q27).
+2. **Clusters** (`clusters.ts`). Starting hexes are scattered through the rock in the same way, `cluster_spacing` apart, and clusters then grow from all of them at once, one hex drawn at random at a time. Each draws the most columns it may stand in, from a quarter to half of the board's, and may be no taller than that either, so that clusters are round and not veins. It stops at `cluster_size_max` hexes (Q46). Rock that no cluster could take starts small clusters of its own.
+3. **Rocks** (`rocks.ts`). Each rock has a home depth, spread evenly down the board in their order, and each cluster draws its rock by a bell curve, `layer_spread` wide, around the depth it lies at. No cluster takes the rock of one it touches, so clusters never merge into larger ones. They choose from the top down: chosen in any order, a late cluster near the top could find every rock of the top taken around it, and end up as slate.
 
-The board is then checked against two hard rules, and made again from the seed's next stream if it breaks one: no cluster reaches from side to side, and there is rock and at least one nugget. With seven rocks no board has yet needed a second attempt. With only the first three, three boards in ten would: too few rocks to keep touching clusters apart.
+The board is then checked against the hard rules, and made again from the seed's next stream if it breaks one: there is a nugget, none is in the first rows, no two are too close together, no cluster is too large, and none reaches from side to side. The steps above keep all of them but for one case: a cluster surrounded by every rock there is has to take the rock of one it touches. With seven rocks that has not yet made a board break a rule.
 
-**The report** (`report.ts`) measures a batch of boards against Andrei's aims for them. How each aim is read is in GDD §2, marked `[INFERRED]`. The thresholds are the code's own, in `board_checks`, and are not Andrei's numbers: "the top" and "the bottom" are a quarter of the rows each; "mostly" is more than half; "typically" is at least half; "from time to time" is some nuggets but no more than a tenth. The tests hold every check at each width from 8 to 12, at the shallowest and the deepest board the page offers, with either columns lowered, 200 boards each.
+**The report** (`report.ts`) measures a batch of boards against Andrei's aims for them. How each aim is read is in GDD §2, marked `[INFERRED]`. The thresholds are the code's own, in `board_checks`, and are not Andrei's numbers: "the top" and "the bottom" are a quarter of the rows each; "mostly" is more than half; "typically" is at least half. The tests hold every check at each number of players, 200 boards each.
+
+**How the knobs were found.** `nugget_spacing` is the middle of Andrei's 2 to 4. `cluster_spacing` was tried from 2.5 to 4 over 200 boards each: all of them keep the aims, and the smaller it is, the fewer clusters end up at exactly the largest size and the fewer hexes are left on their own. At 2.5 a cluster has 5.6 hexes on average, one in twelve has the full 11, and 80% of the rock is still in clusters a quarter to half as wide as the board. `layer_spread` is from the phase's plan ([`plans/PHASE_1.md`](./plans/PHASE_1.md) §5.5). `heights_to_try` is 12 hexes a player, which gives each 12 to 13 nuggets (Q47).
 
 `golden/boards/` holds one board, and the report on 200.
 
 **From the command line,** Node runs the tools as they are:
 
 ```sh
-pnpm board kodami --height=24 --width=9 --lower=odd   # one board, as text
-pnpm board:batch --height=24                          # the report on 200 boards
+pnpm board kodami --players=4            # one board, as text
+pnpm board:batch --players=4             # the report on 200 boards
 ```
 
-The height has to be given, since nothing about it is decided; the others start from what is there to try first.
+Without `--players` it is 2. `--height=` tries another depth than the one in `heights_to_try`.
 
 ## `web`: the board page
 
-It draws any seed's board as SVG, with one element for each hex that says its column, its row and what it holds, and the choices about the board that are Andrei's to make by looking. The board is behind one component, `BoardView`, that draws and reports taps and knows nothing of the rules; the textures are in `textures.tsx`. Everything the page counts comes from `boardgen`. Its settings are in the address, so a board can be sent as a link.
+It draws any seed's board as SVG, with one element for each hex that says its column, its row and what it holds, for 2 to 6 players. The board is behind one component, `BoardView`, that draws and reports taps and knows nothing of the rules; the textures are in `textures.tsx`. Everything the page counts comes from `boardgen`. Its settings are in the address, so a board can be sent as a link.
 
 ## From a commit to a page
 

@@ -9,7 +9,8 @@ import type { ReactNode } from 'react';
  * Every rock has a pattern of its own as well as a colour. Sand, ice and
  * limestone are about equally light, so without colour it is the pattern that
  * tells them apart. The patterns are laid over the whole board and not hex by
- * hex, so a cluster reads as one body of rock.
+ * hex, so a cluster reads as one body of rock. None of them has level rows of
+ * pieces with shifted joints: that reads as brick, which Andrei ruled out (Q29).
  */
 interface Texture {
   readonly colour: string;
@@ -35,14 +36,14 @@ export const TEXTURES: Readonly<Record<RockType, Texture>> = {
       </g>
     ),
   },
-  // Short level dashes.
+  // Long soft waves.
   clay: {
     colour: '#c4683d',
-    tile: [18, 10],
+    tile: [20, 13],
     marks: (
-      <g strokeWidth="1.5" strokeLinecap="round">
-        <path d="M2 2.5h7M12 7.5h5" stroke="#873f20" />
-        <path d="M12.5 2.5h3M3 7.5h4" stroke="#e29a72" />
+      <g fill="none">
+        <path d="M-5 5.5Q0 0.5 5 3.5T15 3.5T25 3.5" stroke="#873f20" strokeWidth="1.5" />
+        <path d="M-5 12Q0 7 5 10T15 10T25 10" stroke="#e29a72" strokeWidth="1.3" />
       </g>
     ),
   },
@@ -57,11 +58,17 @@ export const TEXTURES: Readonly<Record<RockType, Texture>> = {
       </g>
     ),
   },
-  // Courses, like laid blocks.
+  // Fossil shells, lying every way.
   limestone: {
     colour: '#d3cdbd',
-    tile: [22, 14],
-    marks: <path d="M0 0.6H22M0 7.6H22M5 0.6V7.6M16 7.6V14.6" stroke="#8f8871" strokeWidth="1.1" fill="none" />,
+    tile: [25, 25],
+    marks: (
+      <g stroke="#857d64" strokeWidth="1.1" strokeLinecap="round" fill="none">
+        <path d="M3 7a4 4 0 0 1 8 0M5.2 7a1.8 1.8 0 0 1 3.6 0" />
+        <path d="M18 9a4 4 0 0 1 4.5 6.6M18.6 11.5a1.7 1.7 0 0 1 1.8 2.9" />
+        <path d="M13.5 18a4 4 0 0 1 -6.6 4.4M11.4 18.4a1.8 1.8 0 0 1 -2.9 2" />
+      </g>
+    ),
   },
   // Thin slanting layers, close together.
   slate: {
@@ -81,11 +88,19 @@ export const TEXTURES: Readonly<Record<RockType, Texture>> = {
       </>
     ),
   },
-  // Upright joints between columns.
+  // Three-armed cracks.
   basalt: {
     colour: '#2c2b32',
-    tile: [16, 26],
-    marks: <path d="M0.5 0V26M8.5 0V26M0.5 7H8.5M8.5 19H16.5" stroke="#686673" strokeWidth="1.1" fill="none" />,
+    tile: [24, 24],
+    marks: (
+      <path
+        d="M6 6L5.4 1.4M6 6L10.4 8.6M6 6L2 9M18 8L20.6 4M18 8L21.6 11M18 8L13.6 7M9 18L4.6 16.6M9 18L11.4 13.8M9 18L10.6 22.4M19.6 19L15.6 21.6M19.6 19L18.4 14.8M19.6 19L23 21.6"
+        stroke="#84818f"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        fill="none"
+      />
+    ),
   },
 };
 

@@ -1,6 +1,6 @@
 # Phase 1, in detail: the board
 
-Written on 2026-12-25 by Fable 5.2 at extra-high effort, before any code, as the project's rules ask. The coding follows it on Opus 5.6 at extra-high effort. What actually landed is written back into [`IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md) under phase 1, and where the two differ, that file is the true one.
+Written on 2026-12-25 by Fable 5.2 at extra-high effort, before any code, as the project's rules ask. The coding follows it on Opus 5.6 at extra-high effort. What actually landed is written back into [`IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md) under phase 1, and where the two differ, that file is the true one. That includes what Andrei changed on 2026-12-26 after seeing the first boards: the choices of width, hex shape and depth in this plan, and nuggets that touch, are gone.
 
 This plan decides no rule and no number of the game. Where Andrei's aims for the board had to be turned into something a test can count, the reading is listed in §3 and goes into [`GDD.md`](../../GDD.md) marked `[INFERRED]`, for him to strike. What the GDD does not say stays a question in [`OPEN_QUESTIONS.md`](../OPEN_QUESTIONS.md).
 
