@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { legalActions, whyIllegal } from './legal.ts';
 import { richest } from './state.ts';
-import { buy, digs, END_TURN, gameOn, marketOf, moneyOf, nuggetsStillThere, play } from './testing.ts';
+import { buy, digs, END_TURN, gameOn, moneyOf, nuggetsStillThere, play, pricesOf } from './testing.ts';
 
 /** GDD §7, statement by statement. */
 
@@ -70,7 +70,7 @@ describe(GDD_RULES.endsAtOnce, () => {
 
   it('drops no price after it', () => {
     const { state } = play(gameOn(LAST), digs(2, 1));
-    expect(marketOf(state).map(([, price]) => price)).toEqual([10, 10, 10, 10, 10]);
+    expect(pricesOf(state)).toEqual([10, 10, 10, 10, 10]);
   });
 });
 
@@ -105,7 +105,7 @@ describe(GDD_RULES.countOfPasses, () => {
 
   it('drops no price after the last of them', () => {
     const { state } = play(gameOn(LAST), END_TURN, END_TURN);
-    expect(marketOf(state).map(([, price]) => price)).toEqual([9, 9, 9, 9, 9]);
+    expect(pricesOf(state)).toEqual([9, 9, 9, 9, 9]);
   });
 });
 

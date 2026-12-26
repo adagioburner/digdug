@@ -2,9 +2,11 @@
 
 Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, as he changed it between 12:32 and 13:08 on seeing how long games last (Q48 to Q50), and the rule of 13:12 on which tool a dig takes (§4). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, with no screen to play them on yet. The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, as he changed it between 12:32 and 13:08 on seeing how long games last (Q48 to Q50), and the rule of 13:12 on which tool a dig takes (§4). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, and can be played by 2 to 6 people passing one device round (§11.6). The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
 Changed on 2026-12-26 at 05:55 UTC, at Andrei's word: a player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3 (§3, §9, Q13).
+
+Changed on 2026-12-26 at 14:11 UTC, in Andrei's answers on the first game screens (Q43, Q51 to Q59): a player can start their turn over until it ends (§4), and the tool that takes the place of one just bought is not shown until the next turn (§6). What the answers say of the screens themselves is in §11.2, §11.6 and §11.10.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -164,6 +166,10 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED chat, 2026-12-26] A tool is available when it clears the hex's rock and has not been used this turn. The next available player is the first one with such a tool, going round in turn order from the player whose turn it is. So a player cannot choose whom they pay.
 
+[SOURCE chat, 2026-12-26, Q51] Until their turn ends, a player can start it over: "let's make a 'start over' button that would let one redo the whole turn; otherwise actions are final".
+
+[INFERRED Q40, Q51] Everything the player did in the turn is undone, and the game is as it was when the turn began. A dig that collects the last nugget ends the game, and the turn with it, so that turn cannot be started over.
+
 ---
 
 ## 5. Gold Nuggets
@@ -182,7 +188,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 ## 6. The Market
 
-[SOURCE ¶5] There are always `market_size` tools available to purchase.
+[SOURCE ¶5] There are always `market_size` tools available to purchase. [INFERRED Q51] The spots of tools bought in the turn being played are the exception: they are empty until it ends.
 
 [SOURCE ¶5] A tool's price starts at 10 coins and drops by 1 each turn.
 
@@ -191,6 +197,10 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [INFERRED ¶5] A tool is therefore never sold at 0; the lowest price anyone pays is 1.
 
 [SOURCE ¶5] A player can purchase a tool on their turn for its current price. Its spot on the market is then substituted for a different random tool at 10.
+
+[SOURCE chat, 2026-12-26, Q51] The tool that takes the place of one just bought is not shown until the next turn: "Don't reveal the new tool on the market until the next turn".
+
+[INFERRED Q51] Until then its spot is empty, and nothing can be bought from it. So no more than the `market_size` tools on the market when a turn begins can be bought in it.
 
 [INFERRED ¶5] A player with fewer coins than the price cannot buy the tool.
 
@@ -301,7 +311,7 @@ The numbers of §11, carried over from AdventureGame (Q16) except the last. None
 | Length of a username | 3 to 20 letters, digits or underscores | Q16; AG Q48 |
 | Shortest password | 8 characters | Q16; AG Q48 |
 | Days a login lasts | 30 | Q16; AG Q48 |
-| Excavator pictures to choose from | not a number yet | Q30, Q43 |
+| Excavator pictures to choose from | 8 | Q30, Q43 |
 
 ---
 
@@ -373,13 +383,21 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG §6.1, AG Q48] [INFERRED Q30: the excavator picture for its figure] The picture is chosen with the name and can be changed until the start. One that someone else in the game holds cannot be taken.
 
-[OPEN Q43] How many excavator pictures there are, who draws them, and what happens when two seats want the same one. AdventureGame's answer to the last (AG Q49) counts on a picture always being free, with six figures for at most five seats.
+[SOURCE chat, 2026-12-26, Q43] There are eight pictures, so that one is always free: one excavator in eight colours, each with a marking of its own, drawn by Claude as first drafts for Andrei to judge. A picture that someone holds is greyed out for the others.
+
+[SOURCE chat, 2026-12-26, Q43; AG Q49] A person who wants a picture that a computer holds gets it, and the computer takes a free one. Of two people who ask to join with the same picture, the first to be accepted gets it, and the other picks again.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] A declined player is told and may ask again. Anyone can withdraw a request or leave before the start. The game master can cancel a game before it starts, which takes it off the list.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q49, AG Q56] When two people's actions cross, the one that reaches the server first counts and the others are told. Andrei there: "What conflict resolution happens by default doesn't matter as long as such races are properly detected and resolved and the players are notified and allowed to act on it."
 
 [SOURCE chat, 2026-12-25, Q35] Each player's starting tools are set on this screen too (§3).
+
+[SOURCE chat, 2026-12-26, Q53] No starting tool is chosen when the screen opens, and the game can start only once every seat has its two.
+
+[INFERRED Q16] The screen opens with 2 players, the fewest. A seat with no name typed is "Player 1", "Player 2" and so on, by its place.
+
+[INFERRED Q16] The next New game opens with the seats as they were last set: the names, the pictures and the "Shuffle seats" switch. The board is a new one, and no tools are chosen, since those were chosen for another board.
 
 ### 11.3 Accounts and the game list
 
@@ -471,6 +489,12 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] It needs no account.
 
+[SOURCE chat, 2026-12-26, Q57] There is no screen between two players' turns, since nothing is hidden (Q34). A notice names the next player.
+
+[SOURCE chat, 2026-12-26, Q59] One game is kept in each browser, and New game asks before it replaces one.
+
+[SOURCE chat, 2026-12-26, Q59] The market's tools are drawn from a seed made afresh for every game, so a board's seed fixes the board and not the market.
+
 ### 11.7 Computer players
 
 [SOURCE chat, 2026-12-25, Q16; AG §9] The computer player is implemented via MCTS (Monte Carlo tree search): it tries out moves by playing many games in its head.
@@ -507,7 +531,7 @@ Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug
 
 | In AdventureGame | Why it does not carry over | Here |
 |---|---|---|
-| Each player picks one of six figures, their piece on the map and their picture on screen, and no two players share one. Rules settle who gets a figure two players want. | Digdug has no pieces on the board (§3, Q3) and no such art. | Answered (Q30): an excavator picture each. How many, who draws them and clashes are [OPEN Q43]. |
+| Each player picks one of six figures, their piece on the map and their picture on screen, and no two players share one. Rules settle who gets a figure two players want. | Digdug has no pieces on the board (§3, Q3) and no such art. | Answered (Q30, Q43): an excavator picture each, of eight, and AdventureGame's rules for clashes (§11.2). |
 | The game master's "move on" plays the move the player had planned, or a rest if none. | Digdug has no planned move and no rest. | Answered (Q31): the computer makes the move. Details are [OPEN Q44]. |
 | Online, a player may plan their next move while others play; it is kept on the server and played in one click on their turn. | A Digdug turn is several digs and purchases, and the board and market change with every turn before it. | Answered (Q32): no planning out of turn. |
 | The computer's search weighs the 10 closest sites or a rest, imagines games in which each player heads for one of their closest sites, and scores them by the lead in gold. | All three are built on that game's map and stats. | [OPEN Q33] |
@@ -515,6 +539,24 @@ Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug
 | Later seats start with more stamina. | A rule of that game. Every Digdug player starts alike (§3, ¶4), and nothing else is decided. | Not a question. Andrei can say if later seats should get something. |
 | Games of 4 and 5 players get a larger map. | A rule of that game's map. Digdug's board has its own aims (Q13). | Not a question yet: whether one depth suits every number of players is asked when depths are measured. |
 | The Track button, the map following a walk, rings and edge markers for figures, fight notices, and the layout of player cards. | Screens of that game. | Not copied. |
+
+### 11.10 The play screen
+
+Andrei's answers of 2026-12-26 at 14:11 UTC on the first game screens, quoted in full in [section K of the register](./docs/OPEN_QUESTIONS.md#k-the-details-of-the-first-game-screens).
+
+[SOURCE chat, 2026-12-26, Q56] Everything on the play screen scrolls: "I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space". [INFERRED Q56] So nothing stays in place at the top or the bottom of the screen while the board moves.
+
+[INFERRED Q51] Tapping a hex shows whose tool would dig it and what that costs, or why it cannot be dug. A Dig button beside it then digs it. Buying works the same way: a tap on a market tool, then Buy.
+
+[SOURCE chat, 2026-12-26, Q51] A "Start over" button takes back the whole turn (§4).
+
+[SOURCE chat, 2026-12-26, Q55] A row of the seven rocks says what a dig of each costs the player on turn right now: nothing with a tool of their own, 1 coin with someone else's, or not possible this turn. Empty hexes are dark. Once a turn has a dig, the hexes it can go on to are outlined.
+
+[SOURCE chat, 2026-12-26, Q54] Ending a turn asks first only when nothing was done in it, since that is a pass. The question says so, and says when the pass would end the game.
+
+[SOURCE chat, 2026-12-26, Q52] The turn log opens from a button, the newest turn first. It has every dig, with whose tool and what was paid, every nugget, every purchase, every tool that came onto the market, every market tool that reached 0, and everyone's money after the turn. [INFERRED Q51] What was taken back by starting a turn over is not in it.
+
+[SOURCE chat, 2026-12-26, Q58] The end of the game shows a card with the winner or the shared win, why the game ended, everyone's money, and how many turns it took. The board and the turn log can still be read behind it.
 
 ---
 

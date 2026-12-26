@@ -32,31 +32,37 @@ export function RockRow({ costs, over, chosen, onChoose }: RockRowProps) {
 }
 
 interface MarketRowProps {
-  readonly offers: readonly Offer[];
+  readonly offers: readonly (Offer | null)[];
   readonly over: boolean;
   readonly chosen: number | null;
   readonly onChoose: (spot: number) => void;
 }
 
-/** The tools for sale (GDD §6). */
+/** The tools for sale (GDD §6). The spot of one bought this turn is empty until the next turn (Q51). */
 export function MarketRow({ offers, over, chosen, onChoose }: MarketRowProps) {
   return (
     <div className="market" role="group" aria-label="The market">
-      {offers.map(({ spot, rock, price, refusal }) => (
-        <button
-          key={spot}
-          type="button"
-          className={refusal === null ? undefined : 'cannot'}
-          aria-pressed={spot === chosen}
-          aria-label={`${rock} tool, ${coins(price)}`}
-          disabled={over}
-          onClick={() => onChoose(spot)}
-        >
-          <Swatch cell={rock} />
-          <span className="price">{price}</span>
-          <span className="rock">{rock}</span>
-        </button>
-      ))}
+      {offers.map((offer, spot) =>
+        offer === null ? (
+          <p key={spot} className="sold">
+            bought
+          </p>
+        ) : (
+          <button
+            key={spot}
+            type="button"
+            className={offer.refusal === null ? undefined : 'cannot'}
+            aria-pressed={spot === chosen}
+            aria-label={`${offer.rock} tool, ${coins(offer.price)}`}
+            disabled={over}
+            onClick={() => onChoose(spot)}
+          >
+            <Swatch cell={offer.rock} />
+            <span className="rock">{offer.rock}</span>
+            <span className="price">{offer.price}</span>
+          </button>
+        ),
+      )}
     </div>
   );
 }

@@ -231,7 +231,7 @@ export const GDD_ROWS: readonly GddRow[] = [
   {
     part: 'play',
     parameter: 'Excavator pictures to choose from',
-    value: 'not a number yet',
+    value: '8',
     source: 'Q30, Q43',
     keys: ['excavator_pictures'],
   },

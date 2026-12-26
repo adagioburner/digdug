@@ -93,7 +93,7 @@ export interface PlayConfig {
   /** Days a login lasts. */
   readonly login_days: number;
   /** Excavator pictures to choose from. */
-  readonly excavator_pictures: Setting<number>;
+  readonly excavator_pictures: number;
 }
 
 /** The board generator's knobs. */

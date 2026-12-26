@@ -42,7 +42,8 @@ function linesOf(events: readonly GameEvent[], seats: readonly SeatInfo[]): stri
   const goOn = (words: string): void => {
     lines.push(`${lines.pop() ?? ''}${words}`);
   };
-  for (const event of events) {
+  for (const [i, event] of events.entries()) {
+    const before = events[i - 1]?.type;
     switch (event.type) {
       case 'dug':
         lines.push(`Dug ${event.rock} with ${event.owner === event.seat ? 'their own tool' : `${nameOf(seats, event.owner)}'s tool`}`);
@@ -63,7 +64,8 @@ function linesOf(events: readonly GameEvent[], seats: readonly SeatInfo[]): stri
         lines.push(`The ${event.rock} tool on the market reached 0`);
         break;
       case 'toolArrived':
-        goOn(`. ${capital(aTool(event.rock))} came onto the market at ${event.price}`);
+        if (before === 'toolWithdrawn') goOn(`. ${capital(aTool(event.rock))} came onto the market at ${event.price}`);
+        else lines.push(`${capital(aTool(event.rock))} came onto the market at ${event.price}, for one bought`);
         break;
       case 'turnEnded':
         if (event.passed) lines.push('Passed');

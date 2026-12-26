@@ -21,7 +21,7 @@ describe('hotseatGame', () => {
       const { start, steps, state } = game.view();
       expect(state.result).not.toBeNull();
       const { rules, board, tools } = game.start;
-      const setup = { rules, board, tools, market: start.market.map(({ rock }) => rock) };
+      const setup = { rules, board, tools, market: start.market.flatMap((offer) => offer?.rock ?? []) };
       expect(replay(setup, steps).state).toEqual(state);
     }
   });
@@ -33,7 +33,7 @@ describe('hotseatGame', () => {
     for (const { action } of game.view().steps) again.act(action);
     expect(again.view()).toEqual(game.view());
 
-    const market = (marketSeed: string) => hotseatGame({ ...game.start, marketSeed }).view().state.market.map(({ rock }) => rock);
+    const market = (marketSeed: string) => hotseatGame({ ...game.start, marketSeed }).view().state.market.map((offer) => offer?.rock);
     expect(new Set(['a', 'b', 'c', 'd'].map((seed) => market(seed).join())).size).toBeGreaterThan(1);
   });
 
@@ -46,6 +46,34 @@ describe('hotseatGame', () => {
     expect(game.view()).toBe(before);
     for (const each of [game, other]) each.act({ type: 'buy', spot: 0, discard: null });
     expect(game.view()).toEqual(other.view());
+  });
+
+  it('starts a turn over, with the same market to come as if it had not been begun (Q51)', () => {
+    const tools = [['sand', 'clay'], ['sand', 'ice']] as const;
+    const [game, other] = [gameOnBoard(BOARD, tools), gameOnBoard(BOARD, tools)];
+    expect(() => game.startOver()).toThrow('there is nothing to start over');
+    for (const action of [{ type: 'dig', hex: 0 }, { type: 'buy', spot: 1, discard: null }] as const) game.act(action);
+    game.startOver();
+    expect(game.view()).toEqual({ start: game.view().start, steps: [], state: game.view().start });
+
+    // Ann ends a turn, and Ben starts his over: hers stays.
+    for (const each of [game, other]) for (const action of [{ type: 'dig', hex: 0 }, { type: 'endTurn' }] as const) each.act(action);
+    game.act({ type: 'buy', spot: 0, discard: null });
+    game.startOver();
+    expect(game.view()).toEqual(other.view());
+
+    // What comes onto the market is the same, whatever was tried and taken back.
+    for (const each of [game, other]) {
+      each.act({ type: 'buy', spot: 4, discard: null });
+      each.act({ type: 'endTurn' });
+    }
+    expect(game.view()).toEqual(other.view());
+  });
+
+  it('does not start over what a turn that is over did, nor a game that is', () => {
+    const game = gameFrom('over', 2);
+    playAtRandom(game, 'a');
+    expect(() => game.startOver()).toThrow('there is nothing to start over');
   });
 
   it('tells its listeners of each change once, until they stop listening', () => {

@@ -70,10 +70,13 @@ export interface Offer {
   readonly refusal: Refusal | null;
 }
 
-export function offers(state: GameState): Offer[] {
+/** One for each spot of the market, and null where a tool was bought this turn: the next one is not shown yet (Q51). */
+export function offers(state: GameState): (Offer | null)[] {
   const places = playerOnTurn(state).tools.keys();
   const discards = [null, ...places];
-  return state.market.map(({ rock, price }, spot) => {
+  return state.market.map((offer, spot) => {
+    if (offer === null) return null;
+    const { rock, price } = offer;
     const every = discards.map((discard): Buy => ({ type: 'buy', spot, discard }));
     const purchases = every.filter((purchase) => whyIllegal(state, purchase) === null);
     const refusal = purchases.length > 0 ? null : whyIllegal(state, { type: 'buy', spot, discard: null });
@@ -90,7 +93,7 @@ export function offered(state: GameState): Action[] {
   });
   return [
     ...digs.map((hex): Action => ({ type: 'dig', hex })),
-    ...offers(state).flatMap(({ purchases }) => purchases),
+    ...offers(state).flatMap((offer) => offer?.purchases ?? []),
     { type: 'endTurn' },
   ];
 }

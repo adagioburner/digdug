@@ -18,6 +18,7 @@ export type Refusal =
   | 'every tool for this rock was already used this turn'
   | 'too few coins for the fee'
   | 'there is no such spot on the market'
+  | 'the tool there was bought this turn'
   | 'no more tools can be bought this turn'
   | 'too few coins for the price'
   | 'the excavator is full, so a tool has to go first'
@@ -93,6 +94,7 @@ function whyNoPurchase(state: GameState, { spot, discard }: Buy): Refusal | null
   const { money, tools } = playerOnTurn(state);
   const offer = state.market[spot];
   if (offer === undefined) return 'there is no such spot on the market';
+  if (offer === null) return 'the tool there was bought this turn';
   if (purchases_per_turn_max !== 'no limit' && state.turn.bought >= purchases_per_turn_max) {
     return 'no more tools can be bought this turn';
   }

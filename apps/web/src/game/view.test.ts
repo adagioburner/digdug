@@ -78,11 +78,17 @@ describe('rockCosts', () => {
 describe('offers', () => {
   it('asks for a tool to get rid of only when the excavator is full', () => {
     const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
-    expect(offers(game.view().state).map(({ purchases }) => purchases.map(({ discard }) => discard))).toEqual(new Array(5).fill([null]));
+    expect(offers(game.view().state).map((offer) => offer?.purchases.map(({ discard }) => discard))).toEqual(new Array(5).fill([null]));
     // 2 tools and 3 more fill it; that is 30 of the 50 coins.
     for (let i = 0; i < 3; i++) game.act({ type: 'buy', spot: i, discard: null });
     expect(offers(game.view().state)[4]?.purchases.map(({ discard }) => discard)).toEqual([0, 1, 2, 3, 4]);
-    for (let i = 0; i < 2; i++) game.act({ type: 'buy', spot: i, discard: 0 });
+  });
+
+  it('has nothing at the spot of a tool bought this turn, and says when the coins are too few', () => {
+    const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
+    for (let i = 0; i < 5; i++) game.act({ type: 'buy', spot: i, discard: i < 3 ? null : 0 });
+    expect(offers(game.view().state)).toEqual([null, null, null, null, null]);
+    for (let turns = 0; turns < 2; turns++) game.act({ type: 'endTurn' });
     expect(offers(game.view().state)[4]).toMatchObject({ purchases: [], refusal: 'too few coins for the price' });
   });
 });

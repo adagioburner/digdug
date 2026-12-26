@@ -3,9 +3,11 @@ import {
   type Action,
   applyAction,
   type Board,
+  canStartOver,
   createGame,
   drawsNeeded,
   drawTools,
+  endedTurns,
   IllegalAction,
   marketStream,
   type Rules,
@@ -42,6 +44,10 @@ export function hotseatGame(start: HotseatStart): HotseatGame {
   const first = createGame({ rules, board, tools, market: drawTools(draws, rules, rules.market_size) });
   const listeners = new Set<() => void>();
   let view: GameView = { start: first, steps: [], state: first };
+  const change = (next: GameView): void => {
+    view = next;
+    for (const listener of [...listeners]) listener();
+  };
 
   const act = (action: Action): void => {
     const before = view.state;
@@ -50,8 +56,14 @@ export function hotseatGame(start: HotseatStart): HotseatGame {
     if (refusal !== null) throw new IllegalAction(refusal);
     const drawn = drawTools(draws, rules, drawsNeeded(before, action));
     const outcome = applyAction(before, action, drawn);
-    view = { ...view, steps: [...view.steps, { action, draws: drawn, ...outcome }], state: outcome.state };
-    for (const listener of [...listeners]) listener();
+    change({ ...view, steps: [...view.steps, { action, draws: drawn, ...outcome }], state: outcome.state });
+  };
+
+  // The market is drawn from only as a turn ends, so its stream is still where this turn found it.
+  const startOver = (): void => {
+    if (!canStartOver(view.state)) throw new RangeError('there is nothing to start over');
+    const steps = endedTurns(view.steps);
+    change({ ...view, steps, state: steps.at(-1)?.state ?? view.start });
   };
 
   return {
@@ -62,6 +74,7 @@ export function hotseatGame(start: HotseatStart): HotseatGame {
     localSeats: new Set(seats.keys()),
     view: () => view,
     act,
+    startOver,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

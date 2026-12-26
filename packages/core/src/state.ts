@@ -51,8 +51,6 @@ export interface Player {
 export interface MarketTool {
   readonly rock: RockType;
   readonly price: number;
-  /** It came in place of one bought this turn, so its price does not drop at the end of it (Q38). */
-  readonly arrivedThisTurn: boolean;
 }
 
 /** What has been done in the turn now being played. */
@@ -80,8 +78,8 @@ export interface GameState {
   readonly empty: readonly boolean[];
   /** In turn order. */
   readonly players: readonly Player[];
-  /** One tool for each spot of the market. */
-  readonly market: readonly MarketTool[];
+  /** One tool for each spot of the market, and null where one was bought this turn: the next comes as the turn ends (Q51). */
+  readonly market: readonly (MarketTool | null)[];
   /** Whose turn it is. */
   readonly onTurn: Seat;
   readonly turn: Turn;
@@ -128,7 +126,7 @@ export function createGame({ rules, board, tools, market }: GameSetup): GameStat
       money: rules.starting_money,
       tools: own.map((rock) => ({ rock, used: false })),
     })),
-    market: market.map((rock) => ({ rock, price: rules.market_starting_price, arrivedThisTurn: false })),
+    market: market.map((rock) => ({ rock, price: rules.market_starting_price })),
     onTurn: 0,
     turn: { number: 1, cleared: [], bought: 0 },
     passesInARow: 0,

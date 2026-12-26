@@ -55,6 +55,10 @@ describe('withPicture', () => {
     expect(withPicture(setup, 1, PICTURES[1])).toBe(setup);
   });
 
+  it('has as many pictures as the GDD says (Q43)', () => {
+    expect(PICTURES).toHaveLength(DEFAULT_CONFIG.play.excavator_pictures);
+  });
+
   it('always has a free picture to change to, with every seat taken (Q43)', () => {
     expect(PICTURES.length).toBeGreaterThan(LIMITS.players.max);
   });

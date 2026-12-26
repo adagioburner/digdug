@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 interface ImportMetaEnv {
   /** The commit the page was built from. The deploy workflow sets it. */
   readonly VITE_BUILD_COMMIT?: string;

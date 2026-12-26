@@ -14,7 +14,7 @@ export interface PlayedStep extends Step {
   readonly state: GameState;
 }
 
-/** A game so far. It is never changed, only replaced by the next one. */
+/** A game so far. It is never changed, only replaced by the next one. A turn that was started over leaves nothing in it. */
 export interface GameView {
   /** The game before its first turn. */
   readonly start: GameState;
@@ -41,6 +41,8 @@ export interface PlaySource {
   readonly view: () => GameView;
   /** Plays an action of the player on turn. It throws `IllegalAction` if the rules refuse it. */
   readonly act: (action: Action) => void;
+  /** Goes back to the start of the turn being played, as if nothing had been done in it (Q51). */
+  readonly startOver: () => void;
   /** Calls `listener` after every change, until the function it returns is called. */
   readonly subscribe: (listener: () => void) => () => void;
 }

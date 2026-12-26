@@ -1,12 +1,12 @@
-import { GDD_RULES, type RuleName } from '@digdug/config';
+import { GDD_RULES } from '@digdug/config';
 import { describe, expect, it } from 'vitest';
 
 import { listRepoFiles, readRepoFile } from './repo.ts';
 
-/** Statements of GDD §3 to §7 that nothing in the rules engine could test, and why. */
-const NOT_FOR_THE_ENGINE: Partial<Record<RuleName, string>> = {
-  startingToolsOnSetupScreen: 'It is about the setup screen of phase 3. The engine takes the tools as they were chosen.',
-};
+/** The tests of the statements: the rules engine's, and those of the one that is about the setup screen. */
+const RULES_TESTS = ['packages/core/src/rules.*.test.ts', 'apps/web/src/setup/rules.*.test.tsx'];
+
+const rulesTests = (): string[] => RULES_TESTS.flatMap(listRepoFiles);
 
 /** The tagged paragraphs of GDD §3 to §7, in order. */
 function statements(gdd: string): string[] {
@@ -22,17 +22,17 @@ describe('GDD §3 to §7', () => {
     expect(statements(readRepoFile('GDD.md'))).toEqual(Object.values(GDD_RULES));
   });
 
-  it('has a test for every statement, but for those the engine cannot test', () => {
-    const files = listRepoFiles('packages/core/src/rules.*.test.ts');
-    expect(files).toHaveLength(5);
+  it('has a test for every statement', () => {
+    const files = rulesTests();
+    expect(files).toHaveLength(6);
     const tested = files.flatMap((file) => [...readRepoFile(file).matchAll(/^describe\(GDD_RULES\.(\w+), /gm)].map(([, name]) => name));
     expect(new Set(tested).size).toBe(tested.length);
-    expect([...tested, ...Object.keys(NOT_FOR_THE_ENGINE)].sort()).toEqual(Object.keys(GDD_RULES).sort());
+    expect([...tested].sort()).toEqual(Object.keys(GDD_RULES).sort());
   });
 
   it('has its tests in the order of the GDD, section by section', () => {
     const order = Object.keys(GDD_RULES);
-    for (const file of listRepoFiles('packages/core/src/rules.*.test.ts')) {
+    for (const file of rulesTests()) {
       const names = [...readRepoFile(file).matchAll(/^describe\(GDD_RULES\.(\w+), /gm)].map(([, name]) => order.indexOf(name as string));
       expect(names, file).toEqual([...names].sort((a, b) => a - b));
     }

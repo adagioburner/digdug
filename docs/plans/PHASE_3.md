@@ -41,6 +41,8 @@ From `IMPLEMENTATION_PLAN.md`, phase 3: a whole game on one device, 2 to 6 peopl
 
 `IMPLEMENTATION_PLAN.md` §2: a phase that builds screens opens with a details page, and nothing is drawn before it is put to Andrei. These are in the register as Q43 and Q51 to Q59. "Recommended" is what this plan is written to.
 
+Andrei answered on 2026-12-26 at 14:11 UTC: as recommended, but for Q51 (a "Start over" button for the whole turn, and a bought tool's place on the market stays empty until the next turn) and Q56 (everything scrolls). The register has the answers word for word, and `IMPLEMENTATION_PLAN.md` says under "What actually landed" what that changed. The rest of this plan is as it was written.
+
 | | Question | Recommended | If he answers otherwise |
 |---|---|---|---|
 | Q43 | How many excavator pictures, who draws them, and who gets one that two seats want | Eight, drawn by Claude as first drafts for him to judge: one machine in eight colours, each with a marking of its own. A picture someone holds is greyed out for the others. The clashes that only come up with computers and online are AdventureGame's (its Q49). | His own art goes into `apps/web/src/art/` in place of the drawings. Another number is one row of the config. |

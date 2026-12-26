@@ -4,15 +4,15 @@ computer player (docs/ARCHITECTURE.md).
 Andrei's aim is about 25 turns with 2 players, up to about 40 with 6 (Q49).
 
 players     board   turns   10th to 90th   rounds   all passed   left then   nuggets a turn   tools bought   coins, first   and last
-      2   30 deep    25.1       22 to 30     12.8           7%        15.6             1.21            3.8            114        101
-      3   40 deep    29.0       25 to 34     10.0           7%        17.6             1.41            2.9            115         96
-      4   50 deep    32.7       28 to 37      8.5           3%         1.0             1.62            2.4            119         93
-      5   60 deep    34.8       29 to 41      7.4           5%        19.2             1.79            2.0            120         89
-      6   70 deep    37.9       32 to 45      6.8           0%           -             1.97            1.7            124         89
+      2   30 deep    25.3       22 to 30     12.9           7%        15.7             1.20            3.7            113        102
+      3   40 deep    29.3       24 to 34     10.1           5%        24.2             1.40            2.9            114         96
+      4   50 deep    33.2       28 to 38      8.7           3%         1.0             1.59            2.4            119         93
+      5   60 deep    35.4       29 to 42      7.5           6%        16.2             1.76            2.0            119         90
+      6   70 deep    38.0       32 to 45      6.8           0%           -             1.96            1.7            125         89
 
 Games won by each seat, from the first to play, a shared win counting for each winner:
-  2 players: 56%, 46%
-  3 players: 47%, 32%, 26%
-  4 players: 30%, 29%, 22%, 22%
-  5 players: 19%, 24%, 27%, 23%, 12%
-  6 players: 26%, 21%, 24%, 14%, 8%, 10%
+  2 players: 58%, 45%
+  3 players: 45%, 32%, 27%
+  4 players: 38%, 29%, 18%, 21%
+  5 players: 15%, 29%, 27%, 20%, 15%
+  6 players: 24%, 26%, 23%, 12%, 8%, 8%

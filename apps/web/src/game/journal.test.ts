@@ -38,20 +38,32 @@ describe('journal', () => {
     expect(logOf(game)[1]).toMatchObject({ turn: 2, round: 1, seat: 1, lines: [], money: null });
   });
 
-  it('tells a purchase with the tool that came in its place, one got rid of, and a pass', () => {
+  it('tells a purchase, one got rid of, a pass, and at the end of the turn what came in place of each tool bought', () => {
     const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']], 'm');
-    const rocks = () => game.view().state.market.map(({ rock }) => rock);
-    const [first] = rocks();
-    game.act({ type: 'buy', spot: 0, discard: null });
-    const [second] = rocks();
-    for (let i = 1; i < 3; i++) game.act({ type: 'buy', spot: i, discard: null });
-    game.act({ type: 'buy', spot: 0, discard: 0 });
+    const rocks = () => game.view().state.market.map((offer) => offer?.rock);
+    const sold = rocks();
+    for (let i = 0; i < 3; i++) game.act({ type: 'buy', spot: i, discard: null });
+    game.act({ type: 'buy', spot: 3, discard: 0 });
+    // Nothing is said of the market while the turn goes on, since nothing is shown of it (Q51).
+    expect(logOf(game)[0]?.lines).toHaveLength(5);
     game.act({ type: 'endTurn' });
+    const came = rocks();
     game.act({ type: 'endTurn' });
     const [turn, pass] = logOf(game);
-    expect(turn?.lines[0]).toMatch(new RegExp(`^Bought the ${first} tool for 10 coins\\. An? ${second} tool came onto the market at 10\\.$`));
-    expect(turn?.lines.slice(3)).toEqual(['Got rid of a sand tool.', expect.stringMatching(`^Bought the ${second} tool for 10 coins\\.`)]);
+    expect(turn?.lines).toEqual([
+      ...[0, 1, 2].map((i) => `Bought the ${sold[i]} tool for 10 coins.`),
+      'Got rid of a sand tool.',
+      `Bought the ${sold[3]} tool for 10 coins.`,
+      ...[0, 1, 2, 3].map((i) => expect.stringMatching(new RegExp(`^An? ${came[i]} tool came onto the market at 10, for one bought\\.$`))),
+    ]);
     expect(pass).toMatchObject({ seat: 1, lines: ['Passed.'], money: [10, 50] });
+  });
+
+  it('leaves out a turn that was started over', () => {
+    const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
+    game.act({ type: 'dig', hex: 0 });
+    game.startOver();
+    expect(logOf(game)[0]?.lines).toEqual([]);
   });
 
   it('tells of a market tool that reached 0, with the turn it did so at the end of', () => {

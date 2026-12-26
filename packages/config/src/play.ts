@@ -15,5 +15,5 @@ export const PLAY_CONFIG: PlayConfig = {
   username_length: { min: 3, max: 20 },
   password_min_length: 8,
   login_days: 30,
-  excavator_pictures: { not_decided: true, question: 'Q43' },
+  excavator_pictures: 8,
 };

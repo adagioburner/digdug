@@ -1,25 +1,15 @@
 import type { GameState, Seat } from '@digdug/core';
-import { type CSSProperties, useEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
 
 import { Excavator, LIVERIES } from '../art/excavators.tsx';
 import { Swatch } from '../board/Swatch.tsx';
 import type { SeatInfo } from '../game/source.ts';
 import { coins, nameOf } from '../game/words.ts';
 
-/** Everyone's money and tools, open to all (Q34), in one row that slides to the player on turn (Q56). */
+/** Everyone's money and tools, open to all (Q34), in full: they scroll away with the page (Q56). */
 export function PlayerCards({ state, seats }: { readonly state: GameState; readonly seats: readonly SeatInfo[] }) {
-  const row = useRef<HTMLOListElement>(null);
-  const { onTurn } = state;
-  useEffect(() => {
-    const card = row.current?.children[onTurn];
-    if (!(card instanceof HTMLElement) || row.current === null) return;
-    // Only the row moves: `scrollIntoView` could move the page, and the board with it.
-    const middle = card.offsetLeft - (row.current.clientWidth - card.offsetWidth) / 2;
-    row.current.scrollTo({ left: middle, behavior: 'smooth' });
-  }, [onTurn]);
-
   return (
-    <ol className="cards" ref={row}>
+    <ol className="cards">
       {state.players.map((_, seat) => (
         <PlayerCard key={seat} seat={seat} state={state} seats={seats} />
       ))}
@@ -35,7 +25,7 @@ function PlayerCard({ seat, state, seats }: { readonly seat: Seat; readonly stat
   const style = { '--livery': LIVERIES[info.picture].colour } as CSSProperties;
   return (
     <li className={playing ? 'card on-turn' : 'card'} style={style} data-seat={seat} aria-current={playing ? 'true' : undefined}>
-      <Excavator picture={info.picture} width={36} />
+      <Excavator picture={info.picture} width={52} />
       <span className="name">{nameOf(seats, seat)}</span>
       <span className="money" aria-label={coins(player.money)}>
         {player.money}

@@ -28,6 +28,19 @@ describe('a game kept in the browser', () => {
     expect(resume(store)?.view().state.result).toEqual(game.view().state.result);
   });
 
+  it('is kept without a turn that was started over, which can still be done after a reload (Q51)', () => {
+    const store = memoryStore();
+    const game = gameFrom('kept', 2);
+    keepAsItGoes(store, game);
+    game.act({ type: 'buy', spot: 0, discard: null });
+    const back = resume(store);
+    expect(back?.view().state.turn.bought).toBe(1);
+    game.startOver();
+    back?.startOver();
+    expect(resume(store)?.view()).toEqual(game.view());
+    expect(back?.view()).toEqual(game.view());
+  });
+
   it('is one for each browser: another takes its place, and New game forgets it', () => {
     const store = memoryStore();
     keepAsItGoes(store, gameFrom('first', 2))();

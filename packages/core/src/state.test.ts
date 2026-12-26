@@ -53,7 +53,7 @@ describe('createGame', () => {
         { money: 50, tools: [{ rock: 'sand', used: false }, { rock: 'clay', used: false }] },
         { money: 50, tools: [{ rock: 'ice', used: false }, { rock: 'basalt', used: false }] },
       ],
-      market: SETUP.market.map((rock) => ({ rock, price: 10, arrivedThisTurn: false })),
+      market: SETUP.market.map((rock) => ({ rock, price: 10 })),
       onTurn: 0,
       turn: { number: 1, cleared: [], bought: 0 },
       passesInARow: 0,
