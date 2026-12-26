@@ -29,9 +29,9 @@ function act(state: GameState): Action {
   return standInAction(state, knobs);
 }
 
-/** The dig of a hex, by column and row from 1, with a tool named by its owner and place. */
-function dig(state: GameState, col: number, row: number, owner: number, tool: number): Action {
-  return { type: 'dig', hex: hexId(state.board, col - 1, row - 1), owner, tool };
+/** The dig of a hex, by column and row from 1. */
+function dig(state: GameState, col: number, row: number): Action {
+  return { type: 'dig', hex: hexId(state.board, col - 1, row - 1) };
 }
 
 describe('a stand-in with a nugget in reach', () => {
@@ -53,17 +53,17 @@ gr    gr    Au
 
   it('takes the way that costs least, though it is longer', () => {
     const state = game(board, [['sand', 'sand'], ['slate']]);
-    expect(act(state)).toEqual(dig(state, 1, 1, 0, 0));
+    expect(act(state)).toEqual(dig(state, 1, 1));
   });
 
   it('takes the shortest of those that cost the same', () => {
     const state = game(board, [['sand', 'sand', 'slate'], []]);
-    expect(act(state)).toEqual(dig(state, 2, 1, 0, 2));
+    expect(act(state)).toEqual(dig(state, 2, 1));
   });
 
   it('uses someone else’s tool for the fee rather than buy one for more', () => {
     const state = game(board, [['basalt'], ['slate']], [['slate', 3]]);
-    expect(act(state)).toEqual(dig(state, 2, 1, 1, 0));
+    expect(act(state)).toEqual(dig(state, 2, 1));
   });
 
   it('buys a tool that costs more than the nugget, when it has none this turn', () => {
@@ -143,7 +143,7 @@ Au    gr    gr
   it('digs towards one with its own tools', () => {
     const state = game(deep, [['clay', 'sand'], ['sand', 'sand']]);
     const first = act(state);
-    expect(first).toEqual(dig(state, 1, 1, 0, 1));
+    expect(first).toEqual(dig(state, 1, 1));
     // Its one sand tool is used, and it does not go on with anyone else's.
     expect(act(applyAction(state, first).state)).toEqual({ type: 'endTurn' });
   });

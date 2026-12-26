@@ -1,6 +1,9 @@
+import type { RockType } from '@digdug/config';
+
 import { NUGGET } from './board.ts';
 import type { Action, Buy, Dig } from './actions.ts';
 import { diggableHexes, isExposed, isInPlace } from './exposure.ts';
+import type { HexId } from './hex.ts';
 import type { GameState, Player, Seat } from './state.ts';
 
 /** Why the rules refuse an action. */
@@ -11,15 +14,15 @@ export type Refusal =
   | 'no tool digs a nugget'
   | 'the hex is not exposed'
   | 'the hex does not touch what was cleared this turn'
-  | 'there is no such tool'
-  | 'the tool is for another rock'
-  | 'the tool was already used this turn'
+  | 'nobody has a tool for this rock'
+  | 'every tool for this rock was already used this turn'
   | 'too few coins for the fee'
   | 'there is no such spot on the market'
   | 'no more tools can be bought this turn'
   | 'too few coins for the price'
   | 'the excavator is full, so a tool has to go first'
-  | 'the excavator has room, so no tool has to go';
+  | 'the excavator has room, so no tool has to go'
+  | 'there is no such tool';
 
 /** Why the player on turn may not do this now, or null if they may. */
 export function whyIllegal(state: GameState, action: Action): Refusal | null {
@@ -34,19 +37,43 @@ export function whyIllegal(state: GameState, action: Action): Refusal | null {
   }
 }
 
-/** GDD §3 to §5. Any seat's tool may be named: an excavator has no place (Q3), and no owner can refuse (Q21). */
-function whyNoDig(state: GameState, { hex, owner, tool: place }: Dig): Refusal | null {
+/** GDD §3 to §5. */
+function whyNoDig(state: GameState, { hex }: Dig): Refusal | null {
   const cell = state.board.cells[hex];
   if (cell === undefined) return 'there is no such hex';
   if (state.empty[hex]) return 'the hex is already empty';
   if (cell === NUGGET) return 'no tool digs a nugget';
   if (!isExposed(state, hex)) return 'the hex is not exposed';
   if (!isInPlace(state, hex)) return 'the hex does not touch what was cleared this turn';
-  const tool = state.players[owner]?.tools[place];
-  if (tool === undefined) return 'there is no such tool';
-  if (tool.rock !== cell) return 'the tool is for another rock';
-  if (tool.used) return 'the tool was already used this turn';
-  if (owner !== state.onTurn && playerOnTurn(state).money < state.rules.excavator_fee) return 'too few coins for the fee';
+  const picked = toolForDig(state, hex);
+  if (picked === null) {
+    const anyone = state.players.some(({ tools }) => tools.some(({ rock }) => rock === cell));
+    return anyone ? 'every tool for this rock was already used this turn' : 'nobody has a tool for this rock';
+  }
+  return playerOnTurn(state).money < picked.fee ? 'too few coins for the fee' : null;
+}
+
+/** A tool in someone's excavator, and what the player on turn pays its owner to dig with it. */
+export interface PickedTool {
+  readonly owner: Seat;
+  /** Its place in the owner's excavator. */
+  readonly tool: number;
+  readonly fee: number;
+}
+
+/**
+ * The tool a dig of this hex takes, which no player chooses: one of their own if
+ * it can still dig the rock this turn, and otherwise that of the next player in
+ * turn order who has one. An excavator has no place (Q3) and no owner can refuse
+ * (Q21), so nothing else counts. Null when there is none, or no rock there.
+ */
+export function toolForDig({ board, players, onTurn, rules }: GameState, hex: HexId): PickedTool | null {
+  const rock = board.cells[hex] as RockType | undefined;
+  for (let i = 0; i < players.length; i++) {
+    const owner: Seat = (onTurn + i) % players.length;
+    const tool = (players[owner] as Player).tools.findIndex((each) => each.rock === rock && !each.used);
+    if (tool >= 0) return { owner, tool, fee: owner === onTurn ? 0 : rules.excavator_fee };
+  }
   return null;
 }
 
@@ -68,22 +95,13 @@ function whyNoPurchase(state: GameState, { spot, discard }: Buy): Refusal | null
 }
 
 /**
- * Everything the player on turn may do now, in a fixed order: digs by hex, each
- * with the player's own tools first and then the others' in turn order; then
- * purchases by spot; then ending the turn. Nothing when the game is over.
+ * Everything the player on turn may do now, in a fixed order: digs by hex, then
+ * purchases by spot, then ending the turn. Nothing when the game is over.
  */
 export function legalActions(state: GameState): Action[] {
-  const { board, market, players, onTurn } = state;
-  const seats = players.map((_, i): Seat => (onTurn + i) % players.length);
-  const digs = diggableHexes(state).flatMap((hex) =>
-    seats.flatMap((owner) =>
-      (players[owner] as Player).tools.flatMap(({ rock }, tool): Dig[] =>
-        rock === board.cells[hex] ? [{ type: 'dig', hex, owner, tool }] : [],
-      ),
-    ),
-  );
+  const digs = diggableHexes(state).map((hex): Dig => ({ type: 'dig', hex }));
   const places = playerOnTurn(state).tools.map((_, place) => place);
-  const purchases = market.flatMap((_, spot) =>
+  const purchases = state.market.flatMap((_, spot) =>
     [null, ...places].map((discard): Buy => ({ type: 'buy', spot, discard })),
   );
   return [...digs, ...purchases, { type: 'endTurn' } as const].filter((action) => whyIllegal(state, action) === null);

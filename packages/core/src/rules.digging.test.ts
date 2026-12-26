@@ -1,9 +1,8 @@
 import { GDD_RULES, type RockType } from '@digdug/config';
 import { describe, expect, it } from 'vitest';
 
-import type { Dig } from './actions.ts';
 import { exposedHexes, isExposed } from './exposure.ts';
-import { legalActions, whyIllegal } from './legal.ts';
+import { legalActions, toolForDig, whyIllegal } from './legal.ts';
 import type { GameState } from './state.ts';
 import { at, digAt, digs, END_TURN, gameOn, moneyOf, play } from './testing.ts';
 
@@ -24,11 +23,6 @@ const PLENTY: RockType[] = ['sand', 'sand', 'sand', 'clay', 'clay'];
 
 const plenty = (): GameState => gameOn(BOARD, { tools: [PLENTY, PLENTY] });
 
-/** A dig with a tool named outright, whether or not the rules allow it. */
-function dig(state: GameState, col: number, row: number, owner: number, tool: number): Dig {
-  return { type: 'dig', hex: at(state, col, row), owner, tool };
-}
-
 describe(GDD_RULES.diggingClearsAHex, () => {
   it('empties the hex, and leaves every other as it was', () => {
     const before = plenty();
@@ -39,16 +33,16 @@ describe(GDD_RULES.diggingClearsAHex, () => {
 
   it('cannot be done to a hex twice, or to one that is not there', () => {
     const { state } = play(plenty(), digs(3, 1));
-    expect(whyIllegal(state, dig(state, 3, 1, 0, 1))).toBe('the hex is already empty');
-    expect(whyIllegal(state, { type: 'dig', hex: 7 * 4, owner: 0, tool: 1 })).toBe('there is no such hex');
-    expect(whyIllegal(state, { type: 'dig', hex: -1, owner: 0, tool: 1 })).toBe('there is no such hex');
+    expect(whyIllegal(state, digAt(state, 3, 1))).toBe('the hex is already empty');
+    expect(whyIllegal(state, { type: 'dig', hex: 7 * 4 })).toBe('there is no such hex');
+    expect(whyIllegal(state, { type: 'dig', hex: -1 })).toBe('there is no such hex');
   });
 });
 
 describe(GDD_RULES.onlyExposedHexes, () => {
   it('refuses a hex with rock all around it', () => {
     const state = plenty();
-    expect(whyIllegal(state, dig(state, 3, 2, 0, 0))).toBe('the hex is not exposed');
+    expect(whyIllegal(state, digAt(state, 3, 2))).toBe('the hex is not exposed');
   });
 
   it('exposes the hexes around a cleared one', () => {
@@ -69,7 +63,7 @@ describe(GDD_RULES.surfaceIsTheTop, () => {
     const state = plenty();
     expect(exposedHexes(state)).toEqual([1, 2, 3, 4, 5, 6, 7].map((col) => at(state, col, 1)));
     for (const [col, row] of [[1, 2], [7, 3], [1, 4], [4, 4]] as const) {
-      expect(whyIllegal(state, dig(state, col, row, 0, col % 2 === 1 ? 0 : 3)), `c${col} r${row}`).toBe('the hex is not exposed');
+      expect(whyIllegal(state, digAt(state, col, row)), `c${col} r${row}`).toBe('the hex is not exposed');
     }
   });
 });
@@ -105,7 +99,7 @@ sa    sa    Au
 describe(GDD_RULES.onePlaceATurn, () => {
   it('refuses a second place in the same turn, and allows it in the next', () => {
     const { state } = play(plenty(), digs(1, 1));
-    expect(whyIllegal(state, dig(state, 7, 1, 0, 1))).toBe('the hex does not touch what was cleared this turn');
+    expect(whyIllegal(state, digAt(state, 7, 1))).toBe('the hex does not touch what was cleared this turn');
     expect(play(state, END_TURN, digs(7, 1)).state.empty[at(state, 7, 1)]).toBe(true);
   });
 
@@ -136,20 +130,20 @@ describe(GDD_RULES.onePlaceDigByDig, () => {
     const { state } = play(plenty(), digs(1, 1), END_TURN, digs(5, 1));
     // Column 1, row 2 touches column 1, row 1, which the other player cleared a turn ago.
     expect(isExposed(state, at(state, 1, 2))).toBe(true);
-    expect(whyIllegal(state, dig(state, 1, 2, 1, 1))).toBe('the hex does not touch what was cleared this turn');
+    expect(whyIllegal(state, digAt(state, 1, 2))).toBe('the hex does not touch what was cleared this turn');
   });
 });
 
 describe(GDD_RULES.toolOnceATurn, () => {
   it('refuses the same tool a second time, until the next turn', () => {
     const { state } = play(gameOn(BOARD, { tools: [['sand'], []] }), digs(1, 1));
-    expect(whyIllegal(state, dig(state, 1, 2, 0, 0))).toBe('the tool was already used this turn');
+    expect(whyIllegal(state, digAt(state, 1, 2))).toBe('every tool for this rock was already used this turn');
     expect(play(state, END_TURN, END_TURN, digs(1, 2)).state.empty[at(state, 1, 2)]).toBe(true);
   });
 
   it('refuses it to the others as well, within the turn', () => {
     const { state } = play(gameOn(BOARD, { tools: [[], ['sand']] }), digs(1, 1));
-    expect(whyIllegal(state, dig(state, 1, 2, 1, 0))).toBe('the tool was already used this turn');
+    expect(whyIllegal(state, digAt(state, 1, 2))).toBe('every tool for this rock was already used this turn');
   });
 });
 
@@ -204,7 +198,7 @@ sa    sa    Au
 
   it('comes out of the coins the player had before the nugget', () => {
     const state = gameOn(beside, { tools: [[], ['sand']], money: [0, 0] });
-    expect(whyIllegal(state, dig(state, 1, 1, 1, 0))).toBe('too few coins for the fee');
+    expect(whyIllegal(state, digAt(state, 1, 1))).toBe('too few coins for the fee');
   });
 
   it('can be the last coin, with the nugget paid after it', () => {
@@ -215,14 +209,63 @@ sa    sa    Au
 
   it('leaves a player with no coins their own tools', () => {
     const state = gameOn(BOARD, { tools: [['sand'], ['sand']], money: [0, 0] });
-    expect(digAt(state, 1, 1).owner).toBe(0);
+    expect(toolForDig(state, at(state, 1, 1))).toEqual({ owner: 0, tool: 0, fee: 0 });
+    expect(moneyOf(play(state, digs(1, 1)).state)).toEqual([0, 0]);
   });
 });
 
 describe(GDD_RULES.ownerCannotRefuse, () => {
-  it('offers every tool of every other player, whatever the owner has done with it', () => {
-    const state = gameOn(BOARD, { tools: [[], ['sand'], ['clay', 'sand']] });
-    const offered = legalActions(state).flatMap((action) => (action.type === 'dig' && action.hex === 0 ? [[action.owner, action.tool]] : []));
-    expect(offered).toEqual([[1, 0], [2, 1]]);
+  it('lets a player dig with any other player’s tool, whatever the owner has done with it', () => {
+    const state = gameOn(BOARD, { tools: [[], ['sand'], ['clay']] });
+    const dug = legalActions(state).flatMap((action) => (action.type === 'dig' ? [action.hex] : []));
+    expect(dug).toEqual([1, 2, 3, 4, 5, 6, 7].map((col) => at(state, col, 1)));
+    // Their own turn has used it, and the next player has it all the same.
+    expect(moneyOf(play(state, END_TURN, digs(1, 1), END_TURN, digs(3, 1)).state)).toEqual([50, 51, 49]);
+  });
+});
+
+describe(GDD_RULES.toolIsPicked, () => {
+  it('takes the player’s own tool first, then someone else’s', () => {
+    const state = gameOn(BOARD, { tools: [['clay', 'sand'], ['sand']] });
+    expect(toolForDig(state, at(state, 1, 1))).toEqual({ owner: 0, tool: 1, fee: 0 });
+    const { state: after, events } = play(state, digs(1, 1), digs(1, 2));
+    expect(events.filter(({ type }) => type === 'dug')).toEqual([
+      { type: 'dug', seat: 0, hex: at(state, 1, 1), rock: 'sand', owner: 0, tool: 1 },
+      { type: 'dug', seat: 0, hex: at(state, 1, 2), rock: 'sand', owner: 1, tool: 0 },
+    ]);
+    expect(moneyOf(after)).toEqual([49, 51]);
+  });
+
+  it('uses up both of two tools of the player’s own for the rock before it pays anyone', () => {
+    const { state } = play(gameOn(BOARD, { tools: [['sand', 'sand'], ['sand']] }), digs(1, 1), digs(1, 2));
+    expect(moneyOf(state)).toEqual([50, 50]);
+  });
+
+  it('offers each hex once, however many tools could dig it', () => {
+    const state = gameOn(BOARD, { tools: [['sand', 'sand'], ['sand'], ['sand', 'clay']] });
+    const dug = legalActions(state).filter(({ type }) => type === 'dig');
+    expect(dug).toEqual([1, 2, 3, 4, 5, 6, 7].map((col) => digAt(state, col, 1)));
+  });
+});
+
+describe(GDD_RULES.whoseToolIsNext, () => {
+  const tools: RockType[][] = [['sand'], ['clay'], ['sand'], ['sand']];
+
+  it('goes round in turn order from the player on turn, past those with no tool for the rock', () => {
+    const { state } = play(gameOn(BOARD, { tools }), digs(1, 1), digs(1, 2), digs(1, 3));
+    expect(moneyOf(state)).toEqual([48, 50, 51, 51]);
+  });
+
+  it('starts from the player on turn, not from the first seat', () => {
+    // The third player digs with their own, then pays the fourth, and after them the first.
+    const third = play(gameOn(BOARD, { tools }), END_TURN, END_TURN).state;
+    expect(moneyOf(play(third, digs(1, 1), digs(1, 2)).state)).toEqual([50, 50, 49, 51]);
+    expect(moneyOf(play(third, digs(1, 1), digs(1, 2), digs(1, 3)).state)).toEqual([51, 50, 48, 51]);
+  });
+
+  it('passes over a tool already used this turn, and says when none is left', () => {
+    const { state } = play(gameOn(BOARD, { tools }), digs(1, 1), digs(1, 2), digs(1, 3));
+    expect(toolForDig(state, at(state, 1, 4))).toBeNull();
+    expect(whyIllegal(state, digAt(state, 1, 4))).toBe('every tool for this rock was already used this turn');
   });
 });

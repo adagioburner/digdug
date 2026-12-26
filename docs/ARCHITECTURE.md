@@ -77,11 +77,13 @@ A hex touches the hexes two lines above and below it, and the four beside it on 
 
 **The state of a game** (`state.ts`) is plain data that can be written as JSON and read back: the numbers it is played by, the board as it was before anyone dug, which hexes are empty now, each player's money and tools, the market, whose turn it is and what they have done in it, how many passes there were in a row, how many nuggets are left, and the result once there is one. The numbers are copied from the config when the game is created, so a stored game replays the same after a number changes. Players are seats, counted from 0 in turn order; the engine knows no names (rule 5).
 
-**There are three actions** (`actions.ts`): dig a hex with a tool, named by whose excavator holds it and its place there; buy the tool at a spot of the market, naming the tool to get rid of when the excavator is full; and end the turn. A turn that is ended with nothing done is a pass.
+**There are three actions** (`actions.ts`): dig a hex; buy the tool at a spot of the market, naming the tool to get rid of when the excavator is full; and end the turn. A turn that is ended with nothing done is a pass.
 
 **`applyAction(state, action, draws)`** (`apply.ts`) is the only thing that changes a game. It returns the new state and a list of what happened, in order: a hex dug, a fee paid, a nugget collected, a price dropped, a tool replaced, the game ended. The state it was given is left as it was. What the rules refuse it throws back, with one of a fixed list of reasons.
 
 **What is allowed** is in one place, `whyIllegal(state, action)` (`legal.ts`), which gives the reason or nothing. `legalActions(state)` lists everything the player on turn may do, and is exactly the actions `whyIllegal` has nothing against. A test tries every action there is, allowed or not, against `applyAction`.
+
+**No player chooses the tool for a dig.** `toolForDig(state, hex)` gives the tool the rules take, whose it is and what it costs: the player's own if one can still dig that rock this turn, otherwise that of the next player in turn order who has one (GDD §4).
 
 **One place a turn** is kept dig by dig: after a turn's first dig, each one must touch a hex emptied earlier in the same turn. This and the other points where the GDD's words had to be read one way are in the GDD, marked `[INFERRED]`.
 

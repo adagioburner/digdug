@@ -55,6 +55,10 @@ export const GDD_RULES = {
     "[INFERRED ¶2] It is paid when the tool is used, before any nugget that the dig collects. A player with no coins cannot use someone else's tool.",
   ownerCannotRefuse:
     '[SOURCE chat, 2026-12-25, Q21] The owner cannot refuse.',
+  toolIsPicked:
+    `[SOURCE chat, 2026-12-26] A player does not choose the tool for a dig: "we don't need to give them a choice as to what tool to use. They use theirs if it's available, and the next available player's otherwise".`,
+  whoseToolIsNext:
+    `[INFERRED chat, 2026-12-26] A tool is available when it clears the hex's rock and has not been used this turn. The next available player is the first one with such a tool, going round in turn order from the player whose turn it is. So a player cannot choose whom they pay.`,
 
   // GDD §5. Gold Nuggets
   collectBesideAClearedHex:

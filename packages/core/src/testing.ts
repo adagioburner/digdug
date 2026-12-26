@@ -5,7 +5,6 @@ import { applyAction, drawsNeeded, type Outcome } from './apply.ts';
 import { cellOfCode, isNugget } from './board.ts';
 import { type HexId, hexId } from './hex.ts';
 import { readLaidOut } from './layout.ts';
-import { whyIllegal } from './legal.ts';
 import { EMPTY_CODE } from './position.ts';
 import { createGame, type GameState, type Player, type Rules, rulesOf, type Seat } from './state.ts';
 
@@ -59,18 +58,9 @@ export function buy(spot: number, discard: number | null = null): Action {
   return { type: 'buy', spot, discard };
 }
 
-/** Digs a hex with the first tool that may, the player's own before anyone else's. */
+/** The dig of the hex in a column and a row. */
 export function digAt(state: GameState, col: number, row: number): Dig {
-  const hex = at(state, col, row);
-  const { onTurn, players } = state;
-  for (let i = 0; i < players.length; i++) {
-    const owner: Seat = (onTurn + i) % players.length;
-    for (const tool of (players[owner] as Player).tools.keys()) {
-      const dig: Dig = { type: 'dig', hex, owner, tool };
-      if (whyIllegal(state, dig) === null) return dig;
-    }
-  }
-  throw new Error(`no tool may dig column ${col}, row ${row} now`);
+  return { type: 'dig', hex: at(state, col, row) };
 }
 
 type Move = Action | ((state: GameState) => Action);
@@ -91,7 +81,7 @@ export function play(state: GameState, ...moves: readonly Move[]): Outcome {
   );
 }
 
-/** For `play`: digs the hex in a column and a row, with the first tool that may. */
+/** For `play`: digs the hex in a column and a row. */
 export function digs(col: number, row: number): Move {
   return (state) => digAt(state, col, row);
 }
