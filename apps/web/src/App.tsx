@@ -58,7 +58,7 @@ export function App() {
         </div>
         <Choice
           legend="Players"
-          note={`The board is ${board.height} hexes deep for ${players} players. That is 12 for each, until measuring played games says otherwise.`}
+          note={`The board is ${board.height} hexes deep for ${players} players. That is 10, and 10 more for each player.`}
           offered={OFFERED.players}
           chosen={settings.players}
           onChoose={(value) => change({ players: value })}

@@ -2,28 +2,69 @@ import { formatBoardReport, generateBatch, generateBoardWithAttempts, reportOnBa
 import { type Config, DEFAULT_CONFIG, withGameValues } from '@digdug/config';
 import { boardToText, nuggets } from '@digdug/core';
 
+import { gameToText } from './game-text.ts';
+import { formatDepthsReport, formatGamesReport } from './games-report.ts';
+import { playStandInGame } from './play-game.ts';
+
 /**
- * The command line, for looking at boards without the pages. Node runs this
- * file as it is; there is nothing to build.
+ * The command line, for looking at boards and games without the pages. Node
+ * runs this file as it is; there is nothing to build.
  */
 const USAGE = `\
   pnpm board [<seed>]        one board, as text
   pnpm board:batch [<n>]     the report on n boards (docs/ARCHITECTURE.md)
+  pnpm game [<seed>]         one game between stand-in players, turn by turn
+  pnpm game:batch [<n>]      how long n such games last at each number of players
 
-Both take:
-  --players=<n>              how many the boards are for; 2 if not given
+For the first three:
+  --players=<n>              how many players; 2 if not given
   --height=<hexes>           another depth than the game's for that many (Q47)
+
+For game:batch:
+  --depths[=<n>,<n>...]      compares boards of these depths, each at every number of players (Q50)
 `;
 
 /** What was asked for, or a mistake in how it was asked. */
 class UsageError extends Error {}
 
+/** The options each command takes. */
+const OPTIONS = {
+  board: ['players', 'height'],
+  batch: ['players', 'height'],
+  game: ['players', 'height'],
+  games: ['depths'],
+} as const satisfies Record<string, readonly string[]>;
+
+type Command = keyof typeof OPTIONS;
+
 function main([command, ...args]: readonly string[]): void {
-  if (command !== 'board' && command !== 'batch') throw new UsageError(`there is no command “${command ?? ''}”`);
-  const { players, config } = askedFor(args);
+  if (command === undefined || !(command in OPTIONS)) throw new UsageError(`there is no command “${command ?? ''}”`);
+  const options = readOptions(command as Command, args);
   const [given] = args.filter((arg) => !arg.startsWith('--'));
-  if (command === 'board') printBoard(given ?? 'digdug', players, config);
-  else printReport(wholeNumber(given ?? String(config.engineering.board_checks.report_boards)), players, config);
+  const { engineering } = DEFAULT_CONFIG;
+  switch (command as Command) {
+    case 'board': {
+      const { players, config } = playersAndDepth(options);
+      return printBoard(given ?? 'digdug', players, config);
+    }
+    case 'batch': {
+      const { players, config } = playersAndDepth(options);
+      const boards = wholeNumber(given ?? String(engineering.board_checks.report_boards));
+      return print(formatBoardReport(reportOnBatch(generateBatch(players, config, boards), config)));
+    }
+    case 'game': {
+      const { players, config } = playersAndDepth(options);
+      const seed = given ?? 'digdug';
+      return print(gameToText(playStandInGame(seed, players, config), seed));
+    }
+    case 'games': {
+      const games = wholeNumber(given ?? String(engineering.game_report.games));
+      const depths = options.get('depths');
+      if (depths === undefined) return print(formatGamesReport(DEFAULT_CONFIG, games));
+      const each = depths === '' ? engineering.game_report.depths : depths.split(',').map(wholeNumber);
+      return print(formatDepthsReport(DEFAULT_CONFIG, games, each));
+    }
+  }
 }
 
 function printBoard(seed: string, players: number, config: Config): void {
@@ -34,25 +75,26 @@ function printBoard(seed: string, players: number, config: Config): void {
   print(boardToText(board));
 }
 
-function printReport(boards: number, players: number, config: Config): void {
-  print(formatBoardReport(reportOnBatch(generateBatch(players, config, boards), config)));
+/** The options given, by name. Only `--depths` may come without a value, and is then empty. */
+function readOptions(command: Command, args: readonly string[]): Map<string, string> {
+  const options = new Map<string, string>();
+  for (const arg of args.filter((each) => each.startsWith('--'))) {
+    const [, name = '', value = ''] = /^--([^=]*)=?(.*)$/.exec(arg) ?? [];
+    if (!(OPTIONS[command] as readonly string[]).includes(name)) throw new UsageError(`this command has no option ${arg}`);
+    if (value === '' && name !== 'depths') throw new UsageError(`--${name} needs its value after an equals sign: --${name}=…`);
+    options.set(name, value);
+  }
+  return options;
 }
 
 /** How many players were asked for, and the config with the depth asked for, if any. */
-function askedFor(args: readonly string[]): { players: number; config: Config } {
-  const option = (name: string): number | undefined => {
-    const given = args.find((arg) => arg.startsWith(`--${name}=`));
-    return given === undefined ? undefined : wholeNumber(given.slice(name.length + 3));
-  };
-  const unknown = args.find((arg) => arg.startsWith('--') && !/^--(players|height)=/.test(arg));
-  if (unknown !== undefined) throw new UsageError(`there is no option ${unknown}`);
-
+function playersAndDepth(options: ReadonlyMap<string, string>): { players: number; config: Config } {
   const { min, max } = DEFAULT_CONFIG.game.players;
-  const players = option('players') ?? min;
+  const players = wholeNumber(options.get('players') ?? String(min));
   if (players < min || players > max) throw new UsageError(`a game takes ${min} to ${max} players, not ${players}`);
-  const height = option('height');
+  const height = options.get('height');
   if (height === undefined) return { players, config: DEFAULT_CONFIG };
-  return { players, config: withGameValues(DEFAULT_CONFIG, { board_height: { [players]: height } }) };
+  return { players, config: withGameValues(DEFAULT_CONFIG, { board_height: { [players]: wholeNumber(height) } }) };
 }
 
 function wholeNumber(text: string): number {

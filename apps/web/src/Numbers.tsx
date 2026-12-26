@@ -14,6 +14,8 @@ const ADDED = [
   { part: 'boardgen', title: 'Added by the code: making boards' },
   { part: 'board_checks', title: 'Added by the code: measuring boards' },
   { part: 'board_page', title: 'Added by the code: what this page offers' },
+  { part: 'standin', title: 'Added by the code: the stand-in players' },
+  { part: 'game_report', title: 'Added by the code: measuring games' },
 ] as const;
 
 /** Every number the game has so far: the design document's, and those the code adds for itself. */

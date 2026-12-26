@@ -1,0 +1,380 @@
+# The game for the seed "digdug" and 2 players, played by stand-ins.
+# It ended in round 13, on turn 26, when the last nugget was collected. Ann 109, Ben 100: Ann wins.
+# c4 r3 is the third hex from the top of the fourth column. docs/ARCHITECTURE.md says how to read a board.
+
+The board, 10 wide and 30 deep, with 31 nuggets:
+
+cl    sa    cl    cl    sa
+   sa    sa    cl    cl    sa
+cl    sa    cl    cl    sa
+   cl    sa    cl    cl    sa
+cl    cl    Au    cl    li
+   Au    ic    ic    Au    li
+sa    sa    ic    li    li
+   sa    sa    cl    li    li
+sa    sa    ic    cl    li
+   sa    ic    cl    cl    li
+sa    sa    cl    cl    sa
+   Au    sa    cl    ic    li
+cl    cl    Au    ic    sa
+   cl    cl    cl    sa    Au
+cl    cl    ic    ic    sa
+   cl    cl    ic    sa    cl
+li    cl    cl    ic    li
+   cl    ic    Au    li    cl
+li    Au    ic    li    Au
+   ic    ic    ic    li    cl
+li    ic    ic    cl    ic
+   li    ic    ic    cl    ic
+li    li    ic    sl    ic
+   li    li    sl    ic    Au
+cl    Au    sl    Au    ic
+   cl    cl    sl    ic    ic
+sl    cl    sl    sl    sl
+   cl    cl    sl    li    sl
+sl    cl    li    li    sl
+   li    cl    Au    li    sl
+sl    Au    li    li    Au
+   li    sl    li    li    sl
+li    sl    li    li    sl
+   li    ic    li    sl    sl
+gr    sl    ic    sl    li
+   gr    ic    Au    li    Au
+gr    ic    ic    li    li
+   Au    ic    ic    li    li
+sl    ic    gr    li    li
+   sl    ic    gr    li    li
+sl    sl    gr    sl    Au
+   sl    Au    gr    sl    sl
+Au    sl    gr    sl    sl
+   sl    gr    sl    sl    gr
+sl    ba    li    sl    sl
+   ba    li    sl    sl    Au
+ba    ba    li    gr    ba
+   ba    li    li    ba    ba
+Au    ba    li    Au    ba
+   ba    Au    li    ba    ba
+sl    sl    ba    gr    ba
+   sl    ba    ba    ba    ba
+sl    sl    ba    li    Au
+   sl    gr    Au    sl    gr
+sl    Au    li    li    ba
+   ba    gr    li    ba    gr
+ba    gr    gr    li    ba
+   gr    gr    gr    ba    gr
+Au    gr    gr    ba    Au
+   gr    gr    Au    ba    gr
+
+Ann starts with 50 coins and tools for clay and sand.
+Ben starts with 50 coins and tools for clay and sand.
+The market: limestone 10, limestone 10, slate 10, granite 10, granite 10.
+
+Round 1
+
+Turn 1: Ann
+  digs c2 r1, sand, with a sand tool of their own
+  digs c2 r2, clay, with a clay tool of their own
+  collects the nugget at c2 r3: 5 coins
+  digs c3 r3, clay, with Ben's clay tool, and pays Ben 1 coin
+  digs c4 r2, sand, with Ben's sand tool, and pays Ben 1 coin
+  collects the nugget at c5 r3: 5 coins
+  ends the turn
+  Ann 58, Ben 52. The market: limestone 9, limestone 9, slate 9, granite 9, granite 9.
+
+Turn 2: Ben
+  digs c8 r1, clay, with a clay tool of their own
+  digs c8 r2, clay, with Ann's clay tool, and pays Ann 1 coin
+  collects the nugget at c8 r3: 5 coins
+  ends the turn
+  Ann 59, Ben 56. The market: limestone 8, limestone 8, slate 8, granite 8, granite 8.
+
+Round 2
+
+Turn 3: Ann
+  digs c2 r4, sand, with a sand tool of their own
+  digs c2 r5, sand, with Ben's sand tool, and pays Ben 1 coin
+  collects the nugget at c2 r6: 5 coins
+  digs c3 r7, clay, with a clay tool of their own
+  digs c4 r7, clay, with Ben's clay tool, and pays Ben 1 coin
+  collects the nugget at c5 r7: 5 coins
+  ends the turn
+  Ann 67, Ben 58. The market: limestone 7, limestone 7, slate 7, granite 7, granite 7.
+
+Turn 4: Ben
+  digs c3 r8, clay, with a clay tool of their own
+  digs c3 r9, clay, with Ann's clay tool, and pays Ann 1 coin
+  collects the nugget at c3 r10: 5 coins
+  ends the turn
+  Ann 68, Ben 62. The market: limestone 6, limestone 6, slate 6, granite 6, granite 6.
+
+Round 3
+
+Turn 5: Ann
+  digs c4 r8, clay, with a clay tool of their own
+  digs c5 r9, clay, with Ben's clay tool, and pays Ben 1 coin
+  collects the nugget at c6 r9: 5 coins
+  ends the turn
+  Ann 72, Ben 63. The market: limestone 5, limestone 5, slate 5, granite 5, granite 5.
+
+Turn 6: Ben
+  buys the limestone tool for 5 coins; a basalt tool comes onto the market at 10
+  digs c8 r4, limestone, with a limestone tool of their own
+  digs c8 r5, clay, with a clay tool of their own
+  digs c9 r6, sand, with a sand tool of their own
+  digs c9 r7, sand, with Ann's sand tool, and pays Ann 1 coin
+  collects the nugget at c10 r7: 5 coins
+  ends the turn
+  Ann 73, Ben 62. The market: basalt 10, limestone 4, slate 4, granite 4, granite 4.
+
+Round 4
+
+Turn 7: Ann
+  digs c9 r8, sand, with a sand tool of their own
+  digs c9 r9, limestone, with Ben's limestone tool, and pays Ben 1 coin
+  collects the nugget at c9 r10: 5 coins
+  ends the turn
+  Ann 77, Ben 63. The market: basalt 9, limestone 3, slate 3, granite 3, granite 3.
+
+Turn 8: Ben
+  buys the slate tool for 3 coins; a clay tool comes onto the market at 10
+  digs c7 r10, limestone, with a limestone tool of their own
+  digs c7 r11, clay, with a clay tool of their own
+  digs c7 r12, slate, with a slate tool of their own
+  collects the nugget at c7 r13: 5 coins
+  ends the turn
+  Ann 77, Ben 65. The market: basalt 8, limestone 2, clay 10, granite 2, granite 2.
+
+Round 5
+
+Turn 9: Ann
+  digs c7 r14, slate, with Ben's slate tool, and pays Ben 1 coin
+  digs c7 r15, limestone, with Ben's limestone tool, and pays Ben 1 coin
+  collects the nugget at c6 r15: 5 coins
+  buys the limestone tool for 2 coins; a clay tool comes onto the market at 10
+  digs c8 r15, limestone, with a limestone tool of their own
+  collects the nugget at c9 r16: 5 coins
+  ends the turn
+  Ann 83, Ben 67. The market: basalt 7, clay 10, clay 9, granite 1, granite 1.
+
+Turn 10: Ben
+  digs c5 r15, limestone, with a limestone tool of their own
+  digs c4 r15, clay, with a clay tool of their own
+  collects the nugget at c3 r16: 5 coins
+  digs c5 r14, slate, with a slate tool of their own
+  digs c4 r13, clay, with Ann's clay tool, and pays Ann 1 coin
+  collects the nugget at c3 r13: 5 coins
+  ends the turn
+  the granite tool on the market reaches 0; an ice tool comes onto the market at 10
+  the granite tool on the market reaches 0; a clay tool comes onto the market at 10
+  Ann 84, Ben 76. The market: basalt 6, clay 9, clay 8, ice 10, clay 10.
+
+Round 6
+
+Turn 11: Ann
+  digs c6 r16, limestone, with a limestone tool of their own
+  digs c6 r17, limestone, with Ben's limestone tool, and pays Ben 1 coin
+  collects the nugget at c6 r18: 5 coins
+  ends the turn
+  Ann 88, Ben 77. The market: basalt 5, clay 8, clay 7, ice 9, clay 9.
+
+Turn 12: Ben
+  digs c9 r17, slate, with a slate tool of their own
+  digs c9 r18, limestone, with a limestone tool of their own
+  collects the nugget at c10 r18: 5 coins
+  ends the turn
+  Ann 88, Ben 82. The market: basalt 4, clay 7, clay 6, ice 8, clay 8.
+
+Round 7
+
+Turn 13: Ann
+  digs c9 r19, limestone, with a limestone tool of their own
+  digs c9 r20, limestone, with Ben's limestone tool, and pays Ben 1 coin
+  collects the nugget at c9 r21: 5 coins
+  ends the turn
+  Ann 92, Ben 83. The market: basalt 3, clay 6, clay 5, ice 7, clay 7.
+
+Turn 14: Ben
+  buys the ice tool for 7 coins; a slate tool comes onto the market at 10
+  digs c10 r10, clay, with a clay tool of their own
+  digs c10 r11, ice, with an ice tool of their own
+  collects the nugget at c10 r12: 5 coins
+  ends the turn
+  Ann 92, Ben 81. The market: basalt 2, clay 5, clay 4, slate 10, clay 6.
+
+Round 8
+
+Turn 15: Ann
+  digs c2 r16, limestone, with a limestone tool of their own
+  digs c2 r17, limestone, with Ben's limestone tool, and pays Ben 1 coin
+  digs c3 r18, slate, with Ben's slate tool, and pays Ben 1 coin
+  digs c3 r19, ice, with Ben's ice tool, and pays Ben 1 coin
+  collects the nugget at c2 r19: 5 coins
+  ends the turn
+  Ann 94, Ben 84. The market: basalt 1, clay 4, clay 3, slate 9, clay 5.
+
+Turn 16: Ben
+  digs c3 r20, ice, with an ice tool of their own
+  digs c3 r21, slate, with a slate tool of their own
+  collects the nugget at c4 r21: 5 coins
+  ends the turn
+  the basalt tool on the market reaches 0; a granite tool comes onto the market at 10
+  Ann 94, Ben 89. The market: granite 10, clay 3, clay 2, slate 8, clay 4.
+
+Round 9
+
+Turn 17: Ann
+  digs c2 r21, slate, with Ben's slate tool, and pays Ben 1 coin
+  collects the nugget at c1 r22: 5 coins
+  ends the turn
+  Ann 98, Ben 90. The market: granite 9, clay 2, clay 1, slate 7, clay 3.
+
+Turn 18: Ben
+  gets rid of a sand tool
+  buys the slate tool for 7 coins; a limestone tool comes onto the market at 10
+  digs c9 r22, slate, with a slate tool of their own
+  digs c9 r23, slate, with a slate tool of their own
+  collects the nugget at c10 r23: 5 coins
+  ends the turn
+  the clay tool on the market reaches 0; an ice tool comes onto the market at 10
+  Ann 98, Ben 88. The market: granite 8, clay 1, ice 10, limestone 10, clay 2.
+
+Round 10
+
+Turn 19: Ann
+  buys the granite tool for 8 coins; a limestone tool comes onto the market at 10
+  digs c8 r23, slate, with Ben's slate tool, and pays Ben 1 coin
+  digs c7 r24, granite, with a granite tool of their own
+  collects the nugget at c7 r25: 5 coins
+  digs c6 r24, limestone, with a limestone tool of their own
+  digs c5 r25, limestone, with Ben's limestone tool, and pays Ben 1 coin
+  collects the nugget at c4 r25: 5 coins
+  ends the turn
+  the clay tool on the market reaches 0; a sand tool comes onto the market at 10
+  Ann 98, Ben 90. The market: limestone 10, sand 10, ice 9, limestone 9, clay 1.
+
+Turn 20: Ben
+  digs c3 r26, slate, with a slate tool of their own
+  digs c3 r27, slate, with a slate tool of their own
+  collects the nugget at c3 r28: 5 coins
+  digs c4 r27, granite, with Ann's granite tool, and pays Ann 1 coin
+  digs c5 r28, limestone, with a limestone tool of their own
+  collects the nugget at c6 r27: 5 coins
+  ends the turn
+  the clay tool on the market reaches 0; a limestone tool comes onto the market at 10
+  Ann 99, Ben 99. The market: limestone 9, sand 9, ice 8, limestone 8, limestone 10.
+
+Round 11
+
+Turn 21: Ann
+  digs c6 r28, limestone, with a limestone tool of their own
+  digs c6 r29, granite, with a granite tool of their own
+  collects the nugget at c6 r30: 5 coins
+  digs c7 r28, limestone, with Ben's limestone tool, and pays Ben 1 coin
+  digs c8 r27, slate, with Ben's slate tool, and pays Ben 1 coin
+  collects the nugget at c9 r27: 5 coins
+  ends the turn
+  Ann 107, Ben 101. The market: limestone 8, sand 8, ice 7, limestone 7, limestone 9.
+
+Turn 22: Ben
+  digs c2 r26, slate, with a slate tool of their own
+  digs c1 r26, slate, with a slate tool of their own
+  collects the nugget at c1 r25: 5 coins
+  ends the turn
+  Ann 107, Ben 106. The market: limestone 7, sand 7, ice 6, limestone 6, limestone 8.
+
+Round 12
+
+Turn 23: Ann
+  digs c3 r29, granite, with a granite tool of their own
+  ends the turn
+  Ann 107, Ben 106. The market: limestone 6, sand 6, ice 5, limestone 5, limestone 7.
+
+Turn 24: Ben
+  digs c2 r29, granite, with Ann's granite tool, and pays Ann 1 coin
+  collects the nugget at c1 r30: 5 coins
+  ends the turn
+  Ann 108, Ben 110. The market: limestone 5, sand 5, ice 4, limestone 4, limestone 6.
+
+Round 13
+
+Turn 25: Ann
+  digs c10 r27, granite, with a granite tool of their own
+  ends the turn
+  Ann 108, Ben 110. The market: limestone 4, sand 4, ice 3, limestone 3, limestone 5.
+
+Turn 26: Ben
+  gets rid of a clay tool
+  buys the sand tool for 4 coins; a granite tool comes onto the market at 10
+  gets rid of a sand tool
+  buys the granite tool for 10 coins; a granite tool comes onto the market at 10
+  digs c10 r28, granite, with a granite tool of their own
+  digs c10 r29, granite, with Ann's granite tool, and pays Ann 1 coin
+  collects the nugget at c9 r30: 5 coins
+
+It ended in round 13, on turn 26, when the last nugget was collected.
+Ann has 109 coins, and tools for clay, sand, limestone and granite.
+Ben has 100 coins, and tools for granite, slate, limestone, slate and ice.
+Ann wins.
+
+The board as it was left:
+
+cl    sa    cl    cl    sa
+   ..    sa    cl    ..    sa
+cl    sa    cl    cl    sa
+   ..    ..    cl    ..    sa
+cl    ..    ..    cl    li
+   ..    ic    ic    ..    li
+sa    sa    ic    li    li
+   ..    sa    cl    ..    li
+sa    sa    ic    cl    li
+   ..    ic    cl    ..    li
+sa    sa    cl    cl    ..
+   ..    sa    cl    ic    li
+cl    ..    ..    ic    ..
+   cl    ..    cl    sa    ..
+cl    ..    ic    ic    ..
+   cl    ..    ic    sa    cl
+li    ..    ..    ic    ..
+   cl    ic    ..    li    cl
+li    ..    ic    ..    ..
+   ic    ic    ic    li    ..
+li    ic    ic    ..    ic
+   li    ic    ic    cl    ..
+li    li    ic    ..    ic
+   li    li    sl    ic    ..
+cl    ..    sl    ..    ic
+   cl    ..    sl    ic    ic
+sl    cl    ..    ..    sl
+   cl    cl    sl    li    sl
+sl    cl    ..    ..    sl
+   li    ..    ..    ..    sl
+sl    ..    li    li    ..
+   ..    sl    ..    li    sl
+li    sl    li    li    ..
+   ..    ic    ..    sl    sl
+gr    ..    ic    sl    ..
+   gr    ic    ..    li    ..
+gr    ..    ic    li    ..
+   ..    ic    ic    li    li
+sl    ..    gr    li    ..
+   sl    ic    gr    li    li
+sl    ..    gr    sl    ..
+   ..    ..    gr    sl    sl
+..    sl    gr    sl    ..
+   sl    gr    sl    sl    gr
+sl    ba    li    sl    ..
+   ba    li    sl    ..    ..
+ba    ba    li    ..    ba
+   ba    li    ..    ba    ba
+..    ba    ..    ..    ba
+   ba    ..    li    ba    ba
+..    ..    ba    gr    ba
+   ..    ba    ba    ba    ba
+sl    ..    ba    li    ..
+   sl    ..    ..    ..    ..
+sl    ..    ..    ..    ba
+   ba    gr    ..    ba    ..
+ba    ..    gr    li    ba
+   ..    gr    ..    ba    ..
+..    gr    gr    ba    ..
+   gr    gr    ..    ba    gr

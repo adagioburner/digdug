@@ -2,7 +2,7 @@
 
 Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, which he settled for now at 05:55 (Q47). The board of §2 is built and can be looked at on the site, no other rule is yet, and the numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, as he changed it between 12:32 and 13:08 on seeing how long games last (Q48 to Q50). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, with no screen to play them on yet. The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
 Changed on 2026-12-26 at 05:55 UTC, at Andrei's word: a player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3 (§3, §9, Q13).
 
@@ -26,6 +26,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q13] A game takes 2 to 6 players.
 
+[SOURCE chat, 2026-12-26, Q50] "The idea of the game is that players share tools". How they do is in §4.
+
 [SOURCE chat, 2026-12-25, Q16; AG §1] The game supports computer players alongside people, and is playable online or on one device, passed from player to player (hot seat). §11 has all of it.
 
 [SOURCE chat, 2026-12-25, Q18] The name should remind of two games Andrei played when he was small: "I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name."
@@ -44,11 +46,19 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q13] The board's width is set "so it fits comfortably into the screen of a phone, with hexes still clickable", and its depth is "enough to work for a 10-15 round game".
 
+[INFERRED Q13] A round is one turn for every player. A game lasts as many rounds as the one it ends in, whether or not everyone had their turn in it.
+
 [SOURCE chat, 2026-12-26, Q13] The board is 10 hexes across. Andrei, having seen it on his phone: "10 across works well".
 
 [SOURCE chat, 2026-12-26, Q47] "The depth should depend on the number of players."
 
-[SOURCE chat, 2026-12-26, Q47] For now it is 12 hexes deep for each player: 24 for 2 players, 36 for 3, 48 for 4, 60 for 5 and 72 for 6. Claude worked these out from the 10 to 15 rounds above and from everyone getting a nugget each turn (below), and Andrei took them "for the moment".
+[SOURCE chat, 2026-12-26, Q50] It is 10 hexes deep and 10 more for each player: 30 for 2 players, 40 for 3, 50 for 4, 60 for 5 and 70 for 6. Claude worked this out from the turns Andrei aims for (below), in games where players share tools, and Andrei chose it from three. It replaces the 12 for each player he took "for the moment" (Q47), and the "25+5*n_players" he gave on the way (Q48).
+
+[SOURCE chat, 2026-12-26, Q49] A game should last "from about 25 turns for 2 players to 40 for 6", counting the turns of all players together. This replaces the 10 to 15 rounds above.
+
+[INFERRED Q49] With 3, 4 and 5 players the number of turns lies in between.
+
+[SOURCE chat, 2026-12-26, Q48] So games with 5 or 6 players take fewer rounds, "because otherwise they will be too long in turns": "We are aiming for a balance between games with different numbers of players".
 
 [SOURCE chat, 2026-12-25, Q13] These are starting values: "We will probably change all these numbers but we need to start with something".
 
@@ -130,7 +140,11 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q2] The surface is the top edge of the board only.
 
+[INFERRED ¶2, Q2, Q17] A hex is exposed when it holds rock and is the top hex of its column or touches an empty hex. Every empty hex was exposed itself, or held a nugget beside one that was, so touching one is being reachable from the surface.
+
 [SOURCE chat, 2026-12-25] On one turn a player can dig in only one place: "cleared hexes should form a connected set (including those where nuggets were)".
+
+[INFERRED chat, 2026-12-25] This holds from dig to dig: after the first dig of a turn, each one must touch a hex emptied earlier in the same turn, by digging or by collecting a nugget. Hexes emptied on earlier turns do not count. No set that could be dug is lost this way, only some orders of digging it.
 
 [SOURCE ¶2] One tool can be used only once during each player's turn.
 
@@ -141,6 +155,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [SOURCE ¶2] Players can use their own excavators as well as others'. When you use someone else's excavator, you pay that person 1 coin.
 
 [SOURCE chat, 2026-12-25, Q5] The coin is paid for each dig with someone else's tool.
+
+[INFERRED ¶2] It is paid when the tool is used, before any nugget that the dig collects. A player with no coins cannot use someone else's tool.
 
 [SOURCE chat, 2026-12-25, Q21] The owner cannot refuse.
 
@@ -172,11 +188,21 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶5] A player can purchase a tool on their turn for its current price. Its spot on the market is then substituted for a different random tool at 10.
 
+[INFERRED ¶5] A player with fewer coins than the price cannot buy the tool.
+
 [SOURCE ¶5] If a player's excavator has reached its maximum size, they need to first get rid of one tool to install a new one.
+
+[INFERRED ¶5] That is the only time a tool is got rid of. The player chooses which.
 
 [SOURCE chat, 2026-12-25, Q7] Prices drop after every player's turn.
 
+[INFERRED Q7, Q37] That includes a turn that was a pass.
+
 [SOURCE chat, 2026-12-25, Q8] A player may buy any number of tools in a turn, and can use them the same turn. Andrei: "we may introduce a cap later, but I think having excavators of limited capacity will be enough"; no cap is decided.
+
+[INFERRED Q8] A player may dig and buy in any order within a turn.
+
+[INFERRED ¶2, Q8] A tool bought in place of one already used that turn is a new tool, and can be used that turn too. So a full excavator does not stop a player from buying and using several tools in one turn.
 
 [SOURCE chat, 2026-12-25, Q10] A tool a player gets rid of is gone, for nothing.
 
@@ -201,6 +227,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [SOURCE chat, 2026-12-25, Q40] The game ends at once when the last nugget is collected, in the middle of that player's turn: "there's no point continuing".
 
 [SOURCE chat, 2026-12-25, Q12] The game also ends when every player passes in a row, and the most money wins. Andrei expects this to be rare: "hopefully one can always dig out a nugget by using everyone's tools, especially in the endgame when tools are plenty, and still turn a profit."
+
+[INFERRED Q12] That is as many passes one after another as there are players. The game ends at the last of them, and no price drops after it.
 
 [INFERRED Q12] A player may pass their turn.
 
@@ -230,8 +258,8 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Parameter | Value | Source |
 |---|---|---|
 | `board_width` | 10 | ¶1, Q13, Q17 |
-| `board_height` | 12 for each player, for now: 24, 36, 48, 60 and 72 for 2 to 6 players | ¶1, Q47 |
-| Rounds a game should last | 10 to 15 | Q13 |
+| `board_height` | 10, and 10 more for each player: 30, 40, 50, 60 and 70 for 2 to 6 players | ¶1, Q50 |
+| Turns a game should last, all players together | about 25 with 2 players, up to about 40 with 6 | Q49 |
 | Columns that sit half a hex lower | every other one; which makes no difference while `board_width` is even | Q17, Q41 |
 | `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
 | `n_tools_max` | 5 | ¶2, Q13 |

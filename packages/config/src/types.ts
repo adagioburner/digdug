@@ -19,10 +19,10 @@ export type HeightByPlayers = Readonly<Record<number, number>>;
 export interface GameConfig {
   /** Columns of the board (GDD §2). */
   readonly board_width: number;
-  /** Hexes in each column of the board, for each number of players (GDD §2, Q47). */
+  /** Hexes in each column of the board, for each number of players (GDD §2, Q50). */
   readonly board_height: HeightByPlayers;
-  /** The rounds a game should last, which `board_height` has to be deep enough for (Q13). */
-  readonly rounds: Range;
+  /** The turns a game should last, all players together: about `min` with the fewest players, about `max` with the most (Q49). */
+  readonly turns: Range;
   /** Which columns sit half a hex lower. With an even width, nothing depends on it (Q41). */
   readonly lower_columns: LowerColumns;
   readonly n_rock_types: number;
@@ -133,6 +133,20 @@ export interface BoardPage {
   readonly layer_spread_candidates: readonly number[];
 }
 
+/** The stand-in players that measure how long games last. None of it is about the computer player (Q33). */
+export interface StandInKnobs {
+  /** The most digs in a row a stand-in looks ahead to reach a nugget. */
+  readonly run_digs_max: number;
+}
+
+/** The batch of games between stand-ins, measured against `turns`. */
+export interface GameReport {
+  /** Games at each number of players, for each kind of stand-in. */
+  readonly games: number;
+  /** Depths to compare, each at every number of players, in hexes (Q48). */
+  readonly depths: readonly number[];
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
  * that what Andrei decided and what the code added cannot be confused.
@@ -141,6 +155,8 @@ export interface EngineeringConfig {
   readonly boardgen: BoardgenKnobs;
   readonly board_checks: BoardChecks;
   readonly board_page: BoardPage;
+  readonly standin: StandInKnobs;
+  readonly game_report: GameReport;
 }
 
 export interface Config {

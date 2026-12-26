@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 and 1 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page, the depth for now, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0, 1 and 2 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -14,7 +14,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 |---|---|---|---|
 | [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | Nothing: built |
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Nothing: built |
-| [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Phase 1 |
+| [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Nothing: built |
 | [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43 |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
 | [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
@@ -122,14 +122,14 @@ Its detailed plan is [`plans/PHASE_1.md`](./plans/PHASE_1.md), and [`ARCHITECTUR
 **Andrei looked at the first boards on his phone on 2026-12-26,** and what he said ([register, section I](./OPEN_QUESTIONS.md#i-raised-by-building-the-board)) is built too, in the same pull request:
 
 - 10 across, with regular hexes. The page's switches for width, first column and hex shape are gone.
-- The depth depends on the number of players. The page has the number of players in place of the depth, which is 12 hexes a player until phase 2 has measured games ([Q47](./OPEN_QUESTIONS.md#q47)).
+- The depth depends on the number of players. The page has the number of players in place of the depth, which was 12 hexes a player until phase 2 had measured games ([Q47](./OPEN_QUESTIONS.md#q47)) and is 10 and 10 more for each player since ([Q50](./OPEN_QUESTIONS.md#q50)).
 - No nuggets in the first two rows (Q45), and none closer than 3 steps to another, so that one dig never collects two (Q27).
 - No cluster of 12 hexes or more (Q46). On the first boards half of the rock was in such clusters.
 - Clay, limestone and basalt drawn again, without the look of bricks (Q29).
 
 Where it differs from the plans, or adds to them:
 
-- **The aims are met with room to spare.** Over 200 boards of 10 by 24: sand, clay and ice are 86.9% of the rock in the top quarter, and granite and basalt 59.6% in the bottom one; 80.3% of the rock is in clusters a quarter to half as wide as the board; nuggets are 3.0 steps from the nearest other on average, and never closer than 3. The whole report is [`golden/boards/report-10x24.txt`](../golden/boards/report-10x24.txt). The same checks hold for every number of players.
+- **The aims are met with room to spare.** Over 200 boards for 2 players: sand, clay and ice are 86.5% of the rock in the top quarter, and granite and basalt 58.5% in the bottom one; 81.4% of the rock is in clusters a quarter to half as wide as the board; nuggets are 3.0 steps from the nearest other on average, and never closer than 3. The whole report is [`golden/boards/report-10x30.txt`](../golden/boards/report-10x30.txt). The same checks hold for every number of players.
 - **A hex is held as one number,** with its column and row read from it, where the detailed plan had both forms of every function.
 - **The page says how many pixels a hex takes on the screen it is on.** On a phone 360 wide that is 45 by 39.
 - **The seven textures can be told apart without colour,** by their patterns alone. That was looked at with Chromium's simulation of colour blindness.
@@ -147,13 +147,40 @@ Everything in GDD §3 to §7, as pure functions in `core`. No page, no server.
 4. **Each rule, with its source:** which hexes are exposed (¶2, Q2); a tool clears one rock and works once a turn (¶2, Q1); another player's tool costs 1 coin a dig, paid to its owner, who cannot refuse and can still use it on their own turn (Q5, Q20, Q21); one turn's digging forms a connected set, counting hexes where nuggets were (the rule of 17:58); clearing a hex collects every nugget next to it for 5 coins each, along a chain (¶3, Q6, Q15, Q22); the market's prices, their drop after every turn, replacement at 0 and on purchase, with a tool that arrived during the turn keeping its 10, and every rock equally likely in a draw (¶5, Q7, Q23, Q24, Q38, Q39); buying any number of tools and using them at once (Q8); a full excavator (¶5, Q10); the ending at once on the last nugget (¶6, Q40); the ending when every player in a row does nothing at all on their turn (Q12, Q37); the most money, with tools counting for nothing, and a shared win (Q14, Q25).
 5. **`legalActions(state)`:** everything the player on turn may do. The screens will offer exactly this, the computer player will choose from it, and the server will refuse anything outside it.
 6. **A game written out.** A command plays a whole game on a seed, with stand-in players that follow one fixed simple rule (not the computer player of phase 4), and prints it turn by turn so every coin can be checked by hand. One such game is committed as a reference file.
-7. **Whether `board_height` is right,** at each number of players. It is 12 hexes a player for now ([Q47](./OPEN_QUESTIONS.md#q47)). A batch of those games reports how many rounds a game lasts at each number of players, for a range of depths, against Andrei's aim of 10 to 15 rounds (Q13). Stand-in players are not people, so this is a first look. It is measured again with the computer player in phase 4, and Andrei's own games in phase 3 will say more. If the rounds come out wrong, other depths are put to him to rule on.
+7. **Whether `board_height` is right,** at each number of players. It was 12 hexes a player when this phase began ([Q47](./OPEN_QUESTIONS.md#q47)). A batch of those games reports how many rounds a game lasts at each number of players, for a range of depths, against Andrei's aim of 10 to 15 rounds (Q13). Stand-in players are not people, so this is a first look. It is measured again with the computer player in phase 4, and Andrei's own games in phase 3 will say more. If the rounds come out wrong, other depths are put to him to rule on.
 
 **Waits for:** phase 1. The five rules points it needed (Q25, Q37 to Q40) are answered.
 
 **Tests:** at least one per tagged statement of GDD §3 to §7, named after it, on small hand-made boards that can be read line by line. Then, over many random games: every game ends; coins are conserved (all the money in play is what the players started with, plus 5 for each nugget collected, minus what was paid to the market); the same seed, actions and draws give the same game; `applyAction` never changes the state it was given; everything `legalActions` lists is accepted, and what it does not list is refused.
 
 **Done when:** a whole game plays from start to a winner or a shared win in a test, the written-out game reads correctly on GitHub, and the batch says how many rounds a game lasts at each number of players.
+
+### What actually landed
+
+Its detailed plan is [`plans/PHASE_2.md`](./plans/PHASE_2.md), and [`ARCHITECTURE.md`](./ARCHITECTURE.md) says how the rules are held and how the stand-ins play. All seven items are built.
+
+**How long games last.** This phase began with boards 12 hexes deep for each player. Andrei saw how long games between stand-ins lasted on them, and changed both the aim and the depth on 2026-12-26 ([Q48](./OPEN_QUESTIONS.md#q48) to [Q50](./OPEN_QUESTIONS.md#q50)). The aim is now about 25 turns with 2 players, up to about 40 with 6, all players' turns together, and boards are 10 hexes deep and 10 more for each player. Over 100 games at each number of players:
+
+| | 2 players | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Hexes deep | 30 | 40 | 50 | 60 | 70 |
+| Turns | 25.1 | 29.0 | 32.7 | 34.8 | 37.9 |
+| Rounds | 12.8 | 10.0 | 8.5 | 7.4 | 6.8 |
+
+The whole report is [`golden/games/game-lengths.txt`](../golden/games/game-lengths.txt).
+
+**The written-out game** is [`golden/games/digdug-2-players.txt`](../golden/games/digdug-2-players.txt). It was also checked from start to end by a separate program that shares no code with the engine: every dig, coin, price and the board at the end agreed.
+
+**Nothing in the rules was missing.** Ten points had to be read one way or another before they could be code. They are in GDD §2, §4, §6 and §7, marked `[INFERRED]`, for Andrei to strike. The one that may surprise is that a full excavator does not limit how many tools a player buys and uses in a turn, since a tool bought in place of a used one is new (§6).
+
+Where it differs from the plans, or adds to them:
+
+- **Stand-ins use each other's tools wherever it pays.** For a while there was a second kind that never did, which showed that the length of a game depends on it. Andrei: "The idea of the game is that players share tools, so counting without sharing serves little purpose" (Q50).
+- **Games are measured in turns,** since Andrei's aim is in turns. `pnpm game:batch --depths` takes depths in hexes.
+- **A stand-in that has collected nothing yet this turn buys its way to a nugget even at a loss.** The detailed plan had left that out, and without it games between the kind that never shared lasted about 19 rounds, not 14.
+- **A stand-in with a full excavator still buys,** and never gets rid of a tool it is about to use. The detailed plan had it buy for a run only while there was room.
+- **Every statement of GDD §3 to §7 is tied to its tests** (`GDD_RULES`). A rule that changes in the GDD fails the Test check until its tests have been looked at.
+- **Finding the hexes a hex touches is faster** than phase 1 left it, with the same results. The rules ask it all the time, and batches of games were slow without it.
 
 ---
 
@@ -186,7 +213,7 @@ It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search w
 2. **Computer seats on the setup screen:** Human and Computer on every seat, and a thinking time of 1 to 60 seconds for each computer (GDD §11.2, §11.7).
 3. **The computer's turn on screen:** "<name> is thinking…" over a filling bar, then its move played out as a person's is (GDD §11.7). It thinks in short slices so the page never freezes.
 4. **Games it plays against itself,** in the harness: any number of games, reporting wins by seat, rounds, money, and the machine they ran on, since thinking time in seconds makes results depend on the machine. And one version against another, to tell whether a change made it stronger.
-5. **The first numbers on balance,** brought to Andrei as proposals he rules on one at a time: how long games last against the aim of 10 to 15 rounds, whether moving first is an advantage, and how often a game ends by everyone passing.
+5. **The first numbers on balance,** brought to Andrei as proposals he rules on one at a time: how long games last against the aim ([Q49](./OPEN_QUESTIONS.md#q49)), whether moving first is an advantage, and how often a game ends by everyone passing.
 
 **Tests:** with a fake clock, the search stops within its time and returns a legal action; games it plays against itself always end.
 
@@ -256,7 +283,7 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
-**Whether the changed boards look right** on the board page, the redrawn textures included. That does not stop phase 2.
+**Whether the changed boards look right** on the board page, the redrawn textures included. That does not stop phase 3.
 
 And one thing is his to do when he likes: make the Typecheck and Test checks required on main, in the repository's settings (§5).
 

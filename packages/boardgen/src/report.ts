@@ -99,12 +99,6 @@ export function reportOnBatch({ players, boards, attempts }: Batch, config: Conf
       ),
       none('Boards with one rock from side to side', measures.filter((m) => m.blocked).length),
       {
-        name: 'Nuggets for each player, on average',
-        aim: `${game.rounds.min} to ${game.rounds.max}, one for each round`,
-        measured: forEachPlayer.toFixed(1),
-        holds: forEachPlayer >= game.rounds.min && forEachPlayer <= game.rounds.max,
-      },
-      {
         name: 'Steps from a nugget to the nearest other, on average',
         aim: `${distances.min} to ${distances.max}`,
         measured: nearest.toFixed(2),
@@ -122,7 +116,7 @@ export function reportOnBatch({ players, boards, attempts }: Batch, config: Conf
     ],
     notes: [
       `Nuggets on a board: ${(nuggets / boards.length).toFixed(1)} on average, from ${Math.min(...onEach)} ` +
-        `to ${Math.max(...onEach)}, which is ${percent(nuggets / hexes)} of the hexes`,
+        `to ${Math.max(...onEach)}, which is ${percent(nuggets / hexes)} of the hexes and ${forEachPlayer.toFixed(1)} for each player`,
       `Steps from a nugget to the nearest other: ${distribution(tally(nearestNuggets), nearestNuggets.length)}`,
       `Hexes in a cluster: ${(sum(sizes) / sizes.length).toFixed(1)} on average; ${distribution(tally(sizes), sizes.length)}`,
       `Columns a cluster stands in, by its share of the rock: ${distribution([...found.rockByColumns], rockHexes)}`,

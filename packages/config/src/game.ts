@@ -7,8 +7,8 @@ import { ROCK_TYPES } from './vocabulary.ts';
  */
 export const GAME_CONFIG: GameConfig = {
   board_width: 10,
-  board_height: { 2: 24, 3: 36, 4: 48, 5: 60, 6: 72 },
-  rounds: { min: 10, max: 15 },
+  board_height: { 2: 30, 3: 40, 4: 50, 5: 60, 6: 70 },
+  turns: { min: 25, max: 40 },
   lower_columns: 'even',
   n_rock_types: 7,
   rock_types: ROCK_TYPES,

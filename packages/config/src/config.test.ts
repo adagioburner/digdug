@@ -30,10 +30,10 @@ describe('the config', () => {
     expect(new Set(Object.values(GAME_CONFIG.market_draw_weights)).size).toBe(1);
   });
 
-  it('has a depth for each number of players, 12 hexes a player (Q47)', () => {
+  it('has a depth for each number of players, 10 hexes and 10 more for each player (Q50)', () => {
     const { board_height, players } = GAME_CONFIG;
     const each = Array.from({ length: players.max - players.min + 1 }, (_, i) => players.min + i);
-    expect(board_height).toEqual(Object.fromEntries(each.map((n) => [n, 12 * n])));
+    expect(board_height).toEqual(Object.fromEntries(each.map((n) => [n, 10 + 10 * n])));
   });
 
   it('has no range upside down', () => {
@@ -64,7 +64,7 @@ describe('GDD_ROWS', () => {
 });
 
 describe('the numbers the code adds', () => {
-  const { boardgen, board_checks, board_page } = ENGINEERING_CONFIG;
+  const { boardgen, board_checks, board_page, standin, game_report } = ENGINEERING_CONFIG;
 
   it('keeps every share between 0 and 1', () => {
     const shares = {
@@ -89,6 +89,7 @@ describe('the numbers the code adds', () => {
   it.each([
     ['nugget_spacing_candidates', board_page.nugget_spacing_candidates],
     ['layer_spread_candidates', board_page.layer_spread_candidates],
+    ['depths', game_report.depths],
   ])('offers %s in order, none twice', (_, candidates) => {
     expect([...new Set(candidates)].sort((a, b) => a - b)).toEqual(candidates);
   });
@@ -96,6 +97,17 @@ describe('the numbers the code adds', () => {
   it('offers what the generator starts with', () => {
     expect(board_page.nugget_spacing_candidates).toContain(boardgen.nugget_spacing);
     expect(board_page.layer_spread_candidates).toContain(boardgen.layer_spread);
+  });
+
+  it('counts games and digs in whole numbers above 0', () => {
+    for (const count of [standin.run_digs_max, game_report.games, ...game_report.depths]) {
+      expect(count).toBeGreaterThan(0);
+      expect(Number.isInteger(count)).toBe(true);
+    }
+  });
+
+  it("compares the game's own depths with each other (Q48)", () => {
+    expect(game_report.depths).toEqual(expect.arrayContaining(Object.values(GAME_CONFIG.board_height)));
   });
 });
 

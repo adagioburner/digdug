@@ -26,7 +26,9 @@ export function hexCount({ width, height }: Grid): number {
 
 /** Every hex, in the order of its id: row by row, from the top left. */
 export function allHexes(grid: Grid): HexId[] {
-  return Array.from({ length: hexCount(grid) }, (_, hex) => hex);
+  const hexes: HexId[] = [];
+  for (let hex = 0; hex < hexCount(grid); hex++) hexes.push(hex);
+  return hexes;
 }
 
 export function colOf({ width }: Grid, hex: HexId): number {
@@ -63,22 +65,27 @@ function halvesDown(grid: Grid, hex: HexId): number {
   return 2 * rowOf(grid, hex) + (isLowered(grid, colOf(grid, hex)) ? 1 : 0);
 }
 
-/** The hexes a hex touches: six, or fewer at the edges of the board. */
+/** The hexes a hex touches: six, or fewer at the edges of the board. The rules ask this more than anything else. */
 export function neighbours(grid: Grid, hex: HexId): HexId[] {
+  const { width } = grid;
+  const count = hexCount(grid);
   const col = colOf(grid, hex);
-  const row = rowOf(grid, hex);
   // A lowered hex touches, in each column beside it, the hex of its own row
   // and the one below; a high hex, the one of its own row and the one above.
-  const beside = isLowered(grid, col) ? row + 1 : row - 1;
-  const around: [number, number][] = [
-    [col, row - 1],
-    [col, row + 1],
-    [col - 1, row],
-    [col - 1, beside],
-    [col + 1, row],
-    [col + 1, beside],
-  ];
-  return around.filter(([c, r]) => onBoard(grid, c, r)).map(([c, r]) => r * grid.width + c);
+  const beside = isLowered(grid, col) ? hex + width : hex - width;
+  const besideOnBoard = beside >= 0 && beside < count;
+  const found: HexId[] = [];
+  if (hex >= width) found.push(hex - width);
+  if (hex + width < count) found.push(hex + width);
+  if (col > 0) {
+    found.push(hex - 1);
+    if (besideOnBoard) found.push(beside - 1);
+  }
+  if (col < width - 1) {
+    found.push(hex + 1);
+    if (besideOnBoard) found.push(beside + 1);
+  }
+  return found;
 }
 
 /** Steps of the shortest walk from one hex to another; hexes that touch are 1 apart. */

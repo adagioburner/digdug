@@ -4,7 +4,7 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q45 to Q47 on 2026-12-26. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q45 to Q50 on 2026-12-26. **Withdrawn:** Q41, Q42.
 
 **Outstanding: 3.** Q33, how the computer chooses its move; and Q43 and Q44, from the answers to Q30 and Q31. None stops the building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
@@ -164,7 +164,7 @@ Andrei, 2026-12-25 at 17:45 UTC: *"number of players: 2 to 6, board_width: so it
 
 The board's width and height are given as aims, not numbers. The numbers have to come from measuring: a width from a phone mock-up, a depth from played-out games, both for Andrei to confirm.
 
-**The width, 2026-12-26: 10 across,** in his [answers on seeing the board](#i-raised-by-building-the-board): "10 across works well, not flattened." The depth depends on the number of players: [Q47](#q47).
+**The width, 2026-12-26: 10 across,** in his [answers on seeing the board](#i-raised-by-building-the-board): "10 across works well, not flattened." The depth depends on the number of players: [Q50](#q50). The 10 to 15 rounds became a number of turns: [Q49](#q49).
 
 The question as asked:
 
@@ -624,7 +624,7 @@ GDD §2 and §5. Q15 asked whether nuggets can be anywhere or only below some de
 GDD §2, from Q15, which gave the width a cluster blocks and not its size. This was not asked: Andrei said it on seeing the boards, where half of all the rock was in clusters of 12 hexes or more, up to 23. With his "I guess", 11 is the largest for now and his to change.
 
 <a id="q47"></a>
-### Q47. ~~How deep is the board for each number of players?~~ **Answered 2026-12-26: 12 hexes for each player, for now**
+### Q47. ~~How deep is the board for each number of players?~~ **Answered 2026-12-26: 12 hexes for each player, for now; changed the same day (Q48 to Q50)**
 
 GDD §2 and §9, from Q13. Andrei, 2026-12-26 at 00:22 UTC: *"The depth should depend on the number of players."* He gave no numbers, so these were put on the board page and to him, to confirm or replace:
 
@@ -634,4 +634,86 @@ GDD §2 and §9, from Q13. Andrei, 2026-12-26 at 00:22 UTC: *"The depth should d
 
 They are worked out from two things he said: a game lasts 10 to 15 rounds (Q13), and there should be enough nuggets for everyone to get at least one each turn (Q15). At 12 hexes a player, each has 12 to 13 nuggets, one for each round of a game in the middle of that range. On a phone 360 wide a board for 2 is about one and a third screens tall, and one for 6 about four.
 
-**Answered** at 05:55 UTC: *"that woll do for the moment"*. How many rounds a game really lasts is not known until games are played. Phase 2 measures it for each number of players, and if it is not 10 to 15, brings other depths for Andrei to rule on.
+**Answered** at 05:55 UTC: *"that woll do for the moment"*. How many rounds a game really lasts is not known until games are played. Phase 2 measures it for each number of players, and if it is not 10 to 15, brings other depths for Andrei to rule on. **Measured and changed the same day:** [Q48](#q48) to [Q50](#q50).
+
+---
+
+## J. Raised by measuring games
+
+<a id="q48"></a>
+### Q48. ~~Now that games have been measured, how deep should the board be?~~ **Answered 2026-12-26: 25 hexes and 5 more for each player, so that games with 5 or 6 take fewer rounds; changed within the hour (Q49, Q50)**
+
+GDD §2 and §9, from Q13 and Q47. The aim is a game of 10 to 15 rounds. No person has played yet, so phase 2 measured games between stand-ins: players that follow a fixed rule ([`ARCHITECTURE.md`](./ARCHITECTURE.md) has it). How long a game lasts turned out to depend on how much players dig with each other's tools, so there are two kinds. One does it whenever it pays, the other never does. Each number is the average over 100 games, with the share of those games that lasted 10 to 15 rounds.
+
+**When everyone uses everyone's tools whenever it pays:**
+
+| Hexes a player | 2 players | 3 players | 4 players | 5 players | 6 players |
+|---|---|---|---|---|---|
+| **12, as it is** | 10.8 (81%) | 9.3 (42%) | 8.1 (8%) | 7.4 (4%) | 6.7 (0%) |
+| 14 | 12.2 (89%) | 10.4 (76%) | 8.8 (23%) | 8.0 (9%) | 7.6 (2%) |
+| 16 | 13.8 (82%) | 11.4 (89%) | 10.1 (69%) | 8.8 (21%) | 8.3 (8%) |
+| 20 | 15.9 (35%) | 13.3 (89%) | 11.5 (91%) | 10.3 (76%) | 9.5 (49%) |
+| 24 | 18.1 (7%) | 14.6 (64%) | 12.9 (91%) | 11.8 (95%) | 10.5 (80%) |
+
+**When everyone digs with their own tools only:**
+
+| Hexes a player | 2 players | 3 players | 4 players | 5 players | 6 players |
+|---|---|---|---|---|---|
+| **12, as it is** | 13.2 (86%) | 13.6 (89%) | 13.6 (95%) | 13.7 (89%) | 13.8 (96%) |
+| 14 | 15.2 (68%) | 15.4 (56%) | 15.3 (60%) | 15.6 (49%) | 15.6 (53%) |
+| 16 | 16.9 (23%) | 17.1 (15%) | 17.2 (11%) | 16.9 (7%) | 17.4 (5%) |
+| 20 | 20.1 (0%) | 20.2 (0%) | 20.3 (0%) | 20.3 (0%) | 20.6 (0%) |
+| 24 | 23.4 (2%) | 23.3 (0%) | 23.3 (0%) | 23.5 (0%) | 23.4 (0%) |
+
+So for 2 players 12 hexes each is right either way. For more, it is right if they keep to their own tools and too shallow if they share: with 6 players each turn then collects two nuggets, not one, and the game is over in 7 rounds. No one depth suits both from 4 players on. Real players will be somewhere between, and the stand-ins cannot say where, though Q12's answer expects that players will use everyone's tools, "especially in the endgame".
+
+Depth also costs scrolling: a board for 6 is about four phone screens tall at 12 hexes a player, and about eight at 24.
+
+- A: Keep 12 for each player until you have played real games in phase 3, then decide.
+- B: Make the boards for 3 to 6 players deeper now, for players who share tools: 16 a player for 3 (48 deep), 20 for 4 and 5 (80 and 100), and 24 for 6 (144).
+- C: Something else.
+
+Claude's suggestion was A.
+
+**Answered:** C. Andrei, 2026-12-26 at 12:32 UTC: *"Concerning the length of the game, the rule should be different after all. We are aiming for a balance between games with different numbers of players: we want games with 5 or 6 players take less rounds because otherwise they will be too long in turns. 25+5\*n_players sounds more like it."*
+
+The formula is read as the depth in hexes, since it takes the place of 12 for each player: 35, 40, 45, 50 and 55 for 2 to 6 players. Measured the same way as above, 100 games each:
+
+| | 2 players | 3 players | 4 players | 5 players | 6 players |
+|---|---|---|---|---|---|
+| Hexes deep | 35 | 40 | 45 | 50 | 55 |
+| Rounds, using everyone's tools whenever it pays | 14.3 | 10.0 | 7.7 | 6.7 | 5.8 |
+| Rounds, own tools only | 18.5 | 14.9 | 13.2 | 12.1 | 11.3 |
+| Turns, using everyone's tools whenever it pays | 28 | 29 | 29 | 31 | 32 |
+| Turns, own tools only | 36 | 44 | 51 | 58 | 65 |
+
+What followed: how many rounds are aimed at was no longer the same for every number of players ([Q49](#q49)).
+
+<a id="q49"></a>
+### Q49. ~~How long should a game last at each number of players?~~ **Answered 2026-12-26: about 25 turns with 2 players, up to about 40 with 6**
+
+GDD §2 and §9, from Q13 and Q48. The aim was 10 to 15 rounds for everyone. Since Q48, games with 5 or 6 players should take fewer. He was shown the table above and asked how many, and whether 10 to 15 still held for fewer players.
+
+**Answered** at 13:05 UTC, by turns and not by rounds: *"the formula needs adjusting, I'm aiming for from about 25 turns for 2 players to 40 for 6"*. That is about 12 rounds for 2 players and 7 for 6. It takes the place of the 10 to 15 rounds.
+
+<a id="q50"></a>
+### Q50. ~~How much sharing of tools are the 25 to 40 turns meant for?~~ **Answered 2026-12-26: players share tools wherever it pays, so the board is 10 hexes deep and 10 more for each player**
+
+GDD §1, §2 and §9, from Q49. The depth that gives those turns depends on how much players dig with each other's tools. Turns a game lasted, on average over 100 games between stand-ins:
+
+| Depth | Stand-ins | 2 players | 3 players | 4 players | 5 players | 6 players |
+|---|---|---|---|---|---|---|
+| 15 + 5 for each player | share | 23 | 24 | 25 | 27 | 27 |
+| | do not | 27 | 34 | 41 | 48 | 56 |
+| **10 + 10 for each player** | **share** | **25** | **29** | **33** | **35** | **38** |
+| | do not | 31 | 44 | 56 | 67 | 78 |
+| 18 + 2 for each player | share | 20 | 20 | 20 | 21 | 21 |
+| | do not | 25 | 29 | 33 | 36 | 40 |
+
+- A: In between, 15 + 5 for each player. The turns come out right halfway between the two.
+- B: Everybody shares, 10 + 10 for each player.
+- C: Nobody shares, 18 + 2 for each player.
+
+**Answered** at 13:07 UTC: B. At 13:08 he added: *"The idea of the game is that players share tools, so counting without sharing serves little purpose."* The stand-ins that never share are gone since, and the measurements with them.
+
+On a phone 360 wide a board for 2 is a little under two screens tall, and one for 6 about four.

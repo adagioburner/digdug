@@ -2,7 +2,7 @@
 
 An online multiplayer game about digging for gold. Dig It Up is the name as it stands; Digdug was the working title and is still the repository's name.
 
-The rules are decided, and the game is being built in phases. There is nothing to play yet, but the board can be looked at: any seed's, for 2 to 6 players.
+The rules are decided, and the game is being built in phases. There is nothing to play yet, but the board can be looked at: any seed's, for 2 to 6 players. The rules are built and tested as code, and [a whole game between stand-in players](./golden/games/digdug-2-players.txt) is written out turn by turn.
 
 ## Looking at the work, with nothing to install
 
@@ -33,5 +33,7 @@ pnpm dev                       # the site, at http://localhost:5173
 pnpm build                     # the site, as files in apps/web/dist
 pnpm board digdug --players=2  # a board as text, for any seed
 pnpm board:batch --players=2   # 200 boards measured against the design's aims
+pnpm game digdug --players=2   # a whole game between stand-in players, turn by turn
+pnpm game:batch                # how many turns such games last, for 2 to 6 players
 pnpm run test:update-golden    # only after reading golden/README.md
 ```

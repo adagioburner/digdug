@@ -59,18 +59,19 @@ describe('generateBoard', () => {
     expect(clusters(3)).toBeLessThan(clusters(2.5));
     expect(clusters(2.5)).toBeLessThan(clusters(2));
 
-    // Rocks of the top found in the bottom half, and the other way round.
-    const strays = (layerSpread: number): number =>
-      total(withBoardgenKnobs(DEFAULT_CONFIG, { layer_spread: layerSpread }), (board) => {
-        const rocks = DEFAULT_CONFIG.game.rock_types;
-        return board.cells.filter((cell, hex) => {
-          const deep = depthShare(board, hex) > 0.5;
-          const order = rocks.indexOf(cell as (typeof rocks)[number]);
-          return order >= 0 && (deep ? order < 2 : order > 4);
-        }).length;
-      });
-    expect(strays(0.05)).toBeLessThan(strays(0.1));
-    expect(strays(0.1)).toBeLessThan(strays(0.3));
+    // How far rock lies from the depth its kind is at home at, on average, as a share of the board's.
+    const rocks = DEFAULT_CONFIG.game.rock_types;
+    const astray = (layer_spread: number): number => {
+      const { boards } = generateBatch(2, withBoardgenKnobs(DEFAULT_CONFIG, { layer_spread }), 40);
+      const each = boards.flatMap((board) =>
+        board.cells.flatMap((cell, hex) =>
+          cell === 'nugget' ? [] : [Math.abs(depthShare(board, hex) - (rocks.indexOf(cell) + 0.5) / rocks.length)],
+        ),
+      );
+      return each.reduce((sum, distance) => sum + distance, 0) / each.length;
+    };
+    expect(astray(0.05)).toBeLessThan(astray(0.1));
+    expect(astray(0.1)).toBeLessThan(astray(0.3));
   });
 
   it('gives up after max_attempts, saying which rule kept failing', () => {
@@ -88,16 +89,16 @@ describe('the reference files (golden/README.md before updating them)', () => {
   it('match the board for the seed digdug', async () => {
     const { board, attempts } = generateBoardWithAttempts('digdug', 2, DEFAULT_CONFIG);
     const text =
-      `# The board for the seed "digdug" and 2 players, 10 wide and 24 deep.\n` +
+      `# The board for the seed "digdug" and 2 players, ${board.width} wide and ${board.height} deep.\n` +
       `# ${nuggets(board).length} nuggets, ${findClusters(board).length} clusters, made in ${attempts} attempt.\n` +
       `# How to read it: docs/ARCHITECTURE.md.\n\n` +
       boardToText(board);
-    await expect(text).toMatchFileSnapshot('../../../golden/boards/digdug-10x24.txt');
+    await expect(text).toMatchFileSnapshot('../../../golden/boards/digdug-10x30.txt');
   });
 
   it('match the report on 200 boards', async () => {
     const report = formatBoardReport(reportOnBatch(generateBatch(2, DEFAULT_CONFIG, board_checks.report_boards), DEFAULT_CONFIG));
-    await expect(report).toMatchFileSnapshot('../../../golden/boards/report-10x24.txt');
+    await expect(report).toMatchFileSnapshot('../../../golden/boards/report-10x30.txt');
   });
 
   it('come from the seeds the report names', () => {

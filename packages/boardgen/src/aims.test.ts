@@ -19,15 +19,12 @@ describe('the aims of GDD §2, over a batch of boards', () => {
     expect(Math.max(...batch.attempts)).toBe(1);
   });
 
-  it('hold for every knob setting the page offers, but for how many nuggets there are', () => {
+  it('hold for every knob setting the page offers', () => {
     for (const nugget_spacing of board_page.nugget_spacing_candidates) {
       for (const layer_spread of board_page.layer_spread_candidates) {
         const config = withBoardgenKnobs(DEFAULT_CONFIG, { nugget_spacing, layer_spread });
         const { checks } = reportOnBatch(generateBatch(2, config, 60), config);
-        // Nuggets further apart are fewer, and the depths are for the spacing the config has.
-        const others = checks.filter(({ name }) => !name.startsWith('Nuggets for each player'));
-        expect(others).toHaveLength(checks.length - 1);
-        expect(missed(others), `spacing ${nugget_spacing}, spread ${layer_spread}`).toEqual([]);
+        expect(missed(checks), `spacing ${nugget_spacing}, spread ${layer_spread}`).toEqual([]);
       }
     }
   });
