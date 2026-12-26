@@ -74,7 +74,8 @@ function eventsToText(events: readonly GameEvent[], board: Board): string[] {
   const goOn = (words: string): void => {
     lines.push(`${lines.pop() ?? ''}${words}`);
   };
-  for (const event of events) {
+  for (const [i, event] of events.entries()) {
+    const before = events[i - 1]?.type;
     switch (event.type) {
       case 'dug': {
         const whose = event.owner === event.seat ? `${a(event.rock)} tool of their own` : `${name(event.owner)}'s ${event.rock} tool`;
@@ -94,7 +95,8 @@ function eventsToText(events: readonly GameEvent[], board: Board): string[] {
         lines.push(`  buys the ${event.rock} tool for ${coins(event.price)}`);
         break;
       case 'toolArrived':
-        goOn(`; ${a(event.rock)} tool comes onto the market at ${event.price}`);
+        if (before === 'toolWithdrawn') goOn(`; ${a(event.rock)} tool comes onto the market at ${event.price}`);
+        else lines.push(`  ${a(event.rock)} tool comes onto the market at ${event.price}, for one bought`);
         break;
       case 'turnEnded':
         lines.push(event.passed ? '  passes' : '  ends the turn');
@@ -133,7 +135,7 @@ function standing({ players }: GameState): string {
 }
 
 function marketOf({ market }: GameState): string {
-  return market.map(({ rock, price }) => `${rock} ${price}`).join(', ');
+  return market.map((offer) => (offer === null ? 'nothing' : `${offer.rock} ${offer.price}`)).join(', ');
 }
 
 function rocksOf(tools: Player['tools']): string {

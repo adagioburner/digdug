@@ -2,7 +2,7 @@ import { type Cluster, findClusters, generateBoard } from '@digdug/boardgen';
 import { allHexes, type Board, neighbours } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
-import { configOf, START } from '../settings.ts';
+import { configOf, START } from '../pages/settings.ts';
 import { drawingSize, hexPoints, outline } from './geometry.ts';
 
 const BOARD: Board = generateBoard('digdug', START.players, configOf(START));

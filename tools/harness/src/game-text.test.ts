@@ -33,7 +33,7 @@ describe('a game written out', () => {
       }
       const reward = /^ {2}collects the nugget at .*: (\d+) coins?$/.exec(line);
       if (reward) pay(onTurn, Number(reward[1]));
-      const price = /^ {2}buys the \w+ tool for (\d+) coins?;/.exec(line);
+      const price = /^ {2}buys the \w+ tool for (\d+) coins?$/.exec(line);
       if (price) pay(onTurn, -Number(price[1]));
 
       const standing = /^ {2}((?:\w+ \d+(?:, )?)+)\. The market: /.exec(line)?.[1];
@@ -64,6 +64,7 @@ describe('a game written out', () => {
       ['toolBought', /^ {2}buys the /gm],
       ['toolDiscarded', /^ {2}gets rid of /gm],
       ['toolWithdrawn', /^ {2}the \w+ tool on the market reaches 0; /gm],
+      ['toolArrived', / tool comes onto the market at \d+/gm],
       ['turnStarted', /^Turn (?!1:)\d+: /gm],
     ] as const) {
       expect(text.match(line)?.length ?? 0, type).toBe(events.filter((event) => event.type === type).length);

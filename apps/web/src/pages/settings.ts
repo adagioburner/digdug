@@ -44,22 +44,24 @@ export function settingsFrom(search: string): Settings {
   };
 }
 
+/** What the address names the board page by. Without it the address opens the game. */
+export const BOARD_PAGE = 'board';
+
+/** Whether an address asks for the board page. */
+export function asksForBoardPage(search: string): boolean {
+  return new URLSearchParams(search).get('page') === BOARD_PAGE;
+}
+
 /**
  * The address that shows these settings. It names every one, so a link keeps
  * showing the same board when what the page starts with changes.
  */
 export function addressOf(settings: Settings): string {
-  return `?${new URLSearchParams(Object.entries(settings).map(([name, value]) => [name, String(value)]))}`;
+  const named = Object.entries(settings).map(([name, value]) => [name, String(value)]);
+  return `?${new URLSearchParams([['page', BOARD_PAGE], ...named])}`;
 }
 
 /** The config with these settings. */
 export function configOf({ nuggets, layers }: Pick<Settings, 'nuggets' | 'layers'>): Config {
   return withBoardgenKnobs(DEFAULT_CONFIG, { nugget_spacing: nuggets, layer_spread: layers });
-}
-
-const SOUNDS = ['ba', 'da', 'di', 'do', 'ga', 'go', 'ka', 'ki', 'ko', 'la', 'lo', 'lu', 'ma', 'mi', 'mo', 'na', 'ni', 'pa'];
-
-/** A new seed that can be read out: three syllables, such as `kodami`. */
-export function anotherSeed(random: () => number = Math.random): string {
-  return Array.from({ length: 3 }, () => SOUNDS[Math.floor(random() * SOUNDS.length)]).join('');
 }

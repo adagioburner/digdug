@@ -4,6 +4,7 @@ import type { Action, Buy, Dig, GameEvent } from './actions.ts';
 import { cellAt, isNugget } from './board.ts';
 import { neighbours } from './hex.ts';
 import { type PickedTool, playerOnTurn, type Refusal, toolForDig, whyIllegal } from './legal.ts';
+import { endingIsAPass, passEndsTheGame } from './passing.ts';
 import { checkRock, type GameResult, type GameState, type MarketTool, type Player, richest } from './state.ts';
 
 /** Thrown when an action is not one the player on turn may do. */
@@ -39,22 +40,20 @@ export function applyAction(state: GameState, action: Action, draws: readonly Ro
     case 'dig':
       return dig(state, action);
     case 'buy':
-      return buy(state, action, draws[0] as RockType);
+      return buy(state, action);
     case 'endTurn':
       return endTurn(state, draws);
   }
 }
 
-/** How many tools come onto the market when this action is played. */
+/**
+ * How many tools come onto the market when this action is played. They all come
+ * as a turn ends, so nothing in a turn tells the player what comes next, and it
+ * can be started over (Q51).
+ */
 export function drawsNeeded(state: GameState, action: Action): number {
-  switch (action.type) {
-    case 'dig':
-      return 0;
-    case 'buy':
-      return 1;
-    case 'endTurn':
-      return everyonePassed(state) ? 0 : state.market.filter((tool) => isWithdrawn(state, tool)).length;
-  }
+  if (action.type !== 'endTurn' || passEndsTheGame(state)) return 0;
+  return state.market.filter((offer) => offer === null || isWithdrawn(state, offer)).length;
 }
 
 /** GDD §4 and §5. */
@@ -94,8 +93,8 @@ function dig(state: GameState, { hex }: Dig): Outcome {
 }
 
 /** GDD §6. */
-function buy(state: GameState, { spot, discard }: Buy, arriving: RockType): Outcome {
-  const { rules, onTurn: seat } = state;
+function buy(state: GameState, { spot, discard }: Buy): Outcome {
+  const { onTurn: seat } = state;
   const { money, tools } = playerOnTurn(state);
   const { rock, price } = state.market[spot] as MarketTool;
   const events: GameEvent[] = [];
@@ -107,14 +106,11 @@ function buy(state: GameState, { spot, discard }: Buy, arriving: RockType): Outc
   events.push({ type: 'toolBought', seat, spot, rock, price, tool: place });
   const player: Player = { money: money - price, tools: replaceAt(tools, place, { rock, used: false }) };
 
-  const offer: MarketTool = { rock: arriving, price: rules.market_starting_price, arrivedThisTurn: true };
-  events.push({ type: 'toolArrived', spot, rock: offer.rock, price: offer.price });
-
   return {
     state: {
       ...state,
       players: replaceAt(state.players, seat, player),
-      market: replaceAt(state.market, spot, offer),
+      market: replaceAt(state.market, spot, null),
       turn: { ...state.turn, bought: state.turn.bought + 1 },
     },
     events,
@@ -124,23 +120,24 @@ function buy(state: GameState, { spot, discard }: Buy, arriving: RockType): Outc
 /** GDD §6 and §7. */
 function endTurn(state: GameState, draws: readonly RockType[]): Outcome {
   const { rules, onTurn: seat } = state;
-  const passed = isPass(state);
+  const passed = endingIsAPass(state);
   const passesInARow = passed ? state.passesInARow + 1 : 0;
   const events: GameEvent[] = [{ type: 'turnEnded', seat, passed }];
-  if (everyonePassed(state)) return end({ ...state, passesInARow }, 'everyone passed', events);
+  if (passEndsTheGame(state)) return end({ ...state, passesInARow }, 'everyone passed', events);
 
   const arriving = draws.values();
   const market = state.market.map((offer, spot): MarketTool => {
-    if (offer.arrivedThisTurn) return { ...offer, arrivedThisTurn: false };
-    if (!isWithdrawn(state, offer)) {
+    if (offer !== null && !isWithdrawn(state, offer)) {
       const price = offer.price - rules.market_price_drop;
       events.push({ type: 'priceDropped', spot, rock: offer.rock, price });
       return { ...offer, price };
     }
     const rock = arriving.next().value as RockType;
     const price = rules.market_starting_price;
-    events.push({ type: 'toolWithdrawn', spot, rock: offer.rock }, { type: 'toolArrived', spot, rock, price });
-    return { rock, price, arrivedThisTurn: false };
+    if (offer !== null) events.push({ type: 'toolWithdrawn', spot, rock: offer.rock });
+    // It is new to the next player, whatever it takes the place of, so its price has not dropped yet (Q38).
+    events.push({ type: 'toolArrived', spot, rock, price });
+    return { rock, price };
   });
 
   // Every tool can be used again, those that someone else used included (Q20).
@@ -154,19 +151,9 @@ function endTurn(state: GameState, draws: readonly RockType[]): Outcome {
   return { state: { ...state, players, market, onTurn, turn, passesInARow }, events };
 }
 
-/** Whether ending the turn now would make it a pass: the player did nothing at all (Q37). */
-function isPass({ turn }: GameState): boolean {
-  return turn.cleared.length === 0 && turn.bought === 0;
-}
-
-/** Whether ending the turn now would end the game: every player in a row has passed (Q12). */
-function everyonePassed(state: GameState): boolean {
-  return isPass(state) && state.passesInARow + 1 >= state.players.length;
-}
-
-/** Whether a market tool is replaced when the turn ends, rather than dropping in price or staying as it is. */
-function isWithdrawn({ rules }: GameState, { price, arrivedThisTurn }: MarketTool): boolean {
-  return !arrivedThisTurn && price - rules.market_price_drop <= rules.market_replacement_price;
+/** Whether a market tool is replaced when the turn ends, rather than dropping in price. */
+function isWithdrawn({ rules }: GameState, { price }: MarketTool): boolean {
+  return price - rules.market_price_drop <= rules.market_replacement_price;
 }
 
 /** The most money wins, a tie shared (GDD §7). */

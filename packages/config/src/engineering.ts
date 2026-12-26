@@ -27,6 +27,11 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     nugget_spacing_candidates: [3, 3.5],
     layer_spread_candidates: [0.06, 0.1, 0.16],
   },
+  game_page: {
+    name_max_characters: 20,
+    seed_max_characters: 40,
+    notice_seconds: 2,
+  },
   standin: {
     run_digs_max: 4,
   },

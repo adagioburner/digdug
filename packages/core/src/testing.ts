@@ -43,7 +43,7 @@ export function gameOn(text: string, { tools = [['sand', 'clay'], ['sand', 'clay
       money: money?.[seat] ?? played.starting_money,
       tools: own.map((rock) => ({ rock, used: false })),
     })),
-    market: spots.map(([rock, price]) => ({ rock, price, arrivedThisTurn: false })),
+    market: spots.map(([rock, price]) => ({ rock, price })),
   };
 }
 
@@ -95,9 +95,14 @@ export function toolsOf({ players }: GameState, seat: Seat): RockType[] {
   return (players[seat] as Player).tools.map(({ rock }) => rock);
 }
 
-/** The rock and the price at each spot of the market. */
-export function marketOf({ market }: GameState): [RockType, number][] {
-  return market.map(({ rock, price }) => [rock, price]);
+/** The rock and the price at each spot of the market, or null where one was bought this turn. */
+export function marketOf({ market }: GameState): ([RockType, number] | null)[] {
+  return market.map((offer) => offer && [offer.rock, offer.price]);
+}
+
+/** The price at each spot of the market, or null where a tool was bought this turn. */
+export function pricesOf({ market }: GameState): (number | null)[] {
+  return market.map((offer) => offer && offer.price);
 }
 
 /** Whether every nugget of the board has been collected, counted afresh. */

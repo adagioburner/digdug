@@ -11,6 +11,15 @@ export interface Step {
 }
 
 /**
+ * The steps of the turns that have ended: where a turn that is started over goes
+ * back to (Q51). Any market draws are in the last of them, so what comes next is
+ * the same as if the turn had not been begun.
+ */
+export function endedTurns<S extends Pick<Step, 'action'>>(steps: readonly S[]): readonly S[] {
+  return steps.slice(0, steps.map(({ action }) => action.type).lastIndexOf('endTurn') + 1);
+}
+
+/**
  * Plays a game again from its start and its steps. It needs no random numbers:
  * the draws are in the steps. It refuses what the rules refuse.
  */

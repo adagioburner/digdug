@@ -34,7 +34,7 @@ export type GameEvent =
   | { readonly type: 'toolDiscarded'; readonly seat: Seat; readonly tool: number; readonly rock: RockType }
   /** `tool` is the place it took in the buyer's excavator. */
   | { readonly type: 'toolBought'; readonly seat: Seat; readonly spot: number; readonly rock: RockType; readonly price: number; readonly tool: number }
-  /** A tool came onto the market. */
+  /** A tool came onto the market, as a turn ended. */
   | { readonly type: 'toolArrived'; readonly spot: number; readonly rock: RockType; readonly price: number }
   | { readonly type: 'turnEnded'; readonly seat: Seat; readonly passed: boolean }
   /** `price` is the new one. */

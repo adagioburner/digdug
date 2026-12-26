@@ -93,7 +93,7 @@ export interface PlayConfig {
   /** Days a login lasts. */
   readonly login_days: number;
   /** Excavator pictures to choose from. */
-  readonly excavator_pictures: Setting<number>;
+  readonly excavator_pictures: number;
 }
 
 /** The board generator's knobs. */
@@ -147,6 +147,16 @@ export interface GameReport {
   readonly depths: readonly number[];
 }
 
+/** The pages a game is set up and played on. */
+export interface GamePage {
+  /** Characters in the longest name, so that a player's card keeps its width. */
+  readonly name_max_characters: number;
+  /** Characters in the longest seed. */
+  readonly seed_max_characters: number;
+  /** Seconds the notice of whose turn it is stays over the board. */
+  readonly notice_seconds: number;
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
  * that what Andrei decided and what the code added cannot be confused.
@@ -155,6 +165,7 @@ export interface EngineeringConfig {
   readonly boardgen: BoardgenKnobs;
   readonly board_checks: BoardChecks;
   readonly board_page: BoardPage;
+  readonly game_page: GamePage;
   readonly standin: StandInKnobs;
   readonly game_report: GameReport;
 }

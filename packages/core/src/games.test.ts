@@ -7,7 +7,7 @@ import { type Board, type Cell, NUGGET, nuggets } from './board.ts';
 import { hexCount, type HexId, neighbours, rowOf } from './hex.ts';
 import { legalActions, whyIllegal } from './legal.ts';
 import { drawTools } from './market.ts';
-import { replay, type Step } from './replay.ts';
+import { endedTurns, replay, type Step } from './replay.ts';
 import { createRng, type Rng } from './rng.ts';
 import { createGame, type GameSetup, type GameState, type Player } from './state.ts';
 import { moneyOf, nuggetsStillThere, RULES } from './testing.ts';
@@ -127,10 +127,13 @@ describe('any game', () => {
           expect(tools.length).toBeLessThanOrEqual(RULES.n_tools_max);
         }
         expect(market).toHaveLength(RULES.market_size);
-        for (const { price } of market) {
-          expect(price).toBeGreaterThan(RULES.market_replacement_price);
-          expect(price).toBeLessThanOrEqual(RULES.market_starting_price);
+        for (const offer of market) {
+          if (offer === null) continue;
+          expect(offer.price).toBeGreaterThan(RULES.market_replacement_price);
+          expect(offer.price).toBeLessThanOrEqual(RULES.market_starting_price);
         }
+        // A spot is empty only for a tool bought this turn (Q51).
+        expect(market.filter((offer) => offer === null)).toHaveLength(turn.bought);
         expect(state.nuggetsLeft).toBe(nuggetsStillThere(state));
         expect(isOnePlace(board, turn.cleared)).toBe(true);
         const emptied = empty.flatMap((is, hex) => (is ? [hex] : []));
@@ -185,6 +188,19 @@ describe('any game', () => {
       const again: Outcome = replay(setup, steps);
       expect(again.state).toEqual(states.at(-1));
       expect(again.events).toEqual(events);
+    }
+  });
+
+  it('is where it was when a turn is started over, with the same market to come (Q51)', () => {
+    for (const { setup, steps, states } of GAMES.slice(0, 40)) {
+      for (const [played, { turn }] of states.entries()) {
+        const back = endedTurns(steps.slice(0, played));
+        const { state } = replay(setup, back);
+        // An ended game ended its turn, but its last action is not an `endTurn` when it was a dig.
+        if (states[played]?.result === null) expect(state).toEqual(states.find((other) => other.turn.number === turn.number));
+        // Nothing drawn is lost with the steps that go.
+        expect(steps.slice(back.length, played).flatMap(({ draws }) => draws)).toEqual([]);
+      }
     }
   });
 
