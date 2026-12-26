@@ -26,6 +26,10 @@ describe('the config', () => {
     expect(ranges.length).toBeGreaterThan(0);
     for (const { path, min, max } of ranges) expect(min, path).toBeLessThanOrEqual(max);
   });
+
+  it('starts a player with no more tools than an excavator holds (¶2)', () => {
+    expect(GAME_CONFIG.starting_tools).toBeLessThanOrEqual(GAME_CONFIG.n_tools_max);
+  });
 });
 
 describe('GDD_ROWS', () => {

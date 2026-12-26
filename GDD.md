@@ -4,6 +4,8 @@ Dig It Up is the game's name as it stands (Q18). Digdug was the working title, a
 
 Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). No rule here is implemented yet; the numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
+Changed on 2026-12-26 at 05:55 UTC, at Andrei's word: a player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3 (§3, §9, Q13).
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
@@ -80,11 +82,17 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶2] Each tool can clear only one type of rock.
 
-[SOURCE ¶4] Players start with an excavator and one tool of their choice, plus `starting_money`.
+[SOURCE ¶4] Players start with an excavator and tools of their choice, plus `starting_money`.
 
-[SOURCE chat, 2026-12-25, Q9] The starting tool is free and of any type, and two players may choose the same.
+[SOURCE chat, 2026-12-26, Q13] A player starts with 2 tools, and `n_tools_max` is 5: "let's update the initial number of tools to 2, and the maximum to 5. Otherwise players will find themselves too often without good moves". The 2 replaces the "one tool" of ¶4, and the 5 replaces the 3 Andrei gave the day before (Q13).
 
-[SOURCE chat, 2026-12-25, Q35] Each player chooses their starting tool on the setup screen, with the board in view. They may change it until the game starts, and everyone sees the choices.
+[SOURCE chat, 2026-12-25, Q9] A starting tool is free and of any type, and two players may choose the same.
+
+[SOURCE chat, 2026-12-25, Q35] Each player chooses their starting tools on the setup screen, with the board in view. They may change them until the game starts, and everyone sees the choices.
+
+[INFERRED ¶4, Q9, Q35] ¶4, Q9 and Q35 were said when a player started with one tool. They are read as holding for each of the two: both are of the player's choice, free and of any type, and both are chosen on the setup screen.
+
+[INFERRED Q9, Q11] A player's two starting tools may be for the same rock: each is of any type (Q9), and an excavator may hold two tools for the same rock (Q11).
 
 [SOURCE chat, 2026-12-25, Q3] An excavator has no place on the board. Any player can dig any exposed hex anywhere.
 
@@ -202,11 +210,11 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | `board_width` | not fixed yet: fits comfortably on a phone screen with hexes still clickable; 10 to try first | ¶1, Q13, Q17 |
 | `board_height` | not a number yet: deep enough for a game of 10 to 15 rounds | ¶1, Q13 |
 | `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
-| `n_tools_max` | 3 | ¶2, Q13 |
+| `n_tools_max` | 5 | ¶2, Q13 |
 | `starting_money` | 50 | ¶4, Q28 |
 | `market_size` | 5 | ¶5, Q13 |
 | Players in a game | 2 to 6 | Q13 |
-| Tools a player starts with | 1 | ¶4 |
+| Tools a player starts with | 2 | Q13, replacing ¶4's 1 |
 | Fee for using someone else's excavator | 1 coin | ¶2 |
 | Tools a player may buy in a turn | no limit | Q8 |
 | Reward for a gold nugget | 5 coins | Q15, replacing ¶3's 10 |
@@ -312,7 +320,7 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q49, AG Q56] When two people's actions cross, the one that reaches the server first counts and the others are told. Andrei there: "What conflict resolution happens by default doesn't matter as long as such races are properly detected and resolved and the players are notified and allowed to act on it."
 
-[SOURCE chat, 2026-12-25, Q35] Each player's starting tool is set on this screen too (§3).
+[SOURCE chat, 2026-12-25, Q35] Each player's starting tools are set on this screen too (§3).
 
 ### 11.3 Accounts and the game list
 
@@ -410,7 +418,7 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG §12] "For everything else please use sensible defaults that are recommended for standard MCTS implementations": the search picks what to look at next by UCT with an exploration constant of √2, and the move played is the one it looked at most.
 
-[OPEN Q33] What the search weighs on a turn, how the games it imagines are played out, and how it scores them. In AdventureGame all three are built on that game's map, and nothing of them carries over. Also open under Q33: whether a computer seat's starting tool (Q35) is chosen by the computer or by whoever sets up the game.
+[OPEN Q33] What the search weighs on a turn, how the games it imagines are played out, and how it scores them. In AdventureGame all three are built on that game's map, and nothing of them carries over. Also open under Q33: whether a computer seat's starting tools (Q35) are chosen by the computer or by whoever sets up the game.
 
 [SOURCE chat, 2026-12-25, Q16; AG §9, AG Q21] The computer thinks for a set time per move, 10 seconds to start with, counted in seconds and not in games imagined. Andrei there: "Let's stick to the seconds budget for AI, the purpose of this game is fun, not the strongest and most consistent AI." Its strength therefore depends on the machine it thinks on.
 
@@ -420,7 +428,7 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q42] While it thinks, the game reads "<name> is thinking…" over a bar that fills across its thinking time, and the turn's buttons are hidden. Its move then plays out as a person's does.
 
-[INFERRED Q16] Computer players follow the same rules as people. That includes choosing a starting tool (§3).
+[INFERRED Q16] Computer players follow the same rules as people. That includes choosing starting tools (§3).
 
 ### 11.8 Where it runs
 

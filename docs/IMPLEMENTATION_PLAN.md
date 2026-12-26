@@ -143,7 +143,7 @@ The first game screens: a whole game on one device, 2 to 6 people passing it rou
 
 It opens with the details page of §2. Among the things that page will ask, none of which is decided here: whether a dig is final the moment it is tapped or can be taken back until the turn ends; how a player chooses between tools that could clear the same hex; and what the turn log says.
 
-1. **New game:** the seats, each with its name, its excavator picture (Q30) and its starting tool, set with the board in view (Q35); the board by its seed with a preview; and "Shuffle seats" (GDD §11.1, §11.2).
+1. **New game:** the seats, each with its name, its excavator picture (Q30) and its starting tools, set with the board in view (Q35); the board by its seed with a preview; and "Shuffle seats" (GDD §11.1, §11.2).
 2. **The play screen**, phone first, since a phone held upright is the measure the board was sized for (Q13): the board with the exposed hexes marked; for a hex, the tools that can clear it and what each costs; the market and its prices; every player's money and tools, open to all (Q34); whose turn it is, with that player's name and picture shown prominently; ending the turn; the turn log.
 3. **The end:** the winner or the shared win, and everyone's money.
 4. **The page works nothing out for itself.** What can be tapped comes from `legalActions`, and what happened comes from `applyAction`.
@@ -160,7 +160,7 @@ It opens with the details page of §2. Among the things that page will ask, none
 
 ## Phase 4: computer players
 
-It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search weighs on a turn, how it plays out the games it imagines, how it scores them, and who chooses a computer seat's starting tool. Andrei rules on it before it is built.
+It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search weighs on a turn, how it plays out the games it imagines, how it scores them, and who chooses a computer seat's starting tools. Andrei rules on it before it is built.
 
 1. **The search** in `ai`: MCTS with the standard defaults, thinking for a number of seconds (GDD §11.7). The three parts Q33 settles are separate named pieces, so one can be changed without touching the others.
 2. **Computer seats on the setup screen:** Human and Computer on every seat, and a thinking time of 1 to 60 seconds for each computer (GDD §11.2, §11.7).
