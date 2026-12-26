@@ -248,7 +248,7 @@ What the bottom line says:
 | A market tool | "Slate tool, 7 coins." With a full excavator the player's own tools are the buttons: "Which tool goes?" | Buy, once it can be |
 | The game is over | The result in a line | Result, New game |
 
-Tapping the chosen hex again is the same as Dig. Tapping anything else chooses that instead.
+Tapping anything else chooses that instead.
 
 A turn that starts shows "Ben's turn" for 2 seconds over the board, and the cards slide to Ben's. A nugget collected floats "+5" up from its hex.
 

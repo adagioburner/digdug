@@ -64,7 +64,7 @@ describe('GDD_ROWS', () => {
 });
 
 describe('the numbers the code adds', () => {
-  const { boardgen, board_checks, board_page, standin, game_report } = ENGINEERING_CONFIG;
+  const { boardgen, board_checks, board_page, game_page, standin, game_report } = ENGINEERING_CONFIG;
 
   it('keeps every share between 0 and 1', () => {
     const shares = {
@@ -99,8 +99,9 @@ describe('the numbers the code adds', () => {
     expect(board_page.layer_spread_candidates).toContain(boardgen.layer_spread);
   });
 
-  it('counts games and digs in whole numbers above 0', () => {
-    for (const count of [standin.run_digs_max, game_report.games, ...game_report.depths]) {
+  it('counts games, digs and characters in whole numbers above 0', () => {
+    const { name_max_characters, seed_max_characters } = game_page;
+    for (const count of [standin.run_digs_max, game_report.games, ...game_report.depths, name_max_characters, seed_max_characters]) {
       expect(count).toBeGreaterThan(0);
       expect(Number.isInteger(count)).toBe(true);
     }

@@ -4,7 +4,7 @@ import { cellAt, hexCount, hexId, nuggets } from '@digdug/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { configOf, START } from '../settings.ts';
+import { configOf, START } from '../pages/settings.ts';
 import { BoardView } from './BoardView.tsx';
 import { fillOf, TextureDefinitions, TEXTURES } from './textures.tsx';
 

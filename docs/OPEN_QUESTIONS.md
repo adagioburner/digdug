@@ -770,7 +770,7 @@ The plan's play screen has "the board with the exposed hexes marked" and, for a 
 
 Recommended: a row of the seven rocks says what a dig of each costs the player on turn right now: free with a tool of their own, 1 coin with someone else's, or not possible this turn. Empty hexes are dark, so the board itself shows what is exposed. Once a turn has a dig, the hexes it can go on to are outlined (the rule of one place, GDD §4). Tapping any hex says whose tool would dig it, or why it cannot be dug.
 
-As first put to Andrei, every hex that can be dug now was outlined. Counting them in games between stand-ins showed that to be a quarter of the board on average at the start of a turn and up to half, so the recommendation was changed within ten minutes, and he was told.
+As first put to Andrei, every hex that can be dug now was outlined. Counting them in games between stand-ins showed that to be a quarter of the board on average at the start of a turn and up to half, so the recommendation was changed at 13:53, in the message itself, with a line saying what had changed.
 
 <a id="q56"></a>
 ### Q56. How is the play screen laid out on a phone?
