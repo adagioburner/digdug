@@ -32,6 +32,6 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
   },
   game_report: {
     games: 100,
-    depths: [35, 40, 45, 50, 55],
+    depths: [30, 40, 50, 60, 70],
   },
 };

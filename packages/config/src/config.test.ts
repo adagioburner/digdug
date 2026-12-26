@@ -30,10 +30,10 @@ describe('the config', () => {
     expect(new Set(Object.values(GAME_CONFIG.market_draw_weights)).size).toBe(1);
   });
 
-  it('has a depth for each number of players, 25 hexes and 5 more for each player (Q48)', () => {
+  it('has a depth for each number of players, 10 hexes and 10 more for each player (Q50)', () => {
     const { board_height, players } = GAME_CONFIG;
     const each = Array.from({ length: players.max - players.min + 1 }, (_, i) => players.min + i);
-    expect(board_height).toEqual(Object.fromEntries(each.map((n) => [n, 25 + 5 * n])));
+    expect(board_height).toEqual(Object.fromEntries(each.map((n) => [n, 10 + 10 * n])));
   });
 
   it('has no range upside down', () => {

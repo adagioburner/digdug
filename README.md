@@ -34,6 +34,6 @@ pnpm build                     # the site, as files in apps/web/dist
 pnpm board digdug --players=2  # a board as text, for any seed
 pnpm board:batch --players=2   # 200 boards measured against the design's aims
 pnpm game digdug --players=2   # a whole game between stand-in players, turn by turn
-pnpm game:batch                # how many rounds such games last, for 2 to 6 players
+pnpm game:batch                # how many turns such games last, for 2 to 6 players
 pnpm run test:update-golden    # only after reading golden/README.md
 ```

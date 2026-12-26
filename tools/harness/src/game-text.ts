@@ -17,23 +17,16 @@ import {
 } from '@digdug/core';
 
 import type { PlayedGame } from './play-game.ts';
-import type { StandIn } from './standin.ts';
 
 /** What the stand-ins are called, by seat: names only so that a game can be read. */
 const NAMES = ['Ann', 'Ben', 'Cat', 'Dan', 'Eve', 'Fay'] as const;
-
-/** How the two kinds are described. */
-export const IN_WORDS: Readonly<Record<StandIn, string>> = {
-  'uses-all': "that use each other's tools where it pays",
-  'own-only': 'that dig with their own tools only',
-};
 
 /**
  * A whole game in words, turn by turn, so that every rule and every coin can be
  * checked by reading. It is written from the events alone, as a turn log on the
  * screen will be; only the line that ends a turn is read off the game itself.
  */
-export function gameToText(game: PlayedGame, seed: Seed, kind: StandIn): string {
+export function gameToText(game: PlayedGame, seed: Seed): string {
   const { setup, steps, end } = game;
   const { board } = setup;
   const start = createGame(setup);
@@ -41,7 +34,7 @@ export function gameToText(game: PlayedGame, seed: Seed, kind: StandIn): string 
   const gold = nuggets(board).length;
 
   const lines: string[] = [
-    `# The game for the seed "${seed}" and ${players} players, played by stand-ins ${IN_WORDS[kind]}.`,
+    `# The game for the seed "${seed}" and ${players} players, played by stand-ins.`,
     `# ${howItEnded(end)} ${end.players.map(({ money }, seat) => `${name(seat)} ${money}`).join(', ')}: ${whoWon(end)}.`,
     '# c4 r3 is the third hex from the top of the fourth column. docs/ARCHITECTURE.md says how to read a board.',
     '',

@@ -3,12 +3,11 @@ import { describe, expect, it } from 'vitest';
 
 import { gameToText } from './game-text.ts';
 import { playStandInGame } from './play-game.ts';
-import { STAND_INS, type StandIn } from './standin.ts';
 
 const { game } = DEFAULT_CONFIG;
 
-function written(seed: string, players: number, kind: StandIn): string {
-  return gameToText(playStandInGame(seed, players, DEFAULT_CONFIG, kind), seed, kind);
+function written(seed: string, players: number): string {
+  return gameToText(playStandInGame(seed, players, DEFAULT_CONFIG), seed);
 }
 
 describe('a game written out', () => {
@@ -48,19 +47,16 @@ describe('a game written out', () => {
     return checked;
   }
 
-  it.each(STAND_INS.flatMap((kind) => [2, 4, 6].map((players) => [kind, players] as const)))(
-    'can be checked coin by coin from its words: %s, %i players',
-    (kind, players) => {
-      const text = written('game-1', players, kind);
-      const turns = text.match(/^Turn \d+: /gm)?.length ?? 0;
-      // Every player after every turn but the last, and once more at the end.
-      expect(audit(text)).toBe(players * turns);
-    },
-  );
+  it.each([2, 3, 4, 5, 6])('can be checked coin by coin from its words, with %i players', (players) => {
+    const text = written('game-1', players);
+    const turns = text.match(/^Turn \d+: /gm)?.length ?? 0;
+    // Every player after every turn but the last, and once more at the end.
+    expect(audit(text)).toBe(players * turns);
+  });
 
   it('tells every dig, nugget and purchase there was', () => {
-    const played = playStandInGame('game-1', 3, DEFAULT_CONFIG, 'uses-all');
-    const text = gameToText(played, 'game-1', 'uses-all');
+    const played = playStandInGame('game-1', 3, DEFAULT_CONFIG);
+    const text = gameToText(played, 'game-1');
     const events = played.steps.flatMap((step) => step.events);
     for (const [type, line] of [
       ['dug', /^ {2}digs c\d+ r\d+, /gm],
@@ -75,7 +71,7 @@ describe('a game written out', () => {
   });
 
   it('opens a round before the turns of its first player, and says who won', () => {
-    const text = written('digdug', 2, 'uses-all');
+    const text = written('digdug', 2);
     expect([...text.matchAll(/^Round (\d+)\n\nTurn (\d+): (\w+)$/gm)].slice(0, 3).map(([, ...words]) => words)).toEqual([
       ['1', '1', 'Ann'],
       ['2', '3', 'Ann'],
@@ -88,6 +84,6 @@ describe('a game written out', () => {
 
 describe('the reference file (golden/README.md before updating it)', () => {
   it('matches the game for the seed digdug and 2 players', async () => {
-    await expect(written('digdug', 2, 'uses-all')).toMatchFileSnapshot('../../../golden/games/digdug-2-players.txt');
+    await expect(written('digdug', 2)).toMatchFileSnapshot('../../../golden/games/digdug-2-players.txt');
   });
 });

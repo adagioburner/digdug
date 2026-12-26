@@ -24,7 +24,7 @@ describe('the rules a game carries', () => {
   const NOT_RULES_OF_PLAY = [
     'board_width',
     'board_height',
-    'rounds',
+    'turns',
     'lower_columns',
     'n_rock_types',
     'nugget_distance_average',

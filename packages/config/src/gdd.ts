@@ -29,16 +29,16 @@ export const GDD_ROWS: readonly GddRow[] = [
   {
     part: 'game',
     parameter: '`board_height`',
-    value: '25, and 5 more for each player: 35, 40, 45, 50 and 55 for 2 to 6 players',
-    source: '¶1, Q48',
+    value: '10, and 10 more for each player: 30, 40, 50, 60 and 70 for 2 to 6 players',
+    source: '¶1, Q50',
     keys: ['board_height'],
   },
   {
     part: 'game',
-    parameter: 'Rounds a game should last',
-    value: '10 to 15; fewer with 5 or 6 players, how many is not decided',
-    source: 'Q13, Q48, Q49',
-    keys: ['rounds'],
+    parameter: 'Turns a game should last, all players together',
+    value: 'about 25 with 2 players, up to about 40 with 6',
+    source: 'Q49',
+    keys: ['turns'],
   },
   {
     part: 'game',

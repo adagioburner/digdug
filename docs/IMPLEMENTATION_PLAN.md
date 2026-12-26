@@ -122,14 +122,14 @@ Its detailed plan is [`plans/PHASE_1.md`](./plans/PHASE_1.md), and [`ARCHITECTUR
 **Andrei looked at the first boards on his phone on 2026-12-26,** and what he said ([register, section I](./OPEN_QUESTIONS.md#i-raised-by-building-the-board)) is built too, in the same pull request:
 
 - 10 across, with regular hexes. The page's switches for width, first column and hex shape are gone.
-- The depth depends on the number of players. The page has the number of players in place of the depth, which was 12 hexes a player until phase 2 had measured games ([Q47](./OPEN_QUESTIONS.md#q47)) and is 25 and 5 more for each player since ([Q48](./OPEN_QUESTIONS.md#q48)).
+- The depth depends on the number of players. The page has the number of players in place of the depth, which was 12 hexes a player until phase 2 had measured games ([Q47](./OPEN_QUESTIONS.md#q47)) and is 10 and 10 more for each player since ([Q50](./OPEN_QUESTIONS.md#q50)).
 - No nuggets in the first two rows (Q45), and none closer than 3 steps to another, so that one dig never collects two (Q27).
 - No cluster of 12 hexes or more (Q46). On the first boards half of the rock was in such clusters.
 - Clay, limestone and basalt drawn again, without the look of bricks (Q29).
 
 Where it differs from the plans, or adds to them:
 
-- **The aims are met with room to spare.** Over 200 boards for 2 players: sand, clay and ice are 85.7% of the rock in the top quarter, and granite and basalt 58.4% in the bottom one; 81.0% of the rock is in clusters a quarter to half as wide as the board; nuggets are 3.0 steps from the nearest other on average, and never closer than 3. The whole report is [`golden/boards/report-10x35.txt`](../golden/boards/report-10x35.txt). The same checks hold for every number of players.
+- **The aims are met with room to spare.** Over 200 boards for 2 players: sand, clay and ice are 86.5% of the rock in the top quarter, and granite and basalt 58.5% in the bottom one; 81.4% of the rock is in clusters a quarter to half as wide as the board; nuggets are 3.0 steps from the nearest other on average, and never closer than 3. The whole report is [`golden/boards/report-10x30.txt`](../golden/boards/report-10x30.txt). The same checks hold for every number of players.
 - **A hex is held as one number,** with its column and row read from it, where the detailed plan had both forms of every function.
 - **The page says how many pixels a hex takes on the screen it is on.** On a phone 360 wide that is 45 by 39.
 - **The seven textures can be told apart without colour,** by their patterns alone. That was looked at with Chromium's simulation of colour blindness.
@@ -159,14 +159,15 @@ Everything in GDD §3 to §7, as pure functions in `core`. No page, no server.
 
 Its detailed plan is [`plans/PHASE_2.md`](./plans/PHASE_2.md), and [`ARCHITECTURE.md`](./ARCHITECTURE.md) says how the rules are held and how the stand-ins play. All seven items are built.
 
-**How long games last** depends on how much players dig with each other's tools. At the 12 hexes a player this phase began with, games between stand-ins lasted about 13.5 rounds at every number of players when nobody shares, and from 10.8 rounds with 2 players down to 6.7 with 6 when everybody does. On seeing that, Andrei changed the depth to 25 hexes and 5 more for each player ([Q48](./OPEN_QUESTIONS.md#q48)): games with 5 or 6 players should take fewer rounds, or they are too long in turns. With that depth, over 100 games at each number of players, in rounds and, in brackets, in turns:
+**How long games last.** This phase began with boards 12 hexes deep for each player. Andrei saw how long games between stand-ins lasted on them, and changed both the aim and the depth on 2026-12-26 ([Q48](./OPEN_QUESTIONS.md#q48) to [Q50](./OPEN_QUESTIONS.md#q50)). The aim is now about 25 turns with 2 players, up to about 40 with 6, all players' turns together, and boards are 10 hexes deep and 10 more for each player. Over 100 games at each number of players:
 
-| Stand-ins that | 2 players | 3 | 4 | 5 | 6 |
+| | 2 players | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|
-| dig with their own tools only | 18.5 (36) | 14.9 (44) | 13.2 (51) | 12.1 (58) | 11.3 (65) |
-| use each other's tools where it pays | 14.3 (28) | 10.0 (29) | 7.7 (29) | 6.7 (31) | 5.8 (32) |
+| Hexes deep | 30 | 40 | 50 | 60 | 70 |
+| Turns | 25.1 | 29.0 | 32.7 | 34.8 | 37.9 |
+| Rounds | 12.8 | 10.0 | 8.5 | 7.4 | 6.8 |
 
-How many rounds to aim for with 5 or 6 players is open ([Q49](./OPEN_QUESTIONS.md#q49)). The whole report is [`golden/games/rounds.txt`](../golden/games/rounds.txt).
+The whole report is [`golden/games/game-lengths.txt`](../golden/games/game-lengths.txt).
 
 **The written-out game** is [`golden/games/digdug-2-players.txt`](../golden/games/digdug-2-players.txt). It was also checked from start to end by a separate program that shares no code with the engine: every dig, coin, price and the board at the end agreed.
 
@@ -174,8 +175,9 @@ How many rounds to aim for with 5 or 6 players is open ([Q49](./OPEN_QUESTIONS.m
 
 Where it differs from the plans, or adds to them:
 
-- **There are two kinds of stand-in, not one fixed rule,** because one would have hidden what the length of a game depends on.
-- **A stand-in that has collected nothing yet this turn buys its way to a nugget even at a loss.** The detailed plan had left that out, and without it games between those that never share lasted about 19 rounds.
+- **Stand-ins use each other's tools wherever it pays.** For a while there was a second kind that never did, which showed that the length of a game depends on it. Andrei: "The idea of the game is that players share tools, so counting without sharing serves little purpose" (Q50).
+- **Games are measured in turns,** since Andrei's aim is in turns. `pnpm game:batch --depths` takes depths in hexes.
+- **A stand-in that has collected nothing yet this turn buys its way to a nugget even at a loss.** The detailed plan had left that out, and without it games between the kind that never shared lasted about 19 rounds, not 14.
 - **A stand-in with a full excavator still buys,** and never gets rid of a tool it is about to use. The detailed plan had it buy for a run only while there was room.
 - **Every statement of GDD §3 to §7 is tied to its tests** (`GDD_RULES`). A rule that changes in the GDD fails the Test check until its tests have been looked at.
 - **Finding the hexes a hex touches is faster** than phase 1 left it, with the same results. The rules ask it all the time, and batches of games were slow without it.
@@ -281,9 +283,7 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
-**How many rounds a game should last with 5 or 6 players** ([Q49](./OPEN_QUESTIONS.md#q49)). Nothing waits for it before phase 4.
-
-**Whether the changed boards look right** on the board page, the redrawn textures included. That does not stop phase 3 either.
+**Whether the changed boards look right** on the board page, the redrawn textures included. That does not stop phase 3.
 
 And one thing is his to do when he likes: make the Typecheck and Test checks required on main, in the repository's settings (§5).
 

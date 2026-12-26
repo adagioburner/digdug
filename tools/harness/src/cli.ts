@@ -5,7 +5,6 @@ import { boardToText, nuggets } from '@digdug/core';
 import { gameToText } from './game-text.ts';
 import { formatDepthsReport, formatGamesReport } from './games-report.ts';
 import { playStandInGame } from './play-game.ts';
-import { STAND_INS, type StandIn } from './standin.ts';
 
 /**
  * The command line, for looking at boards and games without the pages. Node
@@ -21,11 +20,8 @@ For the first three:
   --players=<n>              how many players; 2 if not given
   --height=<hexes>           another depth than the game's for that many (Q47)
 
-For a game:
-  --standin=<kind>           uses-all, who use each other's tools where it pays, or own-only
-
 For game:batch:
-  --depths[=<n>,<n>...]      compares boards of these depths, each at every number of players (Q48)
+  --depths[=<n>,<n>...]      compares boards of these depths, each at every number of players (Q50)
 `;
 
 /** What was asked for, or a mistake in how it was asked. */
@@ -35,7 +31,7 @@ class UsageError extends Error {}
 const OPTIONS = {
   board: ['players', 'height'],
   batch: ['players', 'height'],
-  game: ['players', 'height', 'standin'],
+  game: ['players', 'height'],
   games: ['depths'],
 } as const satisfies Record<string, readonly string[]>;
 
@@ -59,8 +55,7 @@ function main([command, ...args]: readonly string[]): void {
     case 'game': {
       const { players, config } = playersAndDepth(options);
       const seed = given ?? 'digdug';
-      const kind = standIn(options.get('standin') ?? STAND_INS[0]);
-      return print(gameToText(playStandInGame(seed, players, config, kind), seed, kind));
+      return print(gameToText(playStandInGame(seed, players, config), seed));
     }
     case 'games': {
       const games = wholeNumber(given ?? String(engineering.game_report.games));
@@ -100,12 +95,6 @@ function playersAndDepth(options: ReadonlyMap<string, string>): { players: numbe
   const height = options.get('height');
   if (height === undefined) return { players, config: DEFAULT_CONFIG };
   return { players, config: withGameValues(DEFAULT_CONFIG, { board_height: { [players]: wholeNumber(height) } }) };
-}
-
-function standIn(kind: string): StandIn {
-  const found = STAND_INS.find((each) => each === kind);
-  if (found === undefined) throw new UsageError(`there is no stand-in “${kind}”, only ${STAND_INS.join(' and ')}`);
-  return found;
 }
 
 function wholeNumber(text: string): number {

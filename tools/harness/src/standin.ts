@@ -21,21 +21,17 @@ import {
  * games can be written out and counted. They are not the computer player, and
  * answer nothing of Q33. docs/ARCHITECTURE.md has the rule in words.
  *
- * The two kinds differ in one thing: `uses-all` digs with other players' tools
- * where it pays, and `own-only` never does.
+ * They use each other's tools wherever it pays, as players are meant to (Q50).
  */
-export const STAND_INS = ['uses-all', 'own-only'] as const;
-
-export type StandIn = (typeof STAND_INS)[number];
 
 /**
  * What a stand-in does next. It is asked again after every action, and an exact
  * function of the game: every tie goes to the lowest hex, seat, place or spot.
  */
-export function standInAction(state: GameState, kind: StandIn, knobs: StandInKnobs): Action {
+export function standInAction(state: GameState, knobs: StandInKnobs): Action {
   const { board, rules, turn } = state;
   const collected = turn.cleared.some((hex) => isNugget(board, hex));
-  const run = cheapestRun(state, kind, knobs.run_digs_max);
+  const run = cheapestRun(state, knobs.run_digs_max);
   // 1. A run to a nugget that pays for itself. With no nugget yet this turn, one that does not
   //    will do as well: a tool it buys is the stand-in's own from then on.
   if (run !== null && (run.cost < rules.nugget_reward || !collected)) return firstStep(state, run);
@@ -73,10 +69,10 @@ interface Run {
  * player can pay for. Of runs that cost the same, the shortest. Null when there
  * is none.
  */
-function cheapestRun(state: GameState, kind: StandIn, most: number): Run | null {
+function cheapestRun(state: GameState, most: number): Run | null {
   const { board } = state;
   const { money } = playerOnTurn(state);
-  const sources = toolsForEachRock(state, kind);
+  const sources = toolsForEachRock(state);
   const steps = stepsToANugget(state, most);
   const touching = touchingHexes(board);
   let best: Run | null = null;
@@ -118,10 +114,10 @@ function firstStep(state: GameState, { hexes, sources }: Run): Action {
 }
 
 /** For each rock, every tool that can still dig it this turn, the cheapest first. */
-function toolsForEachRock(state: GameState, kind: StandIn): Map<RockType, Source[]> {
+function toolsForEachRock(state: GameState): Map<RockType, Source[]> {
   const { players, onTurn, market, rules } = state;
   const sources = new Map<RockType, Source[]>(rules.rock_types.map((rock) => [rock, []]));
-  for (let i = 0; i < (kind === 'uses-all' ? players.length : 1); i++) {
+  for (let i = 0; i < players.length; i++) {
     const owner = (onTurn + i) % players.length;
     for (const [tool, { rock, used }] of (players[owner] as GameState['players'][number]).tools.entries()) {
       if (!used) sources.get(rock)?.push({ cost: i === 0 ? 0 : rules.excavator_fee, from: 'excavator', owner, tool });

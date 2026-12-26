@@ -3,15 +3,13 @@ import { type GameEvent, nuggets, replay } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
 import { playStandInGame } from './play-game.ts';
-import { STAND_INS } from './standin.ts';
 
 const { game } = DEFAULT_CONFIG;
-const each = Array.from({ length: game.players.max - game.players.min + 1 }, (_, i) => game.players.min + i);
-const cases = STAND_INS.flatMap((kind) => each.map((players) => ({ kind, players })));
+const EACH = Array.from({ length: game.players.max - game.players.min + 1 }, (_, i) => game.players.min + i);
 
 /** Whole games on the boards the game is played on. */
-const GAMES = cases.flatMap(({ kind, players }) =>
-  ['digdug', 'game-1', 'game-2'].map((seed) => ({ kind, players, seed, played: playStandInGame(seed, players, DEFAULT_CONFIG, kind) })),
+const GAMES = EACH.flatMap((players) =>
+  ['digdug', 'game-1', 'game-2', 'game-3'].map((seed) => ({ players, seed, played: playStandInGame(seed, players, DEFAULT_CONFIG) })),
 );
 
 const all = <T extends GameEvent['type']>(events: readonly GameEvent[], type: T): Extract<GameEvent, { type: T }>[] =>
@@ -46,17 +44,13 @@ describe('a whole game on a generated board', () => {
   });
 
   it('replays to the same end from its start and its steps, and comes out the same from the same seed', () => {
-    for (const { kind, players, seed, played } of GAMES) {
+    for (const { players, seed, played } of GAMES) {
       expect(replay(played.setup, played.steps).state).toEqual(played.end);
-      expect(playStandInGame(seed, players, DEFAULT_CONFIG, kind).steps).toEqual(played.steps);
+      expect(playStandInGame(seed, players, DEFAULT_CONFIG).steps).toEqual(played.steps);
     }
   });
 
-  it('pays no fee between stand-ins that dig with their own tools only', () => {
-    for (const { kind, played } of GAMES) {
-      const fees = all(played.steps.flatMap((step) => step.events), 'feePaid');
-      if (kind === 'own-only') expect(fees).toEqual([]);
-      else expect(fees.length).toBeGreaterThan(0);
-    }
+  it("has the players use each other's tools, as the game means them to (Q50)", () => {
+    for (const { played } of GAMES) expect(all(played.steps.flatMap((step) => step.events), 'feePaid').length).toBeGreaterThan(0);
   });
 });

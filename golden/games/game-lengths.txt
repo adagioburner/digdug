@@ -1,0 +1,18 @@
+100 games at each number of players, seeds game-1 to game-100, on boards as deep as the game's own.
+The players are stand-ins that follow a fixed rule and use each other's tools where it pays. They are neither people nor the
+computer player (docs/ARCHITECTURE.md).
+Andrei's aim is about 25 turns with 2 players, up to about 40 with 6 (Q49).
+
+players     board   turns   10th to 90th   rounds   all passed   left then   nuggets a turn   tools bought   coins, first   and last
+      2   30 deep    25.1       22 to 30     12.8           7%        15.6             1.21            3.8            114        101
+      3   40 deep    29.0       25 to 34     10.0           7%        17.6             1.41            2.9            115         96
+      4   50 deep    32.7       28 to 37      8.5           3%         1.0             1.62            2.4            119         93
+      5   60 deep    34.8       29 to 41      7.4           5%        19.2             1.79            2.0            120         89
+      6   70 deep    37.9       32 to 45      6.8           0%           -             1.97            1.7            124         89
+
+Games won by each seat, from the first to play, a shared win counting for each winner:
+  2 players: 56%, 46%
+  3 players: 47%, 32%, 26%
+  4 players: 30%, 29%, 22%, 22%
+  5 players: 19%, 24%, 27%, 23%, 12%
+  6 players: 26%, 21%, 24%, 14%, 8%, 10%

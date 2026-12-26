@@ -19,10 +19,10 @@ export type HeightByPlayers = Readonly<Record<number, number>>;
 export interface GameConfig {
   /** Columns of the board (GDD §2). */
   readonly board_width: number;
-  /** Hexes in each column of the board, for each number of players (GDD §2, Q48). */
+  /** Hexes in each column of the board, for each number of players (GDD §2, Q50). */
   readonly board_height: HeightByPlayers;
-  /** The rounds a game should last (Q13). With 5 or 6 players it should be fewer, and how many is open (Q48, Q49). */
-  readonly rounds: Range;
+  /** The turns a game should last, all players together: about `min` with the fewest players, about `max` with the most (Q49). */
+  readonly turns: Range;
   /** Which columns sit half a hex lower. With an even width, nothing depends on it (Q41). */
   readonly lower_columns: LowerColumns;
   readonly n_rock_types: number;
@@ -139,7 +139,7 @@ export interface StandInKnobs {
   readonly run_digs_max: number;
 }
 
-/** The batch of games between stand-ins, measured against `rounds`. */
+/** The batch of games between stand-ins, measured against `turns`. */
 export interface GameReport {
   /** Games at each number of players, for each kind of stand-in. */
   readonly games: number;

@@ -2,7 +2,7 @@ import { DEFAULT_CONFIG, type RockType } from '@digdug/config';
 import { type Action, applyAction, boardFromText, createGame, type GameState, hexId, rulesOf } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
-import { type StandIn, standInAction, standInStartingTools } from './standin.ts';
+import { standInAction, standInStartingTools } from './standin.ts';
 
 const { standin: knobs } = DEFAULT_CONFIG.engineering;
 const rules = rulesOf(DEFAULT_CONFIG.game);
@@ -25,8 +25,8 @@ function game(text: string, tools: RockType[][], market: [RockType, number][] = 
   };
 }
 
-function act(state: GameState, kind: StandIn = 'uses-all'): Action {
-  return standInAction(state, kind, knobs);
+function act(state: GameState): Action {
+  return standInAction(state, knobs);
 }
 
 /** The dig of a hex, by column and row from 1, with a tool named by its owner and place. */
@@ -61,10 +61,9 @@ gr    gr    Au
     expect(act(state)).toEqual(dig(state, 2, 1, 0, 2));
   });
 
-  it('uses someone else’s tool for the fee, unless it is one that never does', () => {
+  it('uses someone else’s tool for the fee rather than buy one for more', () => {
     const state = game(board, [['basalt'], ['slate']], [['slate', 3]]);
     expect(act(state)).toEqual(dig(state, 2, 1, 1, 0));
-    expect(act(state, 'own-only')).toEqual({ type: 'buy', spot: 0, discard: null });
   });
 
   it('buys a tool that costs more than the nugget, when it has none this turn', () => {
