@@ -45,9 +45,14 @@ function whyNoDig(state: GameState, { hex }: Dig): Refusal | null {
   if (cell === NUGGET) return 'no tool digs a nugget';
   if (!isExposed(state, hex)) return 'the hex is not exposed';
   if (!isInPlace(state, hex)) return 'the hex does not touch what was cleared this turn';
-  const picked = toolForDig(state, hex);
+  return whyNoTool(state, cell);
+}
+
+/** Why no dig of this rock can be made now, wherever it lies, or null if there is a tool for it and the coins to use it. */
+export function whyNoTool(state: GameState, rock: RockType): Refusal | null {
+  const picked = toolForRock(state, rock);
   if (picked === null) {
-    const anyone = state.players.some(({ tools }) => tools.some(({ rock }) => rock === cell));
+    const anyone = state.players.some(({ tools }) => tools.some((tool) => tool.rock === rock));
     return anyone ? 'every tool for this rock was already used this turn' : 'nobody has a tool for this rock';
   }
   return playerOnTurn(state).money < picked.fee ? 'too few coins for the fee' : null;
@@ -61,14 +66,19 @@ export interface PickedTool {
   readonly fee: number;
 }
 
+/** The tool a dig of this hex takes. Null when there is none, or no rock there. */
+export function toolForDig(state: GameState, hex: HexId): PickedTool | null {
+  const cell = state.board.cells[hex];
+  return cell === undefined || cell === NUGGET ? null : toolForRock(state, cell);
+}
+
 /**
- * The tool a dig of this hex takes, which no player chooses: one of their own if
- * it can still dig the rock this turn, and otherwise that of the next player in
- * turn order who has one. An excavator has no place (Q3) and no owner can refuse
- * (Q21), so nothing else counts. Null when there is none, or no rock there.
+ * The tool a dig of this rock takes, wherever it lies, which no player chooses:
+ * one of their own if it can still dig the rock this turn, and otherwise that of
+ * the next player in turn order who has one. An excavator has no place (Q3) and
+ * no owner can refuse (Q21), so nothing else counts. Null when there is none.
  */
-export function toolForDig({ board, players, onTurn, rules }: GameState, hex: HexId): PickedTool | null {
-  const rock = board.cells[hex] as RockType | undefined;
+export function toolForRock({ players, onTurn, rules }: GameState, rock: RockType): PickedTool | null {
   for (let i = 0; i < players.length; i++) {
     const owner: Seat = (onTurn + i) % players.length;
     const tool = (players[owner] as Player).tools.findIndex((each) => each.rock === rock && !each.used);

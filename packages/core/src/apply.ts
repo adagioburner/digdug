@@ -4,6 +4,7 @@ import type { Action, Buy, Dig, GameEvent } from './actions.ts';
 import { cellAt, isNugget } from './board.ts';
 import { neighbours } from './hex.ts';
 import { type PickedTool, playerOnTurn, type Refusal, toolForDig, whyIllegal } from './legal.ts';
+import { endingIsAPass, passEndsTheGame } from './passing.ts';
 import { checkRock, type GameResult, type GameState, type MarketTool, type Player, richest } from './state.ts';
 
 /** Thrown when an action is not one the player on turn may do. */
@@ -53,7 +54,7 @@ export function drawsNeeded(state: GameState, action: Action): number {
     case 'buy':
       return 1;
     case 'endTurn':
-      return everyonePassed(state) ? 0 : state.market.filter((tool) => isWithdrawn(state, tool)).length;
+      return passEndsTheGame(state) ? 0 : state.market.filter((tool) => isWithdrawn(state, tool)).length;
   }
 }
 
@@ -124,10 +125,10 @@ function buy(state: GameState, { spot, discard }: Buy, arriving: RockType): Outc
 /** GDD §6 and §7. */
 function endTurn(state: GameState, draws: readonly RockType[]): Outcome {
   const { rules, onTurn: seat } = state;
-  const passed = isPass(state);
+  const passed = endingIsAPass(state);
   const passesInARow = passed ? state.passesInARow + 1 : 0;
   const events: GameEvent[] = [{ type: 'turnEnded', seat, passed }];
-  if (everyonePassed(state)) return end({ ...state, passesInARow }, 'everyone passed', events);
+  if (passEndsTheGame(state)) return end({ ...state, passesInARow }, 'everyone passed', events);
 
   const arriving = draws.values();
   const market = state.market.map((offer, spot): MarketTool => {
@@ -152,16 +153,6 @@ function endTurn(state: GameState, draws: readonly RockType[]): Outcome {
   const turn = { number: state.turn.number + 1, cleared: [], bought: 0 };
   events.push({ type: 'turnStarted', seat: onTurn, turn: turn.number });
   return { state: { ...state, players, market, onTurn, turn, passesInARow }, events };
-}
-
-/** Whether ending the turn now would make it a pass: the player did nothing at all (Q37). */
-function isPass({ turn }: GameState): boolean {
-  return turn.cleared.length === 0 && turn.bought === 0;
-}
-
-/** Whether ending the turn now would end the game: every player in a row has passed (Q12). */
-function everyonePassed(state: GameState): boolean {
-  return isPass(state) && state.passesInARow + 1 >= state.players.length;
 }
 
 /** Whether a market tool is replaced when the turn ends, rather than dropping in price or staying as it is. */
