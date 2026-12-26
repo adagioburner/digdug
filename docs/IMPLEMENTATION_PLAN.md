@@ -15,7 +15,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 | [0](#phase-0-the-workspace-the-checks-and-the-preview-site) | The workspace, the config, the type check and test checks, and a preview site for every pull request | A pull request with two green checks and a link that opens on a phone | Nothing: built |
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Nothing: built |
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Nothing: built |
-| [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43 |
+| [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Q43, Q51 to Q59 |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
 | [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
 | [6](#phase-6-playing-online) | Online play from start to end, with the game master's controls | A full online game between two devices | Q44, phase 4 |
@@ -189,7 +189,7 @@ Where it differs from the plans, or adds to them:
 
 The first game screens: a whole game on one device, 2 to 6 people passing it round (GDD §11.6). Computers come in phase 4.
 
-It opens with the details page of §2. Among the things that page will ask, none of which is decided here: whether a dig is final the moment it is tapped or can be taken back until the turn ends, and what the turn log says.
+It opens with the details page of §2. Among the things that page will ask, none of which is decided here: whether a dig is final the moment it is tapped or can be taken back until the turn ends, and what the turn log says. The page was put to Andrei on 2026-12-26 as Q43 and Q51 to Q59 ([register, section K](./OPEN_QUESTIONS.md#k-the-details-of-the-first-game-screens)), and the phase's detailed plan is [`plans/PHASE_3.md`](./plans/PHASE_3.md).
 
 1. **New game:** the seats, each with its name, its excavator picture (Q30) and its starting tools, set with the board in view (Q35); the board by its seed with a preview; and "Shuffle seats" (GDD §11.1, §11.2).
 2. **The play screen**, phone first, since a phone held upright is the measure the board was sized for (Q13): the board with the exposed hexes marked; for a hex, whose tool clears it and what that costs, since nobody chooses the tool (GDD §4); the market and its prices; every player's money and tools, open to all (Q34); whose turn it is, with that player's name and picture shown prominently; ending the turn; the turn log.

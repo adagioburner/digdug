@@ -6,11 +6,11 @@ When a question is answered, its heading is struck through and gains the answer 
 
 **Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q45 to Q50 on 2026-12-26. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 3.** Q33, how the computer chooses its move; and Q43 and Q44, from the answers to Q30 and Q31. None stops the building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 12.** Q33, how the computer chooses its move; Q43 and Q44, from the answers to Q30 and Q31; and Q51 to Q59, the details of the first game screens, put to Andrei with Q43 on 2026-12-26 at 13:46 UTC ([section K](#k-the-details-of-the-first-game-screens)). When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
-| The first game screens (phase 3) | [Q43](#q43) |
+| The first game screens (phase 3) | [Q43](#q43), [Q51](#q51) to [Q59](#q59) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
 
@@ -581,6 +581,8 @@ GDD §11.2, from Q30. A game takes up to 6 players, so at least six pictures are
 
 Needed before the first game screens (phase 3).
 
+**Put to Andrei on 2026-12-26** with the details of [section K](#k-the-details-of-the-first-game-screens), as one question with a recommendation: eight pictures, so that one is always free even with six seats; drawn by Claude as first drafts for him to judge on the preview site, one machine in eight colours, each with a marking of its own; a picture someone holds greyed out for the others; and AdventureGame's rules for the two clashes, which only come up once there are computers and online games.
+
 <a id="q44"></a>
 ### Q44. When the game master moves a player on, how long does the computer think, and from where does it carry on?
 
@@ -719,3 +721,79 @@ GDD §1, §2 and §9, from Q49. The depth that gives those turns depends on how 
 **Answered** at 13:07 UTC: B. At 13:08 he added: *"The idea of the game is that players share tools, so counting without sharing serves little purpose."* The stand-ins that never share are gone since, and the measurements with them.
 
 On a phone 360 wide a board for 2 is a little under two screens tall, and one for 6 about four.
+
+---
+
+## K. The details of the first game screens
+
+[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) §2: a phase that builds screens opens with a details page. This is phase 3's. Andrei wrote "let's start" on 2026-12-26 at 13:43 UTC, and these were put to him at 13:46 with [Q43](#q43), each with a recommendation. "Recommended" marks what Claude would build if asked to choose; it is not a decision. Where AdventureGame's screens answer the same point, the recommendation is theirs, since GDD §11 names them as the starting point.
+
+The detailed plan, [`plans/PHASE_3.md`](./plans/PHASE_3.md), is written to the recommendations and says what changes with another answer.
+
+<a id="q51"></a>
+### Q51. Is a dig final the moment it is tapped?
+
+GDD §4. Nothing in the rules has a dig taken back, and nothing says whether a tap is a dig.
+
+- A: It is final the moment a hex is tapped.
+- B: A tap shows whose tool digs the hex and what it costs, a Dig button does it, and then it is final. Recommended: a hex is 45 by 39 on a phone, and a slip of the thumb would otherwise cost a tool's use for the turn.
+- C: Digs can be taken back until the turn ends. A purchase could never be, because it shows the next market tool.
+
+Under B, buying asks the same way: tap a market tool, then Buy. AdventureGame has no undo, and asks before a commit that looks like a slip (its Q190, Q318).
+
+<a id="q52"></a>
+### Q52. What does the turn log say?
+
+GDD §11.4 has a turn log that shows every turn; nothing says what an entry holds.
+
+Recommended: it opens from a button and is closed to start with. Newest turn first. Each entry has every dig with whose tool and what was paid, every nugget, every purchase with the tool that came onto the market, a market tool that reached 0, and everyone's money after the turn, in the words of the written-out game Andrei read ([`golden/games/digdug-2-players.txt`](../golden/games/digdug-2-players.txt)) but without the hexes' places.
+
+<a id="q53"></a>
+### Q53. What are a seat's starting tools when the New game screen opens?
+
+GDD §3: each player chooses their two starting tools on the setup screen.
+
+- A: Nothing is chosen, and Start waits until every seat has its two. Recommended: the tools are each player's first choice in the game.
+- B: Each seat starts with tools for the two rocks there are most of at the top of that board, and can change them. Quicker to start, and it suggests the same two to everyone.
+
+<a id="q54"></a>
+### Q54. Does End turn ask first?
+
+GDD §7: a turn in which the player does nothing at all is a pass, and passes in a row end the game.
+
+Recommended: only when nothing was done, since that is a pass. The question says so, and says when the pass would end the game. AdventureGame asks before an End turn that looks like a slip (its Q318).
+
+<a id="q55"></a>
+### Q55. What does the board mark?
+
+The plan's play screen has "the board with the exposed hexes marked" and, for a hex, whose tool clears it and what that costs.
+
+Recommended: a row of the seven rocks says what a dig of each costs the player on turn right now: free with a tool of their own, 1 coin with someone else's, or not possible this turn. Empty hexes are dark, so the board itself shows what is exposed. Once a turn has a dig, the hexes it can go on to are outlined (the rule of one place, GDD §4). Tapping any hex says whose tool would dig it, or why it cannot be dug.
+
+As first put to Andrei, every hex that can be dug now was outlined. Counting them in games between stand-ins showed that to be a quarter of the board on average at the start of a turn and up to half, so the recommendation was changed within ten minutes, and he was told.
+
+<a id="q56"></a>
+### Q56. How is the play screen laid out on a phone?
+
+Recommended: AdventureGame's layout on a phone (its Q58). Player cards with picture, name, coins and tools stand in one row that scrolls sideways and slides to the player on turn. The market and the buttons are a bar at the bottom. The board scrolls between them.
+
+<a id="q57"></a>
+### Q57. What happens between two players' turns on one device?
+
+GDD §11.6: the device shows the controls to each participant in turn, with the current player's name and picture prominently displayed.
+
+Recommended: no hand-over screen, since nothing is hidden from anyone (Q34). A notice names the next player. AdventureGame has none either.
+
+<a id="q58"></a>
+### Q58. What does the end of the game show?
+
+GDD §7; the plan's "the winner or the shared win, and everyone's money".
+
+Recommended: a card with the winner or the shared win, why the game ended, everyone's money, and how many turns it took. The board and the turn log can still be read behind it.
+
+<a id="q59"></a>
+### Q59. What is kept on one device, and where do the market's tools come from there?
+
+GDD §11.6: a game on one device is kept in that browser. GDD §11.4 says where the market's tools come from online, and nothing says it for one device.
+
+Recommended: one game is kept for each browser, as AdventureGame keeps one (its Q56, 66), and New game asks before replacing it. The market's tools are drawn from a seed made afresh for every game, as that game's dice are on one device, so a board's seed fixes the board and not the market.
