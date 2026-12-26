@@ -176,6 +176,7 @@ The whole report is [`golden/games/game-lengths.txt`](../golden/games/game-lengt
 Where it differs from the plans, or adds to them:
 
 - **Stand-ins use each other's tools wherever it pays.** For a while there was a second kind that never did, which showed that the length of a game depends on it. Andrei: "The idea of the game is that players share tools, so counting without sharing serves little purpose" (Q50).
+- **A dig names only its hex.** Item 2 had the player name the tool. Since 2026-12-26 the rules pick it: the player's own first, then that of the next player in turn order (GDD §4). The stand-ins had always dug that way, so the written-out game and the report are as they were.
 - **Games are measured in turns,** since Andrei's aim is in turns. `pnpm game:batch --depths` takes depths in hexes.
 - **A stand-in that has collected nothing yet this turn buys its way to a nugget even at a loss.** The detailed plan had left that out, and without it games between the kind that never shared lasted about 19 rounds, not 14.
 - **A stand-in with a full excavator still buys,** and never gets rid of a tool it is about to use. The detailed plan had it buy for a run only while there was room.
@@ -188,10 +189,10 @@ Where it differs from the plans, or adds to them:
 
 The first game screens: a whole game on one device, 2 to 6 people passing it round (GDD §11.6). Computers come in phase 4.
 
-It opens with the details page of §2. Among the things that page will ask, none of which is decided here: whether a dig is final the moment it is tapped or can be taken back until the turn ends; how a player chooses between tools that could clear the same hex; and what the turn log says.
+It opens with the details page of §2. Among the things that page will ask, none of which is decided here: whether a dig is final the moment it is tapped or can be taken back until the turn ends, and what the turn log says.
 
 1. **New game:** the seats, each with its name, its excavator picture (Q30) and its starting tools, set with the board in view (Q35); the board by its seed with a preview; and "Shuffle seats" (GDD §11.1, §11.2).
-2. **The play screen**, phone first, since a phone held upright is the measure the board was sized for (Q13): the board with the exposed hexes marked; for a hex, the tools that can clear it and what each costs; the market and its prices; every player's money and tools, open to all (Q34); whose turn it is, with that player's name and picture shown prominently; ending the turn; the turn log.
+2. **The play screen**, phone first, since a phone held upright is the measure the board was sized for (Q13): the board with the exposed hexes marked; for a hex, whose tool clears it and what that costs, since nobody chooses the tool (GDD §4); the market and its prices; every player's money and tools, open to all (Q34); whose turn it is, with that player's name and picture shown prominently; ending the turn; the turn log.
 3. **The end:** the winner or the shared win, and everyone's money.
 4. **The page works nothing out for itself.** What can be tapped comes from `legalActions`, and what happened comes from `applyAction`.
 5. **The game survives a reload:** it is kept in that browser as its seed and actions and replayed (GDD §11.6).

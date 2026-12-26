@@ -3,7 +3,7 @@ import type { RockType } from '@digdug/config';
 import type { Action, Buy, Dig, GameEvent } from './actions.ts';
 import { cellAt, isNugget } from './board.ts';
 import { neighbours } from './hex.ts';
-import { playerOnTurn, type Refusal, whyIllegal } from './legal.ts';
+import { type PickedTool, playerOnTurn, type Refusal, toolForDig, whyIllegal } from './legal.ts';
 import { checkRock, type GameResult, type GameState, type MarketTool, type Player, richest } from './state.ts';
 
 /** Thrown when an action is not one the player on turn may do. */
@@ -58,13 +58,13 @@ export function drawsNeeded(state: GameState, action: Action): number {
 }
 
 /** GDD §4 and §5. */
-function dig(state: GameState, { hex, owner, tool }: Dig): Outcome {
+function dig(state: GameState, { hex }: Dig): Outcome {
   const { rules, board, onTurn: seat } = state;
+  const { owner, tool, fee } = toolForDig(state, hex) as PickedTool;
   const rock = cellAt(board, hex) as RockType;
   const events: GameEvent[] = [{ type: 'dug', seat, hex, rock, owner, tool }];
 
   // Paid for each dig with someone else's tool (Q5).
-  const fee = owner === seat ? 0 : rules.excavator_fee;
   if (owner !== seat) events.push({ type: 'feePaid', from: seat, to: owner, coins: fee });
 
   // The nuggets beside the hex, and those beside each of their hexes in turn (Q6, Q22).

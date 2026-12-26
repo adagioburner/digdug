@@ -16,6 +16,8 @@ When a question is answered, its heading is struck through and gains the answer 
 
 **A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.
 
+**Another rule added without a question.** Andrei, 2026-12-26 at 13:12 UTC: *"For the actual game, as players dig, we don't need to give them a choice as to what tool to use. They use theirs if it's available, and the next available player's otherwise."* It is in GDD §4. "The next available player" is read there as the next one in turn order who has a tool for the rock that was not used this turn.
+
 **Two numbers changed without a question.** Andrei, 2026-12-26 at 05:55 UTC: *"Also, let's update the initial number of tools to 2, and the macimum to 5. Otherwise players will find themselves too often without good moves"*. A player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3. It is recorded under [Q13](#q13), with what follows from it, and is in GDD §3 and §9.
 
 ---

@@ -1,8 +1,8 @@
 import { GDD_RULES } from '@digdug/config';
 import { describe, expect, it } from 'vitest';
 
-import { legalActions, whyIllegal } from './legal.ts';
-import { at, digs, gameOn, moneyOf, play } from './testing.ts';
+import { legalActions, toolForDig, whyIllegal } from './legal.ts';
+import { at, digAt, digs, gameOn, moneyOf, play } from './testing.ts';
 
 /** GDD §5, statement by statement. */
 
@@ -47,7 +47,7 @@ describe(GDD_RULES.nuggetReward, () => {
 });
 
 describe(GDD_RULES.noToolDigsANugget, () => {
-  it('refuses to dig one, exposed or not, with any tool', () => {
+  it('refuses to dig one, exposed or not, though there is a tool for every rock', () => {
     const state = gameOn(`
 Au    sa    sa
    sa    sa
@@ -55,9 +55,8 @@ sa    sa    sa
    sa    Au
 `, { tools: [['sand', 'clay', 'ice', 'limestone', 'slate'], ['granite', 'basalt']] });
     for (const [col, row] of [[1, 1], [4, 2]] as const) {
-      for (const [owner, tool] of [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 0], [1, 1]] as const) {
-        expect(whyIllegal(state, { type: 'dig', hex: at(state, col, row), owner, tool })).toBe('no tool digs a nugget');
-      }
+      expect(whyIllegal(state, digAt(state, col, row))).toBe('no tool digs a nugget');
+      expect(toolForDig(state, at(state, col, row))).toBeNull();
     }
     expect(legalActions(state).some((action) => action.type === 'dig' && action.hex === at(state, 1, 1))).toBe(false);
   });

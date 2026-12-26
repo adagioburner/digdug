@@ -3,7 +3,6 @@ import {
   type Action,
   type Board,
   cellAt,
-  type Dig,
   diggableHexes,
   distance,
   type GameState,
@@ -109,8 +108,7 @@ function cheapestRun(state: GameState, most: number): Run | null {
 function firstStep(state: GameState, { hexes, sources }: Run): Action {
   const needed = sources.flatMap((source) => (source.from === 'excavator' && source.owner === state.onTurn ? [source.tool] : []));
   for (const source of sources) if (source.from === 'market') return purchase(state, source.spot, needed);
-  const { owner, tool } = sources[0] as Extract<Source, { from: 'excavator' }>;
-  return { type: 'dig', hex: hexes[0] as HexId, owner, tool };
+  return { type: 'dig', hex: hexes[0] as HexId };
 }
 
 /** For each rock, every tool that can still dig it this turn, the cheapest first. */
@@ -194,8 +192,7 @@ function towardsANugget(state: GameState): Action | null {
   if (start === null) return null;
 
   const rock = cellAt(board, start);
-  const tool = tools.findIndex((own) => own.rock === rock && !own.used);
-  if (tool >= 0) return { type: 'dig', hex: start, owner: state.onTurn, tool } satisfies Dig;
+  if (tools.some((own) => own.rock === rock && !own.used)) return { type: 'dig', hex: start };
   const spot = offers.get(rock as RockType) ?? null;
   if (tools.some((own) => own.rock === rock) || spot === null) return null;
   return (market[spot] as GameState['market'][number]).price <= money ? purchase(state, spot) : null;

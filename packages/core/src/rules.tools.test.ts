@@ -52,9 +52,9 @@ sa    ic    sl    ba
     }
   });
 
-  it('says so when the rock is another', () => {
+  it('says so when nobody has a tool for the rock', () => {
     const state = gameOn(BOARD, { tools: [['clay'], []] });
-    expect(whyIllegal(state, { type: 'dig', hex: at(state, 1, 1), owner: 0, tool: 0 })).toBe('the tool is for another rock');
+    expect(whyIllegal(state, digAt(state, 1, 1))).toBe('nobody has a tool for this rock');
   });
 });
 
@@ -136,6 +136,6 @@ describe(GDD_RULES.twoToolsAlike, () => {
       { rock: 'sand', used: true },
       { rock: 'sand', used: true },
     ]);
-    expect(() => digAt(twice, 1, 2)).toThrow();
+    expect(whyIllegal(twice, digAt(twice, 1, 2))).toBe('every tool for this rock was already used this turn');
   });
 });

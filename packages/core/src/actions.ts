@@ -3,12 +3,10 @@ import type { RockType } from '@digdug/config';
 import type { HexId } from './hex.ts';
 import type { GameResult, Seat } from './state.ts';
 
-/** Clears a hex with a tool, named by whose excavator holds it and its place there. */
+/** Clears a hex. The rules pick the tool: `toolForDig` says which. */
 export interface Dig {
   readonly type: 'dig';
   readonly hex: HexId;
-  readonly owner: Seat;
-  readonly tool: number;
 }
 
 /** Buys the tool at a spot of the market. */
@@ -29,6 +27,7 @@ export type Action = Dig | Buy | EndTurn;
 
 /** Something that happened, in the order it did: what a turn log is written from. */
 export type GameEvent =
+  /** `owner` and `tool` are whose tool dug, and its place in their excavator. */
   | { readonly type: 'dug'; readonly seat: Seat; readonly hex: HexId; readonly rock: RockType; readonly owner: Seat; readonly tool: number }
   | { readonly type: 'feePaid'; readonly from: Seat; readonly to: Seat; readonly coins: number }
   | { readonly type: 'nuggetCollected'; readonly seat: Seat; readonly hex: HexId; readonly coins: number }

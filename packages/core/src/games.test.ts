@@ -163,6 +163,23 @@ describe('any game', () => {
     }
   });
 
+  it('digs with the tool of whoever comes first, counted from the player on turn', () => {
+    for (const { states, steps } of GAMES.slice(0, 60)) {
+      steps.forEach(({ action }, i) => {
+        if (action.type !== 'dig') return;
+        const [before, after] = states.slice(i, i + 2) as [GameState, GameState];
+        const { players, onTurn } = before;
+        const used = (state: GameState): number[] => state.players.map(({ tools }) => tools.filter((tool) => tool.used).length);
+        const owner = used(after).findIndex((count, seat) => count > (used(before)[seat] as number));
+        const have = [...players.keys()].filter((seat) =>
+          (players[seat] as Player).tools.some((tool) => tool.rock === before.board.cells[action.hex] && !tool.used),
+        );
+        const turnsAway = (seat: number): number => (seat - onTurn + players.length) % players.length;
+        expect(turnsAway(owner)).toBe(Math.min(...have.map(turnsAway)));
+      });
+    }
+  });
+
   it('replays to the same end from its start and its steps', () => {
     for (const { setup, steps, states, events } of GAMES) {
       const again: Outcome = replay(setup, steps);
@@ -196,12 +213,11 @@ describe('applyAction', () => {
 describe('legalActions', () => {
   /** Every action that can be written down for a state, and some that name what is not there. */
   function everyAction(state: GameState): Action[] {
-    const seats = [-1, ...state.players.keys(), state.players.length];
     const places = [-1, ...Array.from({ length: RULES.n_tools_max + 1 }, (_, place) => place)];
     const hexes = Array.from({ length: hexCount(state.board) + 2 }, (_, i) => i - 1);
     const spots = [-1, ...state.market.keys(), state.market.length];
     return [
-      ...hexes.flatMap((hex) => seats.flatMap((owner) => places.map((tool): Action => ({ type: 'dig', hex, owner, tool })))),
+      ...hexes.map((hex): Action => ({ type: 'dig', hex })),
       ...spots.flatMap((spot) => [null, ...places].map((discard): Action => ({ type: 'buy', spot, discard }))),
       { type: 'endTurn' },
     ];
@@ -238,13 +254,12 @@ describe('legalActions', () => {
     }
   });
 
-  it('is in a fixed order: digs by hex with the player’s own tools first, purchases by spot, then ending the turn', () => {
+  it('is in a fixed order: digs by hex, purchases by spot, then ending the turn', () => {
     for (const { states } of GAMES.slice(0, 25)) {
       for (const state of states) {
-        const { onTurn, players } = state;
         const rank = (action: Action): number[] => {
-          if (action.type === 'dig') return [0, action.hex, (action.owner - onTurn + players.length) % players.length, action.tool];
-          return action.type === 'buy' ? [1, action.spot, action.discard ?? -1, 0] : [2, 0, 0, 0];
+          if (action.type === 'dig') return [0, action.hex, 0];
+          return action.type === 'buy' ? [1, action.spot, action.discard ?? -1] : [2, 0, 0];
         };
         const ranks = legalActions(state).map(rank);
         const byRank = (a: number[], b: number[]): number => a.map((n, i) => n - (b[i] as number)).find((d) => d !== 0) ?? 0;

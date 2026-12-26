@@ -25,7 +25,7 @@ sa    sa    Au
 const MARKET: [RockType, number][] = [['sand', 7], ['clay', 3], ['ice', 10], ['slate', 1], ['basalt', 5]];
 
 /** Digs with a tool of the player's own, so that a turn is not a pass. */
-const digSomething: Action = { type: 'dig', hex: 0, owner: 0, tool: 0 };
+const digSomething: Action = { type: 'dig', hex: 0 };
 
 describe(GDD_RULES.marketSize, () => {
   it('has market_size tools, after a purchase and after a replacement as before', () => {
