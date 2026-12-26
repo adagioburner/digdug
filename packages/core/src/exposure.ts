@@ -27,7 +27,11 @@ export function exposedHexes(state: GameState): HexId[] {
   return allHexes(state.board).filter((hex) => isExposed(state, hex));
 }
 
-/** Every hex the next dig of this turn may clear, given a tool for its rock. */
+/** Every hex the next dig of this turn may clear, given a tool for its rock, in the order of their ids. */
 export function diggableHexes(state: GameState): HexId[] {
-  return exposedHexes(state).filter((hex) => isInPlace(state, hex));
+  const { board, turn } = state;
+  if (turn.cleared.length === 0) return exposedHexes(state);
+  // After the first dig only the hexes around the turn's own can be, so there is no need to look at the whole board.
+  const around = new Set(turn.cleared.flatMap((hex) => neighbours(board, hex)));
+  return [...around].filter((hex) => isExposed(state, hex)).sort((a, b) => a - b);
 }

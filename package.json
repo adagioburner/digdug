@@ -13,6 +13,8 @@
     "test:update-golden": "vitest run -u",
     "board": "node tools/harness/src/cli.ts board",
     "board:batch": "node tools/harness/src/cli.ts batch",
+    "game": "node tools/harness/src/cli.ts game",
+    "game:batch": "node tools/harness/src/cli.ts games",
     "dev": "pnpm --filter @digdug/web dev",
     "build": "pnpm --filter @digdug/web build"
   },

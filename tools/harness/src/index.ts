@@ -1,7 +1,7 @@
 /**
- * `@digdug/harness`: command-line tools that draw a board, play a game and run
- * batches. Phases 1 and 2 of docs/IMPLEMENTATION_PLAN.md add the first. For now
- * it holds the tests that read the repository's own files, because `tools/` is
- * the one place that may use Node.
+ * `@digdug/harness`: the command line of cli.ts, which draws a board, plays a
+ * game between stand-in players and measures batches of either, and the tests
+ * that read the repository's own files. Both are here because `tools/` is the
+ * one place that may use Node. Nothing imports this package.
  */
 export {};

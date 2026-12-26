@@ -1,0 +1,35 @@
+100 games at each number of players, seeds game-1 to game-100, on boards as deep as the game's own.
+The players are stand-ins that follow a fixed rule: neither people nor the computer player (docs/ARCHITECTURE.md).
+The aim is 10 to 15 rounds (Q13).
+
+Stand-ins that use each other's tools where it pays:
+
+players     board   rounds   10th to 90th   in the aim   all passed   left then   nuggets a turn   tools bought   coins, first   and last
+      2   24 deep     10.8        9 to 12          81%          12%        10.1             1.11            3.7             96         84
+      3   36 deep      9.3        8 to 11          42%           6%        13.5             1.39            2.8            107         90
+      4   48 deep      8.1         7 to 9           8%           5%        20.6             1.62            2.3            116         90
+      5   60 deep      7.4         6 to 9           4%           5%        19.2             1.79            2.0            120         89
+      6   72 deep      6.7         6 to 8           0%           2%        69.5             2.00            1.7            125         90
+
+Games won by each seat, from the first to play, a shared win counting for each winner:
+  2 players: 62%, 39%
+  3 players: 56%, 24%, 28%
+  4 players: 37%, 28%, 18%, 20%
+  5 players: 19%, 24%, 27%, 23%, 12%
+  6 players: 28%, 30%, 18%, 13%, 6%, 9%
+
+Stand-ins that dig with their own tools only:
+
+players     board   rounds   10th to 90th   in the aim   all passed   left then   nuggets a turn   tools bought   coins, first   and last
+      2   24 deep     13.2       11 to 16          86%           4%        10.0             0.94            6.1             81         63
+      3   36 deep     13.6       12 to 16          89%           1%         1.0             0.95            5.9             87         64
+      4   48 deep     13.6       12 to 15          95%           0%           -             0.96            5.8             91         62
+      5   60 deep     13.7       12 to 16          89%           2%        31.0             0.94            5.7             92         60
+      6   72 deep     13.8       13 to 15          96%           0%           -             0.96            5.7             94         60
+
+Games won by each seat, from the first to play, a shared win counting for each winner:
+  2 players: 48%, 53%
+  3 players: 38%, 35%, 30%
+  4 players: 30%, 29%, 16%, 28%
+  5 players: 15%, 23%, 19%, 22%, 28%
+  6 players: 10%, 24%, 23%, 20%, 11%, 17%
