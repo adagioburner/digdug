@@ -133,6 +133,20 @@ export interface BoardPage {
   readonly layer_spread_candidates: readonly number[];
 }
 
+/** The stand-in players that measure how long games last. None of it is about the computer player (Q33). */
+export interface StandInKnobs {
+  /** The most digs in a row a stand-in looks ahead to reach a nugget. */
+  readonly run_digs_max: number;
+}
+
+/** The batch of games between stand-ins, measured against `rounds`. */
+export interface GameReport {
+  /** Games at each number of players, for each kind of stand-in. */
+  readonly games: number;
+  /** Depths to compare, in hexes for each player (Q48). */
+  readonly depths_per_player: readonly number[];
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
  * that what Andrei decided and what the code added cannot be confused.
@@ -141,6 +155,8 @@ export interface EngineeringConfig {
   readonly boardgen: BoardgenKnobs;
   readonly board_checks: BoardChecks;
   readonly board_page: BoardPage;
+  readonly standin: StandInKnobs;
+  readonly game_report: GameReport;
 }
 
 export interface Config {

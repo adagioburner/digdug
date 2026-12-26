@@ -27,4 +27,11 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     nugget_spacing_candidates: [3, 3.5],
     layer_spread_candidates: [0.06, 0.1, 0.16],
   },
+  standin: {
+    run_digs_max: 4,
+  },
+  game_report: {
+    games: 100,
+    depths_per_player: [8, 12, 16, 20, 24],
+  },
 };

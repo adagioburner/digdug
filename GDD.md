@@ -44,6 +44,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q13] The board's width is set "so it fits comfortably into the screen of a phone, with hexes still clickable", and its depth is "enough to work for a 10-15 round game".
 
+[INFERRED Q13] A round is one turn for every player. A game lasts as many rounds as the one it ends in, whether or not everyone had their turn in it.
+
 [SOURCE chat, 2026-12-26, Q13] The board is 10 hexes across. Andrei, having seen it on his phone: "10 across works well".
 
 [SOURCE chat, 2026-12-26, Q47] "The depth should depend on the number of players."
@@ -130,7 +132,11 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q2] The surface is the top edge of the board only.
 
+[INFERRED ¶2, Q2, Q17] A hex is exposed when it holds rock and is the top hex of its column or touches an empty hex. Every empty hex was exposed itself, or held a nugget beside one that was, so touching one is being reachable from the surface.
+
 [SOURCE chat, 2026-12-25] On one turn a player can dig in only one place: "cleared hexes should form a connected set (including those where nuggets were)".
+
+[INFERRED chat, 2026-12-25] This holds from dig to dig: after the first dig of a turn, each one must touch a hex emptied earlier in the same turn, by digging or by collecting a nugget. Hexes emptied on earlier turns do not count. No set that could be dug is lost this way, only some orders of digging it.
 
 [SOURCE ¶2] One tool can be used only once during each player's turn.
 
@@ -141,6 +147,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [SOURCE ¶2] Players can use their own excavators as well as others'. When you use someone else's excavator, you pay that person 1 coin.
 
 [SOURCE chat, 2026-12-25, Q5] The coin is paid for each dig with someone else's tool.
+
+[INFERRED ¶2] It is paid when the tool is used, before any nugget that the dig collects. A player with no coins cannot use someone else's tool.
 
 [SOURCE chat, 2026-12-25, Q21] The owner cannot refuse.
 
@@ -172,11 +180,21 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE ¶5] A player can purchase a tool on their turn for its current price. Its spot on the market is then substituted for a different random tool at 10.
 
+[INFERRED ¶5] A player with fewer coins than the price cannot buy the tool.
+
 [SOURCE ¶5] If a player's excavator has reached its maximum size, they need to first get rid of one tool to install a new one.
+
+[INFERRED ¶5] That is the only time a tool is got rid of. The player chooses which.
 
 [SOURCE chat, 2026-12-25, Q7] Prices drop after every player's turn.
 
+[INFERRED Q7, Q37] That includes a turn that was a pass.
+
 [SOURCE chat, 2026-12-25, Q8] A player may buy any number of tools in a turn, and can use them the same turn. Andrei: "we may introduce a cap later, but I think having excavators of limited capacity will be enough"; no cap is decided.
+
+[INFERRED Q8] A player may dig and buy in any order within a turn.
+
+[INFERRED ¶2, Q8] A tool bought in place of one already used that turn is a new tool, and can be used that turn too. So a full excavator does not stop a player from buying and using several tools in one turn.
 
 [SOURCE chat, 2026-12-25, Q10] A tool a player gets rid of is gone, for nothing.
 
@@ -201,6 +219,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [SOURCE chat, 2026-12-25, Q40] The game ends at once when the last nugget is collected, in the middle of that player's turn: "there's no point continuing".
 
 [SOURCE chat, 2026-12-25, Q12] The game also ends when every player passes in a row, and the most money wins. Andrei expects this to be rare: "hopefully one can always dig out a nugget by using everyone's tools, especially in the endgame when tools are plenty, and still turn a profit."
+
+[INFERRED Q12] That is as many passes one after another as there are players. The game ends at the last of them, and no price drops after it.
 
 [INFERRED Q12] A player may pass their turn.
 
