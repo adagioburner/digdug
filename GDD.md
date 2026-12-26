@@ -2,7 +2,7 @@
 
 Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, which he settled for now at 05:55 (Q47). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, with no screen to play them on yet. The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, as he changed it at 12:32 on seeing how long games last (Q48). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, with no screen to play them on yet. The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
 Changed on 2026-12-26 at 05:55 UTC, at Andrei's word: a player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3 (§3, §9, Q13).
 
@@ -50,9 +50,13 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-26, Q47] "The depth should depend on the number of players."
 
-[SOURCE chat, 2026-12-26, Q47] For now it is 12 hexes deep for each player: 24 for 2 players, 36 for 3, 48 for 4, 60 for 5 and 72 for 6. Claude worked these out from the 10 to 15 rounds above and from everyone getting a nugget each turn (below), and Andrei took them "for the moment".
+[SOURCE chat, 2026-12-26, Q48] It is 25 hexes deep and 5 more for each player: 35 for 2 players, 40 for 3, 45 for 4, 50 for 5 and 55 for 6. Andrei: "25+5*n_players sounds more like it". This replaces the 12 for each player that he had taken "for the moment" (Q47).
 
-[OPEN Q48] Whether it stays that deep, now that games on such boards have been measured.
+[INFERRED Q48] His formula is read as the depth in hexes, because it stands where the 12 for each player stood.
+
+[SOURCE chat, 2026-12-26, Q48] Games with 5 or 6 players should take fewer rounds, "because otherwise they will be too long in turns": "We are aiming for a balance between games with different numbers of players".
+
+[OPEN Q49] How many rounds a game should last with 5 or 6 players, and whether the 10 to 15 above still holds for fewer.
 
 [SOURCE chat, 2026-12-25, Q13] These are starting values: "We will probably change all these numbers but we need to start with something".
 
@@ -252,8 +256,8 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Parameter | Value | Source |
 |---|---|---|
 | `board_width` | 10 | ¶1, Q13, Q17 |
-| `board_height` | 12 for each player, for now: 24, 36, 48, 60 and 72 for 2 to 6 players | ¶1, Q47 |
-| Rounds a game should last | 10 to 15 | Q13 |
+| `board_height` | 25, and 5 more for each player: 35, 40, 45, 50 and 55 for 2 to 6 players | ¶1, Q48 |
+| Rounds a game should last | 10 to 15; fewer with 5 or 6 players, how many is not decided | Q13, Q48, Q49 |
 | Columns that sit half a hex lower | every other one; which makes no difference while `board_width` is even | Q17, Q41 |
 | `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
 | `n_tools_max` | 5 | ¶2, Q13 |

@@ -88,16 +88,16 @@ describe('the reference files (golden/README.md before updating them)', () => {
   it('match the board for the seed digdug', async () => {
     const { board, attempts } = generateBoardWithAttempts('digdug', 2, DEFAULT_CONFIG);
     const text =
-      `# The board for the seed "digdug" and 2 players, 10 wide and 24 deep.\n` +
+      `# The board for the seed "digdug" and 2 players, ${board.width} wide and ${board.height} deep.\n` +
       `# ${nuggets(board).length} nuggets, ${findClusters(board).length} clusters, made in ${attempts} attempt.\n` +
       `# How to read it: docs/ARCHITECTURE.md.\n\n` +
       boardToText(board);
-    await expect(text).toMatchFileSnapshot('../../../golden/boards/digdug-10x24.txt');
+    await expect(text).toMatchFileSnapshot('../../../golden/boards/digdug-10x35.txt');
   });
 
   it('match the report on 200 boards', async () => {
     const report = formatBoardReport(reportOnBatch(generateBatch(2, DEFAULT_CONFIG, board_checks.report_boards), DEFAULT_CONFIG));
-    await expect(report).toMatchFileSnapshot('../../../golden/boards/report-10x24.txt');
+    await expect(report).toMatchFileSnapshot('../../../golden/boards/report-10x35.txt');
   });
 
   it('come from the seeds the report names', () => {

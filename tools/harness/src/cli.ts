@@ -25,7 +25,7 @@ For a game:
   --standin=<kind>           uses-all, who use each other's tools where it pays, or own-only
 
 For game:batch:
-  --depths[=<n>,<n>...]      compares boards of these depths, in hexes for each player (Q48)
+  --depths[=<n>,<n>...]      compares boards of these depths, each at every number of players (Q48)
 `;
 
 /** What was asked for, or a mistake in how it was asked. */
@@ -66,7 +66,7 @@ function main([command, ...args]: readonly string[]): void {
       const games = wholeNumber(given ?? String(engineering.game_report.games));
       const depths = options.get('depths');
       if (depths === undefined) return print(formatGamesReport(DEFAULT_CONFIG, games));
-      const each = depths === '' ? engineering.game_report.depths_per_player : depths.split(',').map(wholeNumber);
+      const each = depths === '' ? engineering.game_report.depths : depths.split(',').map(wholeNumber);
       return print(formatDepthsReport(DEFAULT_CONFIG, games, each));
     }
   }

@@ -1,4 +1,4 @@
-import type { Config } from '@digdug/config';
+import type { Config, Range } from '@digdug/config';
 import { withGameValues } from '@digdug/config';
 import { isNugget, richest, roundOf, type Seed } from '@digdug/core';
 
@@ -18,6 +18,8 @@ export interface GamesMeasure {
   readonly depth: number;
   /** How many rounds each game lasted, the shortest first. */
   readonly rounds: readonly number[];
+  /** How many turns a game lasted, all players' together, on average. */
+  readonly turns: number;
   /** Games that ended by everyone passing. */
   readonly passedOut: number;
   /** Nuggets left on the board in those, on average. */
@@ -37,6 +39,7 @@ export function measureGames(players: number, config: Config, kind: StandIn, gam
     players,
     depth: config.game.board_height[players] as number,
     rounds: played.map(({ rounds }) => rounds).sort((a, b) => a - b),
+    turns: average(played.map(({ turns }) => turns)),
     passedOut: passedOut.length,
     leftBehind: average(passedOut.map(({ left }) => left)),
     nuggetsPerTurn: sum(played.map(({ collected }) => collected)) / sum(played.map(({ turns }) => turns)),
@@ -79,10 +82,11 @@ export function formatGamesReport(config: Config, games: number): string {
         `Stand-ins ${IN_WORDS[kind]}:`,
         '',
         table(
-          ['players', 'board', 'rounds', '10th to 90th', 'in the aim', 'all passed', 'left then', 'nuggets a turn', 'tools bought', 'coins, first', 'and last'],
+          ['players', 'board', 'turns', 'rounds', '10th to 90th', inWords(rounds), 'all passed', 'left then', 'nuggets a turn', 'tools bought', 'coins, first', 'and last'],
           measures.map((m) => [
             String(m.players),
             `${m.depth} deep`,
+            m.turns.toFixed(1),
             average(m.rounds).toFixed(1),
             `${percentile(m.rounds, 0.1)} to ${percentile(m.rounds, 0.9)}`,
             percent(within(m.rounds, rounds), games),
@@ -103,22 +107,22 @@ export function formatGamesReport(config: Config, games: number): string {
   ].join('\n');
 }
 
-/** How many rounds a game lasts on boards of other depths, given in hexes for each player (Q48). */
+/** How many rounds a game lasts on boards of these depths, each at every number of players (Q48). */
 export function formatDepthsReport(config: Config, games: number, depths: readonly number[]): string {
   const each = everyNumberOfPlayers(config);
   return [
-    `Rounds a game lasts, on average over ${count(games, 'game')} (${seeds(games)}), and how many of the games lie in the aim.`,
+    `Rounds a game lasts, on average over ${count(games, 'game')} (${seeds(games)}), and how many of the games lasted ${inWords(config.game.rounds)}.`,
     ...explanation(config),
     ...STAND_INS.flatMap((kind) => [
       '',
       `Stand-ins ${IN_WORDS[kind]}:`,
       '',
       table(
-        ['hexes a player', ...each.map((players) => `${players} players`)],
-        depths.map((perPlayer) => [
-          String(perPlayer),
+        ['hexes deep', ...each.map((players) => `${players} players`)],
+        depths.map((depth) => [
+          String(depth),
           ...each.map((players) => {
-            const deep = withGameValues(config, { board_height: { [players]: perPlayer * players } });
+            const deep = withGameValues(config, { board_height: { [players]: depth } });
             const { rounds } = measureGames(players, deep, kind, games);
             return `${average(rounds).toFixed(1)} (${percent(within(rounds, config.game.rounds), games)})`;
           }),
@@ -132,8 +136,12 @@ export function formatDepthsReport(config: Config, games: number, depths: readon
 function explanation({ game }: Config): string[] {
   return [
     'The players are stand-ins that follow a fixed rule: neither people nor the computer player (docs/ARCHITECTURE.md).',
-    `The aim is ${game.rounds.min} to ${game.rounds.max} rounds (Q13).`,
+    `Andrei's aim is ${inWords(game.rounds)} rounds (Q13), and fewer with 5 or 6 players, how many is not decided (Q48, Q49).`,
   ];
+}
+
+function inWords({ min, max }: Range): string {
+  return `${min} to ${max}`;
 }
 
 function seeds(games: number): string {
@@ -146,7 +154,7 @@ function table(headings: readonly string[], rows: readonly (readonly string[])[]
   return [headings, ...rows].map((row) => row.map((cell, i) => cell.padStart(widths[i] as number)).join('   ')).join('\n');
 }
 
-function within(rounds: readonly number[], { min, max }: { readonly min: number; readonly max: number }): number {
+function within(rounds: readonly number[], { min, max }: Range): number {
   return rounds.filter((count) => count >= min && count <= max).length;
 }
 

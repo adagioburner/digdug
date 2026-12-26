@@ -103,7 +103,7 @@ The board is then checked against the hard rules, and made again from the seed's
 
 **The report** (`report.ts`) measures a batch of boards against Andrei's aims for them. How each aim is read is in GDD §2, marked `[INFERRED]`. The thresholds are the code's own, in `board_checks`, and are not Andrei's numbers: "the top" and "the bottom" are a quarter of the rows each; "mostly" is more than half; "typically" is at least half. The tests hold every check at each number of players, 200 boards each.
 
-**How the knobs were found.** `nugget_spacing` is the middle of Andrei's 2 to 4. `cluster_spacing` was tried from 2.5 to 4 over 200 boards each: all of them keep the aims, and the smaller it is, the fewer clusters end up at exactly the largest size and the fewer hexes are left on their own. At 2.5 a cluster has 5.6 hexes on average, one in twelve has the full 11, and 80% of the rock is still in clusters a quarter to half as wide as the board. `layer_spread` is from the phase's plan ([`plans/PHASE_1.md`](./plans/PHASE_1.md) §5.5). The depth, `board_height`, is not a knob but Andrei's: 12 hexes a player, which gives each 12 to 13 nuggets (Q47).
+**How the knobs were found.** `nugget_spacing` is the middle of Andrei's 2 to 4. `cluster_spacing` was tried from 2.5 to 4 over 200 boards each: all of them keep the aims, and the smaller it is, the fewer clusters end up at exactly the largest size and the fewer hexes are left on their own. At 2.5 a cluster has 5.7 hexes on average, one in eleven has the full 11, and 81% of the rock is still in clusters a quarter to half as wide as the board. `layer_spread` is from the phase's plan ([`plans/PHASE_1.md`](./plans/PHASE_1.md) §5.5). The depth, `board_height`, is not a knob but Andrei's: 25 hexes and 5 more for each player, which is 18 nuggets each for 2 players and 10 each for 6 (Q48).
 
 `golden/boards/` holds one board, and the report on 200.
 
@@ -137,7 +137,7 @@ There are two kinds, because the length of a game turns on this one thing. `uses
 pnpm game kodami --players=4             # one game, turn by turn
 pnpm game kodami --standin=own-only      # the same seed, each with their own tools only
 pnpm game:batch                          # 100 games at each number of players
-pnpm game:batch 100 --depths=12,16       # the same on boards of other depths, in hexes a player
+pnpm game:batch 100 --depths=30,60       # rounds on boards of these depths, each at every number of players
 ```
 
 `golden/games/` holds the game for the seed `digdug`, and the batch.

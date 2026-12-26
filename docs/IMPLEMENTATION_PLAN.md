@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0, 1 and 2 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page, the depth for now, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0, 1 and 2 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -122,14 +122,14 @@ Its detailed plan is [`plans/PHASE_1.md`](./plans/PHASE_1.md), and [`ARCHITECTUR
 **Andrei looked at the first boards on his phone on 2026-12-26,** and what he said ([register, section I](./OPEN_QUESTIONS.md#i-raised-by-building-the-board)) is built too, in the same pull request:
 
 - 10 across, with regular hexes. The page's switches for width, first column and hex shape are gone.
-- The depth depends on the number of players. The page has the number of players in place of the depth, which is 12 hexes a player until phase 2 has measured games ([Q47](./OPEN_QUESTIONS.md#q47)).
+- The depth depends on the number of players. The page has the number of players in place of the depth, which was 12 hexes a player until phase 2 had measured games ([Q47](./OPEN_QUESTIONS.md#q47)) and is 25 and 5 more for each player since ([Q48](./OPEN_QUESTIONS.md#q48)).
 - No nuggets in the first two rows (Q45), and none closer than 3 steps to another, so that one dig never collects two (Q27).
 - No cluster of 12 hexes or more (Q46). On the first boards half of the rock was in such clusters.
 - Clay, limestone and basalt drawn again, without the look of bricks (Q29).
 
 Where it differs from the plans, or adds to them:
 
-- **The aims are met with room to spare.** Over 200 boards of 10 by 24: sand, clay and ice are 86.9% of the rock in the top quarter, and granite and basalt 59.6% in the bottom one; 80.3% of the rock is in clusters a quarter to half as wide as the board; nuggets are 3.0 steps from the nearest other on average, and never closer than 3. The whole report is [`golden/boards/report-10x24.txt`](../golden/boards/report-10x24.txt). The same checks hold for every number of players.
+- **The aims are met with room to spare.** Over 200 boards for 2 players: sand, clay and ice are 85.7% of the rock in the top quarter, and granite and basalt 58.4% in the bottom one; 81.0% of the rock is in clusters a quarter to half as wide as the board; nuggets are 3.0 steps from the nearest other on average, and never closer than 3. The whole report is [`golden/boards/report-10x35.txt`](../golden/boards/report-10x35.txt). The same checks hold for every number of players.
 - **A hex is held as one number,** with its column and row read from it, where the detailed plan had both forms of every function.
 - **The page says how many pixels a hex takes on the screen it is on.** On a phone 360 wide that is 45 by 39.
 - **The seven textures can be told apart without colour,** by their patterns alone. That was looked at with Chromium's simulation of colour blindness.
@@ -147,7 +147,7 @@ Everything in GDD §3 to §7, as pure functions in `core`. No page, no server.
 4. **Each rule, with its source:** which hexes are exposed (¶2, Q2); a tool clears one rock and works once a turn (¶2, Q1); another player's tool costs 1 coin a dig, paid to its owner, who cannot refuse and can still use it on their own turn (Q5, Q20, Q21); one turn's digging forms a connected set, counting hexes where nuggets were (the rule of 17:58); clearing a hex collects every nugget next to it for 5 coins each, along a chain (¶3, Q6, Q15, Q22); the market's prices, their drop after every turn, replacement at 0 and on purchase, with a tool that arrived during the turn keeping its 10, and every rock equally likely in a draw (¶5, Q7, Q23, Q24, Q38, Q39); buying any number of tools and using them at once (Q8); a full excavator (¶5, Q10); the ending at once on the last nugget (¶6, Q40); the ending when every player in a row does nothing at all on their turn (Q12, Q37); the most money, with tools counting for nothing, and a shared win (Q14, Q25).
 5. **`legalActions(state)`:** everything the player on turn may do. The screens will offer exactly this, the computer player will choose from it, and the server will refuse anything outside it.
 6. **A game written out.** A command plays a whole game on a seed, with stand-in players that follow one fixed simple rule (not the computer player of phase 4), and prints it turn by turn so every coin can be checked by hand. One such game is committed as a reference file.
-7. **Whether `board_height` is right,** at each number of players. It is 12 hexes a player for now ([Q47](./OPEN_QUESTIONS.md#q47)). A batch of those games reports how many rounds a game lasts at each number of players, for a range of depths, against Andrei's aim of 10 to 15 rounds (Q13). Stand-in players are not people, so this is a first look. It is measured again with the computer player in phase 4, and Andrei's own games in phase 3 will say more. If the rounds come out wrong, other depths are put to him to rule on.
+7. **Whether `board_height` is right,** at each number of players. It was 12 hexes a player when this phase began ([Q47](./OPEN_QUESTIONS.md#q47)). A batch of those games reports how many rounds a game lasts at each number of players, for a range of depths, against Andrei's aim of 10 to 15 rounds (Q13). Stand-in players are not people, so this is a first look. It is measured again with the computer player in phase 4, and Andrei's own games in phase 3 will say more. If the rounds come out wrong, other depths are put to him to rule on.
 
 **Waits for:** phase 1. The five rules points it needed (Q25, Q37 to Q40) are answered.
 
@@ -159,14 +159,14 @@ Everything in GDD §3 to §7, as pure functions in `core`. No page, no server.
 
 Its detailed plan is [`plans/PHASE_2.md`](./plans/PHASE_2.md), and [`ARCHITECTURE.md`](./ARCHITECTURE.md) says how the rules are held and how the stand-ins play. All seven items are built.
 
-**How long games last** depends on how much players dig with each other's tools. At 12 hexes a player, 100 games between stand-ins at each number of players lasted, in rounds on average:
+**How long games last** depends on how much players dig with each other's tools. At the 12 hexes a player this phase began with, games between stand-ins lasted about 13.5 rounds at every number of players when nobody shares, and from 10.8 rounds with 2 players down to 6.7 with 6 when everybody does. On seeing that, Andrei changed the depth to 25 hexes and 5 more for each player ([Q48](./OPEN_QUESTIONS.md#q48)): games with 5 or 6 players should take fewer rounds, or they are too long in turns. With that depth, over 100 games at each number of players, in rounds and, in brackets, in turns:
 
 | Stand-ins that | 2 players | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|
-| dig with their own tools only | 13.2 | 13.6 | 13.6 | 13.7 | 13.8 |
-| use each other's tools where it pays | 10.8 | 9.3 | 8.1 | 7.4 | 6.7 |
+| dig with their own tools only | 18.5 (36) | 14.9 (44) | 13.2 (51) | 12.1 (58) | 11.3 (65) |
+| use each other's tools where it pays | 14.3 (28) | 10.0 (29) | 7.7 (29) | 6.7 (31) | 5.8 (32) |
 
-The aim is 10 to 15. So the depth is right for 2 players either way, and for more only if they keep to their own tools. What to do about it, if anything, is Andrei's: [Q48](./OPEN_QUESTIONS.md#q48) has the same numbers for other depths. The whole report is [`golden/games/rounds.txt`](../golden/games/rounds.txt).
+How many rounds to aim for with 5 or 6 players is open ([Q49](./OPEN_QUESTIONS.md#q49)). The whole report is [`golden/games/rounds.txt`](../golden/games/rounds.txt).
 
 **The written-out game** is [`golden/games/digdug-2-players.txt`](../golden/games/digdug-2-players.txt). It was also checked from start to end by a separate program that shares no code with the engine: every dig, coin, price and the board at the end agreed.
 
@@ -211,7 +211,7 @@ It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search w
 2. **Computer seats on the setup screen:** Human and Computer on every seat, and a thinking time of 1 to 60 seconds for each computer (GDD §11.2, §11.7).
 3. **The computer's turn on screen:** "<name> is thinking…" over a filling bar, then its move played out as a person's is (GDD §11.7). It thinks in short slices so the page never freezes.
 4. **Games it plays against itself,** in the harness: any number of games, reporting wins by seat, rounds, money, and the machine they ran on, since thinking time in seconds makes results depend on the machine. And one version against another, to tell whether a change made it stronger.
-5. **The first numbers on balance,** brought to Andrei as proposals he rules on one at a time: how long games last against the aim of 10 to 15 rounds, whether moving first is an advantage, and how often a game ends by everyone passing.
+5. **The first numbers on balance,** brought to Andrei as proposals he rules on one at a time: how long games last against the aim ([Q49](./OPEN_QUESTIONS.md#q49)), whether moving first is an advantage, and how often a game ends by everyone passing.
 
 **Tests:** with a fake clock, the search stops within its time and returns a legal action; games it plays against itself always end.
 
@@ -281,7 +281,7 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
-**How deep the board should be** ([Q48](./OPEN_QUESTIONS.md#q48)), now that games have been measured. Phase 3 does not wait for it.
+**How many rounds a game should last with 5 or 6 players** ([Q49](./OPEN_QUESTIONS.md#q49)). Nothing waits for it before phase 4.
 
 **Whether the changed boards look right** on the board page, the redrawn textures included. That does not stop phase 3 either.
 
