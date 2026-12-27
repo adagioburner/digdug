@@ -36,10 +36,9 @@ async function money(page: Page): Promise<number[]> {
   return (await page.locator('.card .money').allInnerTexts()).map(Number);
 }
 
-/** Taps a hex and digs it. The reference game counts columns and rows from 1. */
+/** Digs a hex, which is one tap. The reference game counts columns and rows from 1. */
 async function dig(page: Page, column: number, row: number): Promise<void> {
   await page.locator(`[data-col="${column - 1}"][data-row="${row - 1}"]`).tap();
-  await button(page, 'Dig').tap();
 }
 
 /** A hex the page says can be dug now: one beside a nugget if there is one, or else the first. */
@@ -62,13 +61,12 @@ function hexToDig(page: Page): Promise<string | null> {
 
 /** Buys the cheapest tool of the market that can be bought. False if none can. */
 async function buyCheapest(page: Page): Promise<boolean> {
-  const offers = page.locator('.market button:not(.cannot)');
+  const offers = page.locator('.market button:enabled');
   const prices = (await offers.locator('.price').allInnerTexts()).map(Number);
   if (prices.length === 0) return false;
   await offers.nth(prices.indexOf(Math.min(...prices))).tap();
   const toGo = page.locator('.to-go button');
   if ((await toGo.count()) > 0) await toGo.first().tap();
-  await button(page, 'Buy').tap();
   return true;
 }
 
@@ -111,10 +109,18 @@ test('two players set up a game, play it to its end on one phone, and start anot
     expect(await money(page)).toEqual([58, 52]);
   });
 
+  await test.step('a tap on a hex that cannot be dug does nothing', async () => {
+    const empty = page.locator('[data-cell="empty"]');
+    const before = await empty.count();
+    await page.locator('[data-hex]:not([data-dig])').last().tap();
+    await page.locator('[data-cell="nugget"]').first().tap();
+    await expect(empty).toHaveCount(before);
+    expect(await money(page)).toEqual([58, 52]);
+  });
+
   await test.step('Start over takes the whole turn back, and it can be played again', async () => {
     const market = await page.locator('.market').innerText();
     await page.locator('.market button').first().tap();
-    await button(page, 'Buy').tap();
     await expect(page.locator('.market .sold')).toHaveCount(1);
     expect(await money(page)).toEqual([48, 52]);
     await turnButton(page, 'Start over').tap();
@@ -156,7 +162,6 @@ test('two players set up a game, play it to its end on one phone, and start anot
       const hex = await hexToDig(page);
       if (hex !== null) {
         await page.locator(`[data-hex="${hex}"]`).tap();
-        await button(page, 'Dig').tap();
         done.digs++;
       } else if (await turnButton(page, 'End turn').isVisible()) {
         await turnButton(page, 'End turn').tap();
@@ -169,7 +174,7 @@ test('two players set up a game, play it to its end on one phone, and start anot
       }
     }
     await expect(result).toBeVisible();
-    // The game went through everything a turn is made of,.
+    // The game went through everything a turn is made of.
     expect(done.digs).toBeGreaterThan(50);
     expect(done.purchases).toBeGreaterThan(0);
   });

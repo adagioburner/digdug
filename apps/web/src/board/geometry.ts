@@ -43,6 +43,14 @@ export function hexPoints(grid: Grid, hex: HexId): string {
   return CORNERS.map(([dx, dy]) => point(x + dx, y + dy)).join(' ');
 }
 
+/** Rings just inside some hexes, `size` of a hex wide, so that those of two neighbours do not touch: an SVG path. */
+export function rings(grid: Grid, hexes: Iterable<HexId>, size: number): string {
+  return Array.from(hexes, (hex) => {
+    const { x, y } = centre(grid, hex);
+    return `M${CORNERS.map(([dx, dy]) => point(x + size * dx, y + size * dy)).join('L')}Z`;
+  }).join('');
+}
+
 /** The line around a group of hexes: every side that no other hex of the group shares, as an SVG path. */
 export function outline(board: Board, hexes: readonly HexId[]): string {
   const group = new Set(hexes);

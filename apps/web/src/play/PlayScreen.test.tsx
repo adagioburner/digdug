@@ -1,12 +1,11 @@
 import { DEFAULT_CONFIG } from '@digdug/config';
-import { colOf, hexCount, rowOf } from '@digdug/core';
+import { hexCount } from '@digdug/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import type { HotseatGame } from '../game/hotseat.ts';
 import { gameFrom, gameOnBoard, playAtRandom } from '../game/testing.ts';
-import { digsNow, nextDigs, rockCosts } from '../game/view.ts';
-import { costInShort } from '../game/words.ts';
+import { digsNow } from '../game/view.ts';
 import { PlayScreen } from './PlayScreen.tsx';
 
 /** The screen's markup, without the marks React leaves between two pieces of text. */
@@ -31,7 +30,7 @@ ba    cl
 `;
 
 describe('PlayScreen', () => {
-  it("shows everyone's money and tools, the market and the costs as the game has them, all the way through", () => {
+  it("shows everyone's money and tools and the market as the game has them, all the way through", () => {
     for (const players of [DEFAULT_CONFIG.game.players.min, DEFAULT_CONFIG.game.players.max]) {
       const game = gameFrom('digdug', players);
       for (let looks = 0; looks < 12; looks++) {
@@ -43,13 +42,12 @@ describe('PlayScreen', () => {
         expect(all(drawn, /<li class="card on-turn"[^>]*data-seat="(\d+)"/g)).toEqual(state.result === null ? [String(state.onTurn)] : []);
         expect(all(drawn, /class="price">(\d+)</g).map(Number)).toEqual(state.market.flatMap((offer) => offer?.price ?? []));
         expect(all(drawn, /class="(sold)"/g)).toHaveLength(state.turn.bought);
-        expect(all(drawn, /class="cost">([^<]*)</g)).toEqual(rockCosts(state).map((cost) => (state.result === null ? costInShort(cost) : '')));
         playAtRandom(game, `look ${looks}`, { actions: 7 });
       }
     }
   });
 
-  it('draws every hex, empties the cleared ones, and says which can be dug now', () => {
+  it('draws every hex, empties the cleared ones, and says which can be dug now and for how much', () => {
     const game = gameFrom('digdug', 2);
     playAtRandom(game, 'digging', { actions: 30 });
     const { state } = game.view();
@@ -57,19 +55,23 @@ describe('PlayScreen', () => {
     const hexes = all(drawn, /<polygon ([^>]*data-hex=[^>]*)>/g);
     expect(hexes).toHaveLength(hexCount(state.board));
     expect(hexes.filter((hex) => hex.includes('data-cell="empty"'))).toHaveLength(state.empty.filter(Boolean).length);
-    expect(hexes.filter((hex) => hex.includes('data-dig')).map((hex) => Number(/data-hex="(\d+)"/.exec(hex)?.[1]))).toEqual(digsNow(state));
+    const costs = hexes.flatMap((hex) => {
+      const cost = /data-dig="(\d+)"/.exec(hex)?.[1];
+      return cost === undefined ? [] : [[Number(/data-hex="(\d+)"/.exec(hex)?.[1]), Number(cost)]];
+    });
+    expect(costs).toEqual([...digsNow(state)]);
   });
 
-  it('marks where a turn can go on once it has begun to dig, and not before (Q55)', () => {
+  it('outlines every hex that can be dug, from the start of the turn, the free ones apart from those for a coin (Q55)', () => {
+    const outlined = (drawn: string, which: string): number => all(drawn, new RegExp(`<path class="${which}" d="([^"]*)"`, 'g'))[0]?.match(/M/g)?.length ?? 0;
     const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'clay']]);
-    expect(nextDigs(game.view().state)).toEqual([]);
-    expect(screen(game)).not.toContain('marked-hexes');
+    // Sand, sand, clay and clay lie on top with nothing dug, each for a tool of Ann's own.
+    expect([...digsNow(game.view().state).values()]).toEqual([0, 0, 0, 0]);
+    expect([outlined(screen(game), 'free'), outlined(screen(game), 'paid')]).toEqual([4, 0]);
     game.act({ type: 'dig', hex: 0 });
-    const { state } = game.view();
-    const marks = /<g class="marked-hexes[^>]*>.*?<\/g>/.exec(screen(game))?.[0] ?? '';
-    // A side of a hex is a line of its own, twice over: white inside dark.
-    expect(nextDigs(state).map((hex) => [colOf(state.board, hex), rowOf(state.board, hex)])).toEqual([[1, 0]]);
-    expect(marks.match(/M/g)).toHaveLength(2 * 6);
+    // Then only the sand beside it is left to go on to, and that takes Ben's tool.
+    expect([...digsNow(game.view().state).values()]).toEqual([1]);
+    expect([outlined(screen(game), 'free'), outlined(screen(game), 'paid')]).toEqual([0, 1]);
   });
 
   it('offers Start over once something was done in the turn, above the board and below it (Q51)', () => {

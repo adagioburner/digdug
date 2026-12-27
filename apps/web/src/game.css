@@ -207,6 +207,9 @@ main.setup {
 
 /* Nothing stays in place while the page scrolls (Q56): the board gets the whole screen. */
 main.play {
+  --dig-free: #ffffff;
+  --dig-paid: #ff9d00;
+
   display: grid;
   gap: 0.9rem;
   padding: max(0.6rem, env(safe-area-inset-top)) 0 max(1.5rem, env(safe-area-inset-bottom));
@@ -332,42 +335,23 @@ main.play {
   flex: 1;
 }
 
-.rocks,
 .market {
   display: grid;
-  gap: 4px;
-}
-
-.rocks {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-
-.market {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
 
-.rocks button,
 .market button,
 .market .sold {
   display: grid;
   box-sizing: border-box;
   align-content: center;
   justify-items: center;
+  gap: 3px;
   min-width: 0;
+  min-height: 86px;
   padding: 5px 0;
   line-height: 1.15;
-}
-
-.rocks button {
-  gap: 2px;
-  border-radius: 0.5rem;
-}
-
-.market button,
-.market .sold {
-  gap: 3px;
-  min-height: 86px;
 }
 
 .market .sold {
@@ -378,18 +362,8 @@ main.play {
   font-size: 0.8rem;
 }
 
-.rocks .swatch {
-  width: 26px;
-}
-
 .market .swatch {
   width: 36px;
-}
-
-.rocks .rock {
-  font-size: 0.6rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
 }
 
 .market .rock {
@@ -397,25 +371,11 @@ main.play {
   font-weight: 500;
 }
 
-.rocks .cost {
-  font-size: 0.72rem;
-}
-
-.rocks .free .cost {
-  color: var(--good);
-}
-
-.rocks .paid .cost {
-  color: var(--gold);
-}
-
-.rocks .cannot,
-.market .cannot {
+.market button:disabled {
   background: none;
 }
 
-.rocks .cannot > *,
-.market .cannot > * {
+.market button:disabled > * {
   opacity: 0.45;
 }
 
@@ -423,6 +383,10 @@ main.play {
   color: var(--gold);
   font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
+}
+
+.play .note {
+  margin: 8px 0 0;
 }
 
 .to-go {
@@ -437,86 +401,33 @@ main.play {
   min-height: 62px;
 }
 
-.words,
-.hex-note {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.words {
-  min-height: 44px;
-  margin-top: 8px;
-}
-
-.words p,
-.hex-note p {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.25;
-}
-
-.words strong,
-.words span,
-.hex-note strong,
-.hex-note span {
-  display: block;
-}
-
-.words strong,
-.hex-note strong {
-  font-size: 1rem;
-}
-
 .play-board {
   position: relative;
 }
 
-/* On the board, just above the hex it is about, and never past the board's sides. */
-.hex-note {
-  --width: min(15.5rem, 100% - 16px);
-
-  position: absolute;
-  bottom: calc(var(--up) + 5px);
-  left: clamp(8px, var(--across) - var(--width) / 2, 100% - var(--width) - 8px);
-  z-index: 1;
-  box-sizing: border-box;
-  width: var(--width);
-  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
-  border: 2px solid #ffc933;
-  border-radius: 0.75rem;
-  background: var(--raised);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
-  scroll-margin: 8px;
-}
-
-.hex-note button {
-  flex: none;
-  padding: 0 1.1rem;
-}
-
-/* Where a turn that has begun to dig can go on. */
-.marked-hexes {
+/* What can be dug, in one colour if it is free and in another if it costs a coin (Q55). The dark line under both
+   keeps them apart from every rock, and one is far lighter than the other for those who see few colours. */
+.digs {
   pointer-events: none;
 }
 
-/* White inside dark, so that it shows on every rock. */
-.marked-hexes path {
+.digs path {
   fill: none;
-  stroke: #ffffff;
-  stroke-width: 2.4;
-  stroke-linecap: round;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
 }
 
-.marked-hexes .halo {
+.digs .halo {
   stroke: #000000;
   stroke-width: 5;
 }
 
-.play .tapped-hexes path:not(.halo) {
-  stroke: #ffc933;
+.digs .free {
+  stroke: var(--dig-free);
+}
+
+.digs .paid {
+  stroke: var(--dig-paid);
 }
 
 .gain {

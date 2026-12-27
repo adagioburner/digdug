@@ -4,7 +4,7 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27. **Withdrawn:** Q41, Q42.
 
 **Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
@@ -737,7 +737,7 @@ Andrei answered them all in one message, 2026-12-26 at 14:11 UTC, quoted here in
 > the rest is fine as suggested
 
 <a id="q51"></a>
-### Q51. ~~Is a dig final the moment it is tapped?~~ **Answered 2026-12-26: a "Start over" button takes back the whole turn until it ends; otherwise actions are final**
+### Q51. ~~Is a dig final the moment it is tapped?~~ **Changed 2026-12-27: a tap digs at once, with no Dig button (on 2026-12-26: a "Start over" button takes back the whole turn until it ends; otherwise actions are final, which stands)**
 
 GDD §4. Nothing in the rules has a dig taken back, and nothing says whether a tap is a dig.
 
@@ -753,7 +753,12 @@ The second sentence is what makes the first possible: a purchase no longer shows
 
 - The spot of a tool just bought is empty until the turn ends (§6). So a turn has at most the five purchases that were on the market when it began. Before, a player could buy the tool that had just come in, and so on.
 - A turn that collected the last nugget has ended the game (Q40), so it cannot be started over (§4).
-- A tap on a hex still shows whose tool digs it and what that costs, with a Dig button, as recommended under B (§11.10). The answer does not say whether a tap should dig at once.
+- A tap on a hex still showed whose tool digs it and what that costs, with a Dig button, as recommended under B, since the answer did not say whether a tap should dig at once. Andrei struck this the next day:
+
+**Changed 2026-12-27.** Andrei at 16:33 UTC, on trying the first game screens: *"This UI is clearly too much. The dig button is not needed if one can always restart their turn. The UI to djow costs is not necessary either: if we always outline hexrs one can dig, in two different colors, free and for one coin, that is enough"*. So a tap digs, and the note with the cost and the button is gone (§11.10). What the second half says is under [Q55](#q55). What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
+
+- A tap on a hex that cannot be dug does nothing.
+- The Buy button is gone for the same reason: a tap on a market tool buys it. Only a full excavator still takes a second tap, on the tool that goes.
 
 <a id="q52"></a>
 ### Q52. ~~What does the turn log say?~~ **Answered 2026-12-26: as recommended**
@@ -784,7 +789,7 @@ Recommended: only when nothing was done, since that is a pass. The question says
 **Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
 
 <a id="q55"></a>
-### Q55. ~~What does the board mark?~~ **Answered 2026-12-26: as recommended**
+### Q55. ~~What does the board mark?~~ **Changed 2026-12-27: every hex that can be dug, always, in one colour if it is free and in another if it costs a coin; no row of costs (on 2026-12-26: as recommended)**
 
 The plan's play screen has "the board with the exposed hexes marked" and, for a hex, whose tool clears it and what that costs.
 
@@ -794,12 +799,14 @@ As first put to Andrei, every hex that can be dug now was outlined. Counting the
 
 **Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
 
+**Changed 2026-12-27**, in the words quoted under [Q51](#q51): *"The UI to djow costs is not necessary either: if we always outline hexrs one can dig, in two different colors, free and for one coin, that is enough"*. So the row of the seven rocks is gone, and the outlines are there from the start of a turn. Empty hexes stay dark. The colours are not Andrei's: white for free and orange for a coin, marked `[INFERRED]` in GDD §11.10. They show on all seven rocks, and one is much lighter than the other for those who see few colours.
+
 <a id="q56"></a>
 ### Q56. ~~How is the play screen laid out on a phone?~~ **Answered 2026-12-26: everything scrolls, and nothing stays in place**
 
 Recommended: AdventureGame's layout on a phone (its Q58). Player cards with picture, name, coins and tools stand in one row that scrolls sideways and slides to the player on turn. The market and the buttons are a bar at the bottom. The board scrolls between them.
 
-**Answered**, not as recommended, in the answers of 14:11: *"I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space"*. So the players, the market and the costs stand above the board at their full size and scroll away with it. What a tapped hex costs, and its Dig button, are shown on the board beside the hex. The buttons that end a turn or start it over are both above the board and below it.
+**Answered**, not as recommended, in the answers of 14:11: *"I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space"*. So the players and the market stand above the board at their full size and scroll away with it. The buttons that end a turn or start it over are both above the board and below it.
 
 <a id="q57"></a>
 ### Q57. ~~What happens between two players' turns on one device?~~ **Answered 2026-12-26: a notice, and no hand-over screen**

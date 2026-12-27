@@ -1,8 +1,8 @@
-import { legalActions, whyIllegal } from '@digdug/core';
+import { legalActions } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
 import { gameFrom, gameOnBoard, playAtRandom } from './testing.ts';
-import { digsNow, nextDigs, offered, offers, rockCosts, sightOf } from './view.ts';
+import { digsNow, offered, offers } from './view.ts';
 
 const BOARD = `
 sa    cl    ic
@@ -30,48 +30,20 @@ describe('what the screen offers', () => {
   });
 });
 
-describe('sightOf', () => {
-  const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
-  const { state } = game.view();
-
-  it('tells rock, gold and an empty hex apart', () => {
-    expect(sightOf(state, 0)).toEqual({ kind: 'rock', rock: 'sand', tool: { owner: 0, tool: 0, fee: 0 }, refusal: null });
-    expect(sightOf(state, 4)).toEqual({ kind: 'rock', rock: 'ice', tool: { owner: 1, tool: 1, fee: 1 }, refusal: null });
-    expect(sightOf(state, 6)).toEqual({ kind: 'nugget', coins: 5 });
-    const dug = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
-    dug.act({ type: 'dig', hex: 0 });
-    expect(sightOf(dug.view().state, 0)).toEqual({ kind: 'empty' });
-  });
-
-  it('says why a hex cannot be dug, in the words of the rules', () => {
-    for (const hex of [5, 10, 12]) {
-      const sight = sightOf(state, hex);
-      expect(sight).toMatchObject({ kind: 'rock', refusal: 'the hex is not exposed' });
-      expect(whyIllegal(state, { type: 'dig', hex })).toBe('the hex is not exposed');
-    }
-  });
-});
-
-describe('nextDigs', () => {
-  it('marks nothing before a turn digs, and then only where it can go on', () => {
+describe('digsNow', () => {
+  it("has every hex that can be dug, free with a tool of their own and for a coin with another player's", () => {
     const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
-    expect(nextDigs(game.view().state)).toEqual([]);
-    expect(digsNow(game.view().state)).toEqual([0, 1, 2, 3, 4]);
+    // The whole top of the board: sand, sand, clay, clay, and ice, which only Ben has a tool for.
+    expect([...digsNow(game.view().state)]).toEqual([[0, 0], [1, 0], [2, 0], [3, 0], [4, 1]]);
+  });
+
+  it("has only what touches the turn's own digs once it has one, at what it costs by then", () => {
+    const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
     game.act({ type: 'dig', hex: 0 });
     // Beside the first column's top hex are the hex under it and the top of the second column, both sand: Ben's tool.
-    expect(nextDigs(game.view().state)).toEqual([1, 5]);
+    expect([...digsNow(game.view().state)]).toEqual([[1, 1], [5, 1]]);
     game.act({ type: 'endTurn' });
-    expect(nextDigs(game.view().state)).toEqual([]);
-  });
-});
-
-describe('rockCosts', () => {
-  it('has every rock once, from the top of the board down', () => {
-    const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
-    const costs = rockCosts(game.view().state);
-    expect(costs.map(({ rock }) => rock)).toEqual(['sand', 'clay', 'ice', 'limestone', 'slate', 'granite', 'basalt']);
-    expect(costs.map(({ tool }) => tool?.fee)).toEqual([0, 0, 1, undefined, undefined, undefined, undefined]);
-    expect(costs[3]?.refusal).toBe('nobody has a tool for this rock');
+    expect(digsNow(game.view().state).size).toBeGreaterThan(2);
   });
 });
 
@@ -84,11 +56,11 @@ describe('offers', () => {
     expect(offers(game.view().state)[4]?.purchases.map(({ discard }) => discard)).toEqual([0, 1, 2, 3, 4]);
   });
 
-  it('has nothing at the spot of a tool bought this turn, and says when the coins are too few', () => {
+  it('has nothing at the spot of a tool bought this turn, and no way to buy with too few coins', () => {
     const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'ice']]);
     for (let i = 0; i < 5; i++) game.act({ type: 'buy', spot: i, discard: i < 3 ? null : 0 });
     expect(offers(game.view().state)).toEqual([null, null, null, null, null]);
     for (let turns = 0; turns < 2; turns++) game.act({ type: 'endTurn' });
-    expect(offers(game.view().state)[4]).toMatchObject({ purchases: [], refusal: 'too few coins for the price' });
+    expect(offers(game.view().state)[4]).toMatchObject({ purchases: [] });
   });
 });

@@ -219,7 +219,8 @@ That is still Andrei's aim of about 25 up to about 40 (Q49).
 
 Where it differs from the detailed plan, or adds to it:
 
-- **Everything on the play screen scrolls** ([Q56](./OPEN_QUESTIONS.md#q56)). The plan had bars that stay at the top and the bottom. What a tapped hex costs, and its Dig button, are now on the board beside the hex, and the buttons for the turn are both above the board and below it.
+- **Everything on the play screen scrolls** ([Q56](./OPEN_QUESTIONS.md#q56)). The plan had bars that stay at the top and the bottom. The buttons for the turn are now both above the board and below it.
+- **A tap digs, and the outlines say what it costs** ([Q51](./OPEN_QUESTIONS.md#q51), [Q55](./OPEN_QUESTIONS.md#q55)). The plan had a Dig button, a line about the tapped hex and a row of what each rock costs. They were built, and Andrei found them too much on 2026-12-27. Now a tap digs or buys at once, and every hex that can be dug is outlined, in white if it is free and in orange if it costs a coin.
 - **What is kept is the start and the actions,** without the first market: the market's seed gives it.
 - **The scripted game also starts a turn over,** and tries the questions before a pass and before New game.
 - **The browser of the Test check is fetched on every run,** and not cached.

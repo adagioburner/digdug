@@ -8,6 +8,8 @@ Changed on 2026-12-26 at 05:55 UTC, at Andrei's word: a player starts with 2 too
 
 Changed on 2026-12-26 at 14:11 UTC, in Andrei's answers on the first game screens (Q43, Q51 to Q59): a player can start their turn over until it ends (§4), and the tool that takes the place of one just bought is not shown until the next turn (§6). What the answers say of the screens themselves is in §11.2, §11.6 and §11.10.
 
+Changed on 2026-12-27 at 16:33 UTC, at Andrei's word on trying the first game screens: a tap digs at once, with no Dig button, and the hexes that can be dug are always outlined, in one colour for a free dig and in another for one that costs a coin, in place of everything else that said what a dig costs (§11.10, Q51, Q55). No rule changed.
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
@@ -546,11 +548,15 @@ Andrei's answers of 2026-12-26 at 14:11 UTC on the first game screens, quoted in
 
 [SOURCE chat, 2026-12-26, Q56] Everything on the play screen scrolls: "I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space". [INFERRED Q56] So nothing stays in place at the top or the bottom of the screen while the board moves.
 
-[INFERRED Q51] Tapping a hex shows whose tool would dig it and what that costs, or why it cannot be dug. A Dig button beside it then digs it. Buying works the same way: a tap on a market tool, then Buy.
+[SOURCE chat, 2026-12-27, Q51] A tap on a hex that can be dug digs it at once: "The dig button is not needed if one can always restart their turn". [INFERRED Q51] A tap on any other hex does nothing.
+
+[INFERRED Q51] Buying works the same way: a tap on a market tool buys it. When the excavator is full, the player's own tools are shown first, and a tap on one of them gets rid of it and buys the other (§6). A market tool the player cannot pay for is grey.
 
 [SOURCE chat, 2026-12-26, Q51] A "Start over" button takes back the whole turn (§4).
 
-[SOURCE chat, 2026-12-26, Q55] A row of the seven rocks says what a dig of each costs the player on turn right now: nothing with a tool of their own, 1 coin with someone else's, or not possible this turn. Empty hexes are dark. Once a turn has a dig, the hexes it can go on to are outlined.
+[SOURCE chat, 2026-12-27, Q55] Every hex the player on turn can dig right now is always outlined, in one of two colours: "if we always outline hexrs one can dig, in two different colors, free and for one coin, that is enough". Nothing else on the screen says what a dig costs. [INFERRED Q55] White is free, and orange is for one coin.
+
+[SOURCE chat, 2026-12-26, Q55] Empty hexes are dark.
 
 [SOURCE chat, 2026-12-26, Q54] Ending a turn asks first only when nothing was done in it, since that is a pass. The question says so, and says when the pass would end the game.
 
