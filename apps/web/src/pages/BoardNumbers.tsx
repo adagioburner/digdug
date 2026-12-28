@@ -18,6 +18,7 @@ export function BoardNumbers({ board, players, config }: OnePage & { readonly bo
   const measure = measureBoard(board);
   const { hexes, nuggets, rockHexes, nearestAverage, rockInTypicalClusters } = totals([measure], config.game);
   const sizes = measure.clusters.map((cluster) => cluster.hexes.length);
+  const { cluster_columns: typical } = config.game;
 
   /** Each quarter of the rows, with its rock counted up. */
   const quarters = QUARTERS.map((quarter) => {
@@ -42,7 +43,7 @@ export function BoardNumbers({ board, players, config }: OnePage & { readonly bo
         )}
         <li>
           {sizes.length} clusters of rock, the largest of <strong>{Math.max(...sizes)} hexes</strong>.{' '}
-          {percent(rockInTypicalClusters / rockHexes)} of the rock is in clusters that stand in a quarter to half of the
+          {percent(rockInTypicalClusters / rockHexes)} of the rock is in clusters that stand in {typical.min} to {typical.max}{' '}
           columns.
         </li>
       </ul>

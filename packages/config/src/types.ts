@@ -58,8 +58,8 @@ export interface GameConfig {
   readonly nugget_distance_min: number;
   /** Rows from the top with no nugget in them (Q45). */
   readonly nugget_free_rows: number;
-  /** An aim for the board generator: the share of the width a cluster blocks. */
-  readonly cluster_width_share: Range;
+  /** An aim for the board generator: how many columns a cluster typically stands in, and so blocks (Q15). */
+  readonly cluster_columns: Range;
   /** Hexes in the largest cluster a board may have (Q46). */
   readonly cluster_size_max: number;
 }
@@ -155,6 +155,12 @@ export interface GamePage {
   readonly seed_max_characters: number;
   /** Seconds the notice of whose turn it is stays over the board. */
   readonly notice_seconds: number;
+  /** Hexes across the screen of a phone when a game opens. */
+  readonly hexes_across: number;
+  /** How many times larger than that the board can be zoomed. */
+  readonly zoom_max: number;
+  /** How fast a wheel or a trackpad zooms: the natural logarithm of the zoom for each pixel it scrolls. */
+  readonly zoom_of_wheel: number;
 }
 
 /**

@@ -1,0 +1,34 @@
+# The board for the seed "digdug" and 2 players, 20 wide and 15 deep.
+# 28 nuggets, 46 clusters, made in 1 attempt.
+# How to read it: docs/ARCHITECTURE.md.
+
+sa    sa    cl    cl    sa    sa    ic    sa    sa    cl
+   sa    sa    cl    sa    sa    ic    ic    sa    cl    cl
+sa    sa    cl    cl    sa    sa    ic    li    cl    cl
+   sa    ic    cl    sa    sa    ic    ic    li    sa    cl
+sa    sa    cl    cl    sa    cl    ic    li    li    sa
+   sa    ic    cl    ic    sa    cl    ic    li    sa    sa
+sa    Au    ic    li    sa    cl    Au    li    li    sa
+   li    ic    Au    li    Au    cl    sa    li    sa    Au
+li    li    cl    li    li    cl    sa    sa    Au    ic
+   li    cl    cl    li    li    sa    sa    cl    cl    ic
+li    li    cl    cl    li    sl    sa    sa    cl    ic
+   li    cl    cl    Au    sl    sl    sa    cl    cl    li
+li    Au    sl    ic    li    sl    Au    cl    cl    Au
+   li    sl    sl    ic    sl    sl    li    li    cl    li
+gr    gr    sl    ic    gr    sl    sl    li    li    li
+   gr    li    li    gr    Au    sl    li    li    cl    li
+gr    sl    sl    Au    gr    ic    li    li    Au    li
+   Au    li    li    gr    ic    ic    Au    li    gr    li
+gr    sl    li    gr    gr    ic    ic    li    gr    gr
+   ba    ba    li    gr    ic    ic    sl    gr    gr    Au
+gr    ba    Au    sl    gr    Au    ic    ba    gr    gr
+   ba    ba    sl    Au    sl    gr    ba    Au    gr    ba
+Au    ba    sl    sl    sl    gr    ba    ba    gr    gr
+   ba    ba    sl    gr    sl    gr    ba    sl    sl    ba
+sl    ba    sl    gr    ba    ba    Au    ba    sl    gr
+   ba    gr    Au    gr    ba    gr    ba    sl    sl    li
+sl    gr    ba    gr    gr    ba    li    li    sl    Au
+   Au    gr    ba    gr    ba    ba    li    li    sl    li
+sl    sl    ba    gr    ba    Au    li    li    sl    li
+   sl    ba    ba    Au    gr    gr    li    Au    li    ba

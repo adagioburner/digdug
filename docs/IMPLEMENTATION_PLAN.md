@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 to 3 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and the boards were changed to what he said of them. The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 to 3 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and asked for a wider board on 2026-12-28 on playing it ([Q60](./OPEN_QUESTIONS.md#q60)). The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -129,7 +129,7 @@ Its detailed plan is [`plans/PHASE_1.md`](./plans/PHASE_1.md), and [`ARCHITECTUR
 
 Where it differs from the plans, or adds to them:
 
-- **The aims are met with room to spare.** Over 200 boards for 2 players: sand, clay and ice are 86.5% of the rock in the top quarter, and granite and basalt 58.5% in the bottom one; 81.4% of the rock is in clusters a quarter to half as wide as the board; nuggets are 3.0 steps from the nearest other on average, and never closer than 3. The whole report is [`golden/boards/report-10x30.txt`](../golden/boards/report-10x30.txt). The same checks hold for every number of players.
+- **The aims are met with room to spare.** Over 200 boards for 2 players: sand, clay and ice are 86.5% of the rock in the top quarter, and granite and basalt 58.5% in the bottom one; 81.4% of the rock is in clusters a quarter to half as wide as the board; nuggets are 3.0 steps from the nearest other on average, and never closer than 3. The whole report on the boards as they are now is [`golden/boards/report-20x15.txt`](../golden/boards/report-20x15.txt). The same checks hold for every number of players.
 - **A hex is held as one number,** with its column and row read from it, where the detailed plan had both forms of every function.
 - **The page says how many pixels a hex takes on the screen it is on.** On a phone 360 wide that is 45 by 39.
 - **The seven textures can be told apart without colour,** by their patterns alone. That was looked at with Chromium's simulation of colour blindness.
@@ -221,6 +221,7 @@ Where it differs from the detailed plan, or adds to it:
 
 - **Everything on the play screen scrolls** ([Q56](./OPEN_QUESTIONS.md#q56)). The plan had bars that stay at the top and the bottom. The buttons for the turn are now both above the board and below it.
 - **A tap digs, and the outlines say what it costs** ([Q51](./OPEN_QUESTIONS.md#q51), [Q55](./OPEN_QUESTIONS.md#q55)). The plan had a Dig button, a line about the tapped hex and a row of what each rock costs. They were built, and Andrei found them too much on 2026-12-27. Now a tap digs or buys at once, and every hex that can be dug is outlined, in white if it is free and in orange if it costs a coin.
+- **The board is wider, and scrolls and zooms** ([Q60](./OPEN_QUESTIONS.md#q60)), which Andrei asked for on 2026-12-28 on playing it. One finger scrolls the whole screen both ways, and two zoom the board. A test on the built pages does both with fingers.
 - **What is kept is the start and the actions,** without the first market: the market's seed gives it.
 - **The scripted game also starts a turn over,** and tries the questions before a pass and before New game.
 - **The browser of the Test check is fetched on every run,** and not cached.

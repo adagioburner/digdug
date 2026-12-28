@@ -35,9 +35,9 @@ describe('the settings in the address', () => {
 });
 
 describe('configOf', () => {
-  it('gives every number of players a board 10 across, and turns the knobs', () => {
+  it("gives every number of players a board as wide as the game's, and turns the knobs", () => {
     const config = configOf(OTHER);
-    for (const players of OFFERED.players) expect(gridOf(players, config).width).toBe(10);
+    for (const players of OFFERED.players) expect(gridOf(players, config).width).toBe(DEFAULT_CONFIG.game.board_width);
     expect(config.engineering.boardgen).toMatchObject({ nugget_spacing: 3.5, layer_spread: 0.16 });
   });
 

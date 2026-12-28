@@ -31,12 +31,16 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     name_max_characters: 20,
     seed_max_characters: 40,
     notice_seconds: 2,
+    // "10 across works well", which Andrei said of the board on a phone (Q13).
+    hexes_across: 10,
+    zoom_max: 2,
+    zoom_of_wheel: 0.002,
   },
   standin: {
     run_digs_max: 4,
   },
   game_report: {
     games: 100,
-    depths: [30, 40, 50, 60, 70],
+    depths: [15, 20, 25, 30, 35],
   },
 };

@@ -123,12 +123,12 @@ export interface Totals {
   readonly nearestAverage: number | undefined;
   /** Rock hexes in clusters that stand in each number of columns. */
   readonly rockByColumns: ReadonlyMap<number, number>;
-  /** Rock hexes in clusters as wide as Andrei's aim (`cluster_width_share`). */
+  /** Rock hexes in clusters as wide as Andrei's aim (`cluster_columns`). */
   readonly rockInTypicalClusters: number;
 }
 
 /** Adds up boards of one size. */
-export function totals(measures: readonly BoardMeasure[], { cluster_width_share }: GameConfig): Totals {
+export function totals(measures: readonly BoardMeasure[], { cluster_columns }: GameConfig): Totals {
   const [first] = measures;
   if (first === undefined) throw new RangeError('there are no boards to add up');
   const { width, height } = first.board;
@@ -143,9 +143,7 @@ export function totals(measures: readonly BoardMeasure[], { cluster_width_share 
     const columns = columnsOf(cluster);
     rockByColumns.set(columns, (rockByColumns.get(columns) ?? 0) + cluster.hexes.length);
   }
-  const typical = [...rockByColumns].filter(
-    ([columns]) => columns >= cluster_width_share.min * width && columns <= cluster_width_share.max * width,
-  );
+  const typical = [...rockByColumns].filter(([columns]) => columns >= cluster_columns.min && columns <= cluster_columns.max);
 
   return {
     hexes: measures.length * width * height,

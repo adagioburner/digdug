@@ -205,18 +205,35 @@ main.setup {
 
 /* ---------- The game ---------- */
 
-/* Nothing stays in place while the page scrolls (Q56): the board gets the whole screen. */
+/* Nothing stays in place while the page scrolls (Q56): the board gets the whole screen. The page scrolls both ways, in
+   one, so that a finger can take the board in any direction. */
 main.play {
   --dig-free: #ffffff;
   --dig-paid: #ff9d00;
+  /* As wide as everything but the board is, and the board when it opens. */
+  --column: min(100cqw, 30rem);
 
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
+  align-content: start;
   gap: 0.9rem;
+  box-sizing: border-box;
+  max-width: none;
+  height: 100dvh;
   padding: max(0.6rem, env(safe-area-inset-top)) 0 max(1.5rem, env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior-x: none;
 }
 
-.play > :not(.play-board, .notice, dialog) {
-  margin: 0 8px;
+/* The board may be wider than the screen. What is above it and below it stays where it is as the board moves sideways. */
+.play > :not(.play-board, dialog) {
+  position: sticky;
+  left: calc((100cqw - var(--column)) / 2 + 8px);
+  box-sizing: border-box;
+  width: calc(var(--column) - 16px);
+  margin: 0;
+  touch-action: pan-y pinch-zoom;
 }
 
 .play header {
@@ -401,8 +418,18 @@ main.play {
   min-height: 62px;
 }
 
+/* Two fingers zoom the board and not the page (Zoomable.tsx). */
 .play-board {
-  position: relative;
+  justify-self: center;
+  width: calc(var(--screens) * (var(--column) - 8px) * var(--zoom));
+  margin: 0 4px;
+  touch-action: pan-x pan-y;
+  transform-origin: 0 0;
+}
+
+.play-board .board-view {
+  width: 100%;
+  margin: 0;
 }
 
 /* What can be dug, in one colour if it is free and in another if it costs a coin (Q55). The dark line under both

@@ -5,7 +5,7 @@ import { type CSSProperties, useMemo, useState } from 'react';
 import { Excavator } from '../art/excavators.tsx';
 import { Ask, Dialog } from '../Ask.tsx';
 import { BoardView } from '../board/BoardView.tsx';
-import { middleOf } from '../board/geometry.ts';
+import { drawingSize, middleOf } from '../board/geometry.ts';
 import type { PlaySource, SeatInfo } from '../game/source.ts';
 import { useGame } from '../game/useGame.ts';
 import { digsNow, type Offer, offers } from '../game/view.ts';
@@ -14,8 +14,9 @@ import { EndCard } from './EndCard.tsx';
 import { MarketRow, ToolsToGo } from './Rows.tsx';
 import { PlayerCards } from './PlayerCards.tsx';
 import { TurnLog } from './TurnLog.tsx';
+import { Zoomable } from './Zoomable.tsx';
 
-const { notice_seconds } = DEFAULT_CONFIG.engineering.game_page;
+const { hexes_across, notice_seconds } = DEFAULT_CONFIG.engineering.game_page;
 
 type Open = 'menu' | 'log' | 'pass' | 'new game' | 'end';
 
@@ -29,7 +30,7 @@ interface Props {
  * A game being played. A tap digs or buys at once, since the turn can be started
  * over until it ends (Q51). Everything scrolls, so that nothing takes room from
  * the board (Q56): the players and the market above it, and the buttons that end
- * a turn both above and below. It shows what the source has and sends back what
+ * a turn both above and below. Only the board goes on sideways. It shows what the source has and sends back what
  * the player on turn does. What may be done, what it costs and what came of it
  * are all the rules engine's word (game/view.ts).
  */
@@ -83,68 +84,69 @@ export function PlayScreen({ source, onNewGame }: Props) {
   );
 
   return (
-    <main className="play">
-      <header>
-        <h1>Dig It Up</h1>
-        <p>Round {roundOf(state)}</p>
-        <button type="button" onClick={() => setOpen('menu')}>
-          Menu
-        </button>
-      </header>
-      <PlayerCards state={state} seats={seats} />
-      {turnBar}
+    <>
+      <main className="play">
+        <header>
+          <h1>Dig It Up</h1>
+          <p>Round {roundOf(state)}</p>
+          <button type="button" onClick={() => setOpen('menu')}>
+            Menu
+          </button>
+        </header>
+        <PlayerCards state={state} seats={seats} />
+        {turnBar}
 
-      <section>
-        <h2>Market</h2>
-        <MarketRow offers={offers(state)} chosen={buying} onTap={tapOffer} />
-        {buying !== null && (
-          <ToolsToGo tools={playerOnTurn(state).tools} onChoose={(discard) => play({ type: 'buy', spot: buying, discard })} />
+        <section>
+          <h2>Market</h2>
+          <MarketRow offers={offers(state)} chosen={buying} onTap={tapOffer} />
+          {buying !== null && (
+            <ToolsToGo tools={playerOnTurn(state).tools} onChoose={(discard) => play({ type: 'buy', spot: buying, discard })} />
+          )}
+        </section>
+
+        <Zoomable screens={drawingSize(state.board).width / drawingSize({ ...state.board, width: hexes_across }).width}>
+          <BoardView board={state.board} empty={state.empty} digs={digs} onTap={(hex) => digs.has(hex) && play({ type: 'dig', hex })}>
+            {collected.map(({ hex, coins }) => {
+              const { x, y } = middleOf(state.board, hex);
+              return (
+                <text key={`${steps.length}-${hex}`} className="gain" x={x} y={y}>
+                  +{coins}
+                </text>
+              );
+            })}
+          </BoardView>
+        </Zoomable>
+        {turnBar}
+
+        {open === 'menu' && (
+          <Dialog title="Menu" className="menu-box" onClose={() => setOpen(null)}>
+            <button type="button" onClick={() => setOpen('log')}>
+              Turn log
+            </button>
+            <button type="button" onClick={() => (over ? onNewGame() : setOpen('new game'))}>
+              New game
+            </button>
+            <button type="button" className="main" onClick={() => setOpen(null)}>
+              Back to the game
+            </button>
+          </Dialog>
         )}
-      </section>
-
-      <div className="play-board">
-        <BoardView board={state.board} empty={state.empty} digs={digs} onTap={(hex) => digs.has(hex) && play({ type: 'dig', hex })}>
-          {collected.map(({ hex, coins }) => {
-            const { x, y } = middleOf(state.board, hex);
-            return (
-              <text key={`${steps.length}-${hex}`} className="gain" x={x} y={y}>
-                +{coins}
-              </text>
-            );
-          })}
-        </BoardView>
-      </div>
-      {turnBar}
-
+        {open === 'log' && <TurnLog view={view} source={source} onClose={() => setOpen(null)} />}
+        {open === 'pass' && (
+          <Ask question="Pass this turn?" no="Go back" yes="Pass" onNo={() => setOpen(null)} onYes={() => play({ type: 'endTurn' })}>
+            <p>{nameOf(seats, state.onTurn)} has done nothing this turn, so ending it is a pass.</p>
+            {passEndsTheGame(state) && <p>Everyone else has just passed too, so this ends the game.</p>}
+          </Ask>
+        )}
+        {open === 'new game' && (
+          <Ask question="Start a new game?" no="Keep playing" yes="New game" onNo={() => setOpen(null)} onYes={onNewGame}>
+            <p>This game ends here, in round {roundOf(state)}, and cannot be brought back.</p>
+          </Ask>
+        )}
+        {open === 'end' && <EndCard state={state} seats={seats} onClose={() => setOpen(null)} onNewGame={onNewGame} />}
+      </main>
       {!over && <Notice key={state.turn.number} seat={seats[state.onTurn]} />}
-
-      {open === 'menu' && (
-        <Dialog title="Menu" className="menu-box" onClose={() => setOpen(null)}>
-          <button type="button" onClick={() => setOpen('log')}>
-            Turn log
-          </button>
-          <button type="button" onClick={() => (over ? onNewGame() : setOpen('new game'))}>
-            New game
-          </button>
-          <button type="button" className="main" onClick={() => setOpen(null)}>
-            Back to the game
-          </button>
-        </Dialog>
-      )}
-      {open === 'log' && <TurnLog view={view} source={source} onClose={() => setOpen(null)} />}
-      {open === 'pass' && (
-        <Ask question="Pass this turn?" no="Go back" yes="Pass" onNo={() => setOpen(null)} onYes={() => play({ type: 'endTurn' })}>
-          <p>{nameOf(seats, state.onTurn)} has done nothing this turn, so ending it is a pass.</p>
-          {passEndsTheGame(state) && <p>Everyone else has just passed too, so this ends the game.</p>}
-        </Ask>
-      )}
-      {open === 'new game' && (
-        <Ask question="Start a new game?" no="Keep playing" yes="New game" onNo={() => setOpen(null)} onYes={onNewGame}>
-          <p>This game ends here, in round {roundOf(state)}, and cannot be brought back.</p>
-        </Ask>
-      )}
-      {open === 'end' && <EndCard state={state} seats={seats} onClose={() => setOpen(null)} onNewGame={onNewGame} />}
-    </main>
+    </>
   );
 }
 

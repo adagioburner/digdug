@@ -47,7 +47,7 @@ export interface BoardReport {
 export function reportOnBatch({ players, boards, attempts }: Batch, config: Config): BoardReport {
   const { game, engineering } = config;
   const checks = engineering.board_checks;
-  const { rock_types: rockTypes, cluster_width_share: widths, nugget_distance_average: distances } = game;
+  const { rock_types: rockTypes, cluster_columns: columns, nugget_distance_average: distances } = game;
   const [first] = boards;
   if (first === undefined) throw new RangeError('a report needs at least one board');
   const { width, height, lowerColumns } = first;
@@ -88,7 +88,7 @@ export function reportOnBatch({ players, boards, attempts }: Batch, config: Conf
         holds: averageDepth.every((depth, i) => i === 0 || depth > (averageDepth[i - 1] as number)),
       },
       {
-        name: `Rock in clusters that stand in ${percent(widths.min)} to ${percent(widths.max)} of the columns`,
+        name: `Rock in clusters that stand in ${columns.min} to ${columns.max} columns`,
         aim: `at least ${percent(checks.typical_share)}`,
         measured: percent(typical),
         holds: typical >= checks.typical_share,

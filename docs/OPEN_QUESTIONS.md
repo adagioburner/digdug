@@ -6,10 +6,11 @@ When a question is answered, its heading is struck through and gains the answer 
 
 **Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 3.** Q60, how wide and how deep the wider board is; Q33, how the computer chooses its move; and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
+| Nothing: boards are 20 across until it is answered | [Q60](#q60) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
 
@@ -834,3 +835,34 @@ GDD §11.6: a game on one device is kept in that browser. GDD §11.4 says where 
 Recommended: one game is kept for each browser, as AdventureGame keeps one (its Q56, 66), and New game asks before replacing it. The market's tools are drawn from a seed made afresh for every game, as that game's dice are on one device, so a board's seed fixes the board and not the market.
 
 **Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
+
+<a id="q60"></a>
+### Q60. How wide is the wider board, and how deep?
+
+GDD §2 and §9. Andrei, 2026-12-28 at 03:39 UTC, on playing it: *"this works. However it's clear now that 10 is not enough width.  It leaves players very little choice as to what nugget to go after.  we will need a wider board, which means we need scrolling and zooming of the board"*. So the 10 across of [Q13](#q13) is gone. He named no size.
+
+How much choice there is was measured in 60 games between stand-ins at each size, at the start of every turn. "Near" is how many nuggets lie at most 3 digs from what is exposed. "Now" is how many of them the player could collect that same turn for less than a nugget pays, with the tools in everyone's excavators.
+
+| | | 2 players | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| 10 across, 30 to 70 deep, as it was | near | 3.9 | 4.1 | 4.3 | 4.3 | 4.7 |
+| | now | 1.6 | 1.8 | 2.1 | 2.2 | 2.6 |
+| | turns a game | 25 | 29 | 33 | 35 | 38 |
+| A: 20 across, 15 to 35 deep | near | 5.9 | 6.4 | 7.0 | 7.3 | 7.5 |
+| | now | 1.8 | 2.4 | 2.6 | 3.1 | 3.5 |
+| | turns a game | 24 | 28 | 32 | 34 | 37 |
+| B: 20 across, 30 to 70 deep | near | 7.2 | 7.8 | 8.2 | 8.6 | 8.9 |
+| | now | 3.3 | 4.4 | 5.1 | 5.4 | 6.0 |
+| | turns a game | 42 | 45 | 49 | 52 | 56 |
+| C: 16 across, 19 to 44 deep | near | 5.2 | 5.7 | 6.1 | 6.4 | 6.6 |
+| | now | 1.8 | 2.1 | 2.6 | 2.9 | 3.2 |
+| | turns a game | 25 | 28 | 33 | 34 | 38 |
+
+- A: 20 across and half as deep. Recommended: it keeps the 25 to 40 turns of [Q49](#q49).
+- B: 20 across and as deep as before. The most choice, since players own more tools by the end of a longer game, and games half as long again or more.
+- C: 16 across, 19 to 44 deep.
+
+Until he answers, boards are made as in A. What else follows, marked `[INFERRED]` in the GDD for Andrei to strike:
+
+- A cluster of rock typically stands in 3 to 5 columns, as it did. He asked for a quarter to half of the width ([Q15](#q15)) when that was 10, and later for no more than 11 hexes ([Q46](#q46)). On a board 20 across the two cannot both hold.
+- How scrolling and zooming work (§11.10): one finger scrolls, two zoom, and a game opens with 10 hexes across the screen.

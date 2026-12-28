@@ -99,14 +99,12 @@ test('two players set up a game, play it to its end on one phone, and start anot
   await test.step("Ann's first turn is the reference game's (golden/games/digdug-2-players.txt)", async () => {
     await expect(page.getByRole('status')).toHaveText('Ann’s turn');
     expect(await money(page)).toEqual([50, 50]);
-    await dig(page, 2, 1);
+    await dig(page, 20, 1);
     expect(await money(page)).toEqual([50, 50]);
-    await dig(page, 2, 2);
-    expect(await money(page)).toEqual([55, 50]);
-    await dig(page, 3, 3);
+    await dig(page, 20, 2);
+    expect(await money(page)).toEqual([49, 51]);
+    await dig(page, 20, 3);
     expect(await money(page)).toEqual([54, 51]);
-    await dig(page, 4, 2);
-    expect(await money(page)).toEqual([58, 52]);
   });
 
   await test.step('a tap on a hex that cannot be dug does nothing', async () => {
@@ -115,21 +113,21 @@ test('two players set up a game, play it to its end on one phone, and start anot
     await page.locator('[data-hex]:not([data-dig])').last().tap();
     await page.locator('[data-cell="nugget"]').first().tap();
     await expect(empty).toHaveCount(before);
-    expect(await money(page)).toEqual([58, 52]);
+    expect(await money(page)).toEqual([54, 51]);
   });
 
   await test.step('Start over takes the whole turn back, and it can be played again', async () => {
     const market = await page.locator('.market').innerText();
     await page.locator('.market button').first().tap();
     await expect(page.locator('.market .sold')).toHaveCount(1);
-    expect(await money(page)).toEqual([48, 52]);
+    expect(await money(page)).toEqual([44, 51]);
     await turnButton(page, 'Start over').tap();
     expect(await money(page)).toEqual([50, 50]);
     expect(await page.locator('.market').innerText()).toBe(market);
     await expect(page.locator('[data-cell="empty"]')).toHaveCount(0);
     await expect(turnButton(page, 'Start over')).toBeDisabled();
-    for (const [column, row] of [[2, 1], [2, 2], [3, 3], [4, 2]] as const) await dig(page, column, row);
-    expect(await money(page)).toEqual([58, 52]);
+    for (const row of [1, 2, 3]) await dig(page, 20, row);
+    expect(await money(page)).toEqual([54, 51]);
     await turnButton(page, 'End turn').tap();
     await expect(page.getByRole('status')).toHaveText('Ben’s turn');
     await expect(page.locator('.market .price')).toHaveText(['9', '9', '9', '9', '9']);
@@ -138,9 +136,9 @@ test('two players set up a game, play it to its end on one phone, and start anot
   await test.step('a reload brings the same game back', async () => {
     const market = await page.locator('.market').innerText();
     await page.reload();
-    expect(await money(page)).toEqual([58, 52]);
+    expect(await money(page)).toEqual([54, 51]);
     expect(await page.locator('.market').innerText()).toBe(market);
-    await expect(page.locator('[data-cell="empty"]')).toHaveCount(6);
+    await expect(page.locator('[data-cell="empty"]')).toHaveCount(4);
     await expect(page.locator('.card.on-turn .name')).toHaveText('Ben');
   });
 
@@ -151,7 +149,7 @@ test('two players set up a game, play it to its end on one phone, and start anot
     await button(page, 'Menu').tap();
     await button(page, 'New game').tap();
     await button(page, 'Keep playing').tap();
-    expect(await money(page)).toEqual([58, 52]);
+    expect(await money(page)).toEqual([54, 51]);
   });
 
   const done = { digs: 0, purchases: 0, passes: 0 };
@@ -206,6 +204,85 @@ test('two players set up a game, play it to its end on one phone, and start anot
     await page.reload();
     await expect(button(page, 'Start')).toBeDisabled();
   });
+});
+
+/** Starts a game of two on the board of the seed `digdug`, by taps. */
+async function startAGame(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.getByLabel('Board', { exact: true }).fill('digdug');
+  for (const seat of [0, 1]) await chooseTools(page, seat, ['clay', 'sand']);
+  await button(page, 'Start').tap();
+}
+
+/** Where something lies on the screen. */
+async function lie(place: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await place.boundingBox();
+  if (box === null) throw new Error('it is not on the page');
+  return box;
+}
+
+test('fingers scroll the board every way and zoom it, and dig nothing by it', async ({ page }) => {
+  await startAGame(page);
+  const board = page.locator('.play-board');
+  const market = page.locator('.market');
+  const screen = page.viewportSize()?.width ?? 0;
+  const devtools = await page.context().newCDPSession(page);
+  /** Moves fingers from some places on the screen to others, in small steps as a hand would. */
+  const move = async (from: readonly [number, number][], to: readonly [number, number][]): Promise<void> => {
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', share: number, count = from.length) =>
+      devtools.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: from.slice(0, count).map(([x, y], id) => {
+          const [toX, toY] = to[id] as [number, number];
+          return { x: x + share * (toX - x), y: y + share * (toY - y), id };
+        }),
+      });
+    for (let count = 1; count <= from.length; count++) await send('touchStart', 0, count);
+    for (let step = 1; step <= 10; step++) {
+      await send('touchMove', step / 10);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    }
+    // Fingers that rest before they let go leave nothing rolling on.
+    await page.waitForTimeout(150);
+    await send('touchEnd', 1, 0);
+  };
+
+  await test.step('it opens 10 across, on its middle, and goes on at both sides', async () => {
+    const { x, width } = await lie(board);
+    expect(width).toBeGreaterThan(1.9 * screen);
+    // A page scrolls by whole pixels.
+    expect(Math.abs(x + width / 2 - screen / 2)).toBeLessThanOrEqual(1);
+  });
+
+  await test.step('one finger takes it up and sideways at once, and the market does not go sideways', async () => {
+    const [before, marketBefore] = [await lie(board), await lie(market)];
+    await move([[250, 600]], [[130, 480]]);
+    await expect.poll(async () => (await lie(board)).x).toBeLessThan(before.x - 60);
+    expect((await lie(board)).y).toBeLessThan(before.y - 60);
+    expect((await lie(market)).x).toBe(marketBefore.x);
+  });
+
+  const hexAt = (x: number, y: number): Promise<string | null> =>
+    page.evaluate(([left, top]) => document.elementFromPoint(left as number, top as number)?.getAttribute('data-hex') ?? null, [x, y]);
+  await test.step('two fingers zoom in on what is between them', async () => {
+    const before = await lie(board);
+    const hex = await hexAt(180, 450);
+    expect(hex).not.toBeNull();
+    await move([[140, 450], [220, 450]], [[110, 450], [250, 450]]);
+    await expect.poll(async () => (await lie(board)).width / before.width).toBeCloseTo(140 / 80, 1);
+    expect(await hexAt(180, 450)).toBe(hex);
+  });
+
+  await test.step('and out, until its whole width is on the screen and no further', async () => {
+    await move([[40, 450], [320, 450]], [[170, 450], [190, 450]]);
+    await expect.poll(async () => (await lie(board)).width).toBeLessThanOrEqual(screen);
+    const { x, width } = await lie(board);
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(width).toBeGreaterThan(0.95 * screen);
+  });
+
+  await expect(page.locator('[data-cell="empty"]')).toHaveCount(0);
+  await expect(turnButton(page, 'Pass')).toBeVisible();
 });
 
 test('the board page is still there, one tap from New game', async ({ page }) => {

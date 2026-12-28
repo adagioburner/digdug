@@ -16,7 +16,7 @@ Agreed on 2026-12-25 (Q36, GDD §11.8): AdventureGame's stack with one change, t
 
 **Why SVG for the board.** AdventureGame draws about 240 map spaces with layered art under constant panning and zooming, which is what PixiJS is for. It came at a price: that repository carries a patch to the library for a lost graphics context, and a special import so that it runs under a strict security policy. Digdug's board is a few hundred hexes that change one at a time:
 
-- a tall board scrolls with the phone's own scrolling, so there is no camera to write;
+- a board larger than the screen scrolls with the phone's own scrolling, and zooms by being drawn larger, so there is no camera to write;
 - each hex is its own element, so tapping one needs no hit-testing code, and tests can find a hex by its position;
 - the seven textures are SVG patterns, colour plus pattern (Q29), kept as text in the repository (`apps/web/src/board/textures.tsx`);
 - it stays sharp at any zoom.

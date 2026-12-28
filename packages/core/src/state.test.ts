@@ -30,7 +30,7 @@ describe('the rules a game carries', () => {
     'nugget_distance_average',
     'nugget_distance_min',
     'nugget_free_rows',
-    'cluster_width_share',
+    'cluster_columns',
     'cluster_size_max',
   ];
 

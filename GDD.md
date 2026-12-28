@@ -10,6 +10,8 @@ Changed on 2026-12-26 at 14:11 UTC, in Andrei's answers on the first game screen
 
 Changed on 2026-12-27 at 16:33 UTC, at Andrei's word on trying the first game screens: a tap digs at once, with no Dig button, and the hexes that can be dug are always outlined, in one colour for a free dig and in another for one that costs a coin, in place of everything else that said what a dig costs (§11.10, Q51, Q55). No rule changed.
 
+Changed on 2026-12-28 at 03:39 UTC, at Andrei's word on playing it: the board is wider than 10 hexes, and can be scrolled and zoomed (§2, §9, §11.10, Q60).
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
@@ -52,11 +54,13 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED Q13] A round is one turn for every player. A game lasts as many rounds as the one it ends in, whether or not everyone had their turn in it.
 
-[SOURCE chat, 2026-12-26, Q13] The board is 10 hexes across. Andrei, having seen it on his phone: "10 across works well".
+[SOURCE chat, 2026-12-28, Q60] The board is wider than 10 hexes: "10 is not enough width. It leaves players very little choice as to what nugget to go after. we will need a wider board, which means we need scrolling and zooming of the board". This replaces the 10 across of 2026-12-26, of which Andrei had said "10 across works well" (Q13), and that it fits the screen of a phone.
+
+[OPEN Q60] How wide, and how deep. Until Andrei chooses, the boards are 20 hexes across, and 5 hexes deep and 5 more for each player: 15 for 2 players, 20 for 3, 25 for 4, 30 for 5 and 35 for 6. That is as many hexes as before, so that games last about as many turns as he aims for (Q49).
 
 [SOURCE chat, 2026-12-26, Q47] "The depth should depend on the number of players."
 
-[SOURCE chat, 2026-12-26, Q50] It is 10 hexes deep and 10 more for each player: 30 for 2 players, 40 for 3, 50 for 4, 60 for 5 and 70 for 6. Claude worked this out from the turns Andrei aims for (below), in games where players share tools, and Andrei chose it from three. It replaces the 12 for each player he took "for the moment" (Q47), and the "25+5*n_players" he gave on the way (Q48).
+[SOURCE chat, 2026-12-26, Q50] On a board 10 across it was 10 hexes deep and 10 more for each player: 30 for 2 players, 40 for 3, 50 for 4, 60 for 5 and 70 for 6. Claude worked this out from the turns Andrei aims for (below), in games where players share tools, and Andrei chose it from three. It replaces the 12 for each player he took "for the moment" (Q47), and the "25+5*n_players" he gave on the way (Q48).
 
 [SOURCE chat, 2026-12-26, Q49] A game should last "from about 25 turns for 2 players to 40 for 6", counting the turns of all players together. This replaces the 10 to 15 rounds above.
 
@@ -71,6 +75,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [INFERRED Q15, Q26, Q29] "Mostly" is read as more than half: at the top of the board, sand, clay and ice, which took sandstone's place, are together more than half of the rock, and at the bottom granite and basalt are. Each rock lies deeper on average than the one before it in the order below.
 
 [SOURCE chat, 2026-12-25, Q15] Clusters "should be big enough to typically block a quarter to half width, though it should still be possible to dig around them."
+
+[INFERRED Q15, Q46, Q60] He said so of a board 10 across, where that is 3 to 5 columns, and it stays 3 to 5 columns on a wider one. A quarter to half of 20 would be 5 to 10 columns, which clusters of at most 11 hexes cannot typically stand in.
 
 [SOURCE chat, 2026-12-26, Q46] A cluster of 12 hexes or more is too large: "large clusters: 12+ is I guess too large". [INFERRED Q46] The largest a board may have is therefore 11.
 
@@ -108,7 +114,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED Q17] What Andrei said at 19:40 about drawing the hexes "pretty flat, almost as bricks overlayed by half their length" was about hexes with points up, and is not carried over to flat sides up.
 
-[INFERRED Q13, Q17] Every other column sits half a hex lower, starting with the second. With 10 across, starting with the first would only give the mirror image, so nothing depends on it. It would become a question again (Q41) if `board_width` became odd.
+[INFERRED Q13, Q17] Every other column sits half a hex lower, starting with the second. With an even number across, starting with the first would only give the mirror image, so nothing depends on it. It would become a question again (Q41) if `board_width` became odd.
 
 ---
 
@@ -273,8 +279,8 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 
 | Parameter | Value | Source |
 |---|---|---|
-| `board_width` | 10 | ¶1, Q13, Q17 |
-| `board_height` | 10, and 10 more for each player: 30, 40, 50, 60 and 70 for 2 to 6 players | ¶1, Q50 |
+| `board_width` | 20 | ¶1, Q60 |
+| `board_height` | 5, and 5 more for each player: 15, 20, 25, 30 and 35 for 2 to 6 players | ¶1, Q60 |
 | Turns a game should last, all players together | about 25 with 2 players, up to about 40 with 6 | Q49 |
 | Columns that sit half a hex lower | every other one; which makes no difference while `board_width` is even | Q17, Q41 |
 | `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
@@ -293,7 +299,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Average distance between gold nuggets | about 2 to 4 hexes | Q15 |
 | Smallest distance between two gold nuggets | 3 hexes, so that no dig collects two | Q27 |
 | Rows from the top with no gold nuggets | 2 | Q45 |
-| Width a rock cluster typically blocks | a quarter to half of the board's width | Q15 |
+| Width a rock cluster typically blocks | 3 to 5 columns, which is a quarter to half of a board 10 across | Q15, Q60 |
 | Hexes in the largest rock cluster | 11 | Q46 |
 
 The numbers of §11, carried over from AdventureGame (Q16) except the last. None of them has a name from Andrei.
@@ -547,6 +553,8 @@ Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug
 Andrei's answers of 2026-12-26 at 14:11 UTC on the first game screens, quoted in full in [section K of the register](./docs/OPEN_QUESTIONS.md#k-the-details-of-the-first-game-screens).
 
 [SOURCE chat, 2026-12-26, Q56] Everything on the play screen scrolls: "I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space". [INFERRED Q56] So nothing stays in place at the top or the bottom of the screen while the board moves.
+
+[SOURCE chat, 2026-12-28, Q60] The board can be scrolled and zoomed. [INFERRED Q60] One finger scrolls it in every direction, and what is above and below it scrolls up and down with it but not sideways. Two fingers zoom it, out to where its whole width is on the screen, and in to twice the size it opens at. It opens on its middle with 10 hexes across the screen of a phone, the size Andrei found right for tapping (Q13).
 
 [SOURCE chat, 2026-12-27, Q51] A tap on a hex that can be dug digs it at once: "The dig button is not needed if one can always restart their turn". [INFERRED Q51] A tap on any other hex does nothing.
 
