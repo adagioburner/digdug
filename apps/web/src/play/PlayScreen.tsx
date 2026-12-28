@@ -13,6 +13,7 @@ import { nameOf } from '../game/words.ts';
 import { EndCard } from './EndCard.tsx';
 import { MarketRow, ToolsToGo } from './Rows.tsx';
 import { PlayerCards } from './PlayerCards.tsx';
+import { ToolsLeft } from './ToolsLeft.tsx';
 import { TurnLog } from './TurnLog.tsx';
 import { Zoomable } from './Zoomable.tsx';
 
@@ -29,10 +30,11 @@ interface Props {
 /**
  * A game being played. A tap digs or buys at once, since the turn can be started
  * over until it ends (Q51). Everything scrolls, so that nothing takes room from
- * the board (Q56): the players and the market above it, and the buttons that end
- * a turn both above and below. Only the board goes on sideways. It shows what the source has and sends back what
- * the player on turn does. What may be done, what it costs and what came of it
- * are all the rules engine's word (game/view.ts).
+ * the board (Q56): the players and the market above it, and both above and below
+ * it the buttons that end a turn and, next to the board, the tools that are left
+ * for it (Q61). Only the board goes on sideways. It shows what the source has and
+ * sends back what the player on turn does. What may be done, what it costs and
+ * what came of it are all the rules engine's word (game/view.ts).
  */
 export function PlayScreen({ source, onNewGame }: Props) {
   const view = useGame(source);
@@ -82,6 +84,7 @@ export function PlayScreen({ source, onNewGame }: Props) {
       onEndTurn={() => (endingIsAPass(state) ? setOpen('pass') : play({ type: 'endTurn' }))}
     />
   );
+  const toolsLeft = !over && <ToolsLeft state={state} seats={seats} />;
 
   return (
     <>
@@ -94,7 +97,6 @@ export function PlayScreen({ source, onNewGame }: Props) {
           </button>
         </header>
         <PlayerCards state={state} seats={seats} />
-        {turnBar}
 
         <section>
           <h2>Market</h2>
@@ -104,6 +106,8 @@ export function PlayScreen({ source, onNewGame }: Props) {
           )}
         </section>
 
+        {turnBar}
+        {toolsLeft}
         <Zoomable screens={drawingSize(state.board).width / drawingSize({ ...state.board, width: hexes_across }).width}>
           <BoardView board={state.board} empty={state.empty} digs={digs} onTap={(hex) => digs.has(hex) && play({ type: 'dig', hex })}>
             {collected.map(({ hex, coins }) => {
@@ -116,6 +120,7 @@ export function PlayScreen({ source, onNewGame }: Props) {
             })}
           </BoardView>
         </Zoomable>
+        {toolsLeft}
         {turnBar}
 
         {open === 'menu' && (
@@ -171,13 +176,9 @@ interface TurnBarProps {
 
 /** Whose turn it is, and the two buttons for the whole of it: start it over, or end it (Q51). */
 function TurnBar({ state, seats, onStartOver, onEndTurn }: TurnBarProps) {
-  const seat = seats[state.onTurn];
   return (
     <div className="turn-bar">
-      <p>
-        {seat && <Excavator picture={seat.picture} width={36} />}
-        <span>{nameOf(seats, state.onTurn)}’s turn</span>
-      </p>
+      <p>{nameOf(seats, state.onTurn)}’s turn</p>
       <button type="button" disabled={!canStartOver(state)} onClick={onStartOver}>
         Start over
       </button>

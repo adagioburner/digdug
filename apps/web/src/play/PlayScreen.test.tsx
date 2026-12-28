@@ -21,6 +21,10 @@ function cards(drawn: string): { money: number; tools: string[] }[] {
   }));
 }
 
+/** The tools shown beside the board, once for each place they are shown in. */
+const besideTheBoard = (drawn: string): string[][] =>
+  all(drawn, /<div class="tools-left"[^>]*>(.*?)<\/div>/g).map((band) => all(band, /<span>([^<]*)<\/span>/g));
+
 /** Below and beside the first hex are basalt, which nobody has a tool for, and sand. */
 const BOARD = `
 sa    cl
@@ -39,6 +43,8 @@ describe('PlayScreen', () => {
         expect(cards(drawn)).toEqual(
           state.players.map(({ money, tools }) => ({ money, tools: tools.map(({ rock, used }) => (used ? `${rock}, used this turn` : rock)) })),
         );
+        const left = state.players[state.onTurn]?.tools.filter(({ used }) => !used).map(({ rock }) => rock);
+        expect(besideTheBoard(drawn)).toEqual(state.result === null ? [left, left] : []);
         expect(all(drawn, /<li class="card on-turn"[^>]*data-seat="(\d+)"/g)).toEqual(state.result === null ? [String(state.onTurn)] : []);
         expect(all(drawn, /class="price">(\d+)</g).map(Number)).toEqual(state.market.flatMap((offer) => offer?.price ?? []));
         expect(all(drawn, /class="(sold)"/g)).toHaveLength(state.turn.bought);
@@ -72,6 +78,16 @@ describe('PlayScreen', () => {
     // Then only the sand beside it is left to go on to, and that takes Ben's tool.
     expect([...digsNow(game.view().state).values()]).toEqual([1]);
     expect([outlined(screen(game), 'free'), outlined(screen(game), 'paid')]).toEqual([0, 1]);
+  });
+
+  it('has the tools left for the turn right above the board and right below it, and takes a used one away (Q61)', () => {
+    const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'clay']]);
+    expect(screen(game)).toMatch(/<div class="tools-left"((?!<\/div>).)*<\/div><div class="play-board"/);
+    expect(besideTheBoard(screen(game))).toEqual([['sand', 'clay'], ['sand', 'clay']]);
+    game.act({ type: 'dig', hex: 0 });
+    expect(besideTheBoard(screen(game))).toEqual([['clay'], ['clay']]);
+    game.startOver();
+    expect(besideTheBoard(screen(game))).toEqual([['sand', 'clay'], ['sand', 'clay']]);
   });
 
   it('offers Start over once something was done in the turn, above the board and below it (Q51)', () => {

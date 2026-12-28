@@ -127,7 +127,10 @@ test('two players set up a game, play it to its end on one phone, and start anot
   await test.step("Ann's first turn is the reference game's (golden/games/digdug-2-players.txt)", async () => {
     await expect(page.getByRole('status')).toHaveText('Ann’s turn');
     expect(await money(page)).toEqual([50, 50]);
+    const left = page.locator('.tools-left').first().locator('.tool');
+    await expect(left).toHaveText(['clay', 'sand']);
     await dig(page, 20, 1);
+    await expect(left).toHaveCount(1);
     expect(await money(page)).toEqual([50, 50]);
     await dig(page, 20, 2);
     expect(await money(page)).toEqual([49, 51]);

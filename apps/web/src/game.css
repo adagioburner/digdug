@@ -344,22 +344,62 @@ main.play[data-page-zoomed] {
 
 .turn-bar {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
 .turn-bar p {
-  display: flex;
-  flex: 1 0 100%;
-  align-items: center;
-  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .turn-bar button {
+  flex: none;
+}
+
+/* The tools left for the turn: what a player looks for first, so nothing but the board is as large. */
+.tools-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 80px;
+  padding: 6px 8px;
+  border: 2px solid var(--livery);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--livery) 22%, var(--raised));
+}
+
+.tools-left ul {
+  display: flex;
   flex: 1;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A full excavator still fits a small phone: the tools shrink together. */
+.tools-left .tool {
+  flex: 0 1 56px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.tools-left .swatch {
+  width: 100%;
+  max-width: 48px;
+  height: auto;
+}
+
+.tools-left p {
+  margin: 0;
+  font-weight: 600;
 }
 
 .market {

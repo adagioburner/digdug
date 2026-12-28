@@ -12,6 +12,8 @@ Changed on 2026-12-27 at 16:33 UTC, at Andrei's word on trying the first game sc
 
 Changed on 2026-12-28 at 03:39 UTC, at Andrei's word on playing it: the board is wider than 10 hexes, and can be scrolled and zoomed. At 08:53 UTC Andrei chose its size: 20 across, and half as deep as before (§2, §9, §11.10, Q60).
 
+Changed on 2026-12-28 at 14:52 UTC, at Andrei's word on playing it: the tools the player on turn can still use are shown large, right beside the board (§11.10, Q61). No rule changed.
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
@@ -555,6 +557,8 @@ Andrei's answers of 2026-12-26 at 14:11 UTC on the first game screens, quoted in
 [SOURCE chat, 2026-12-26, Q56] Everything on the play screen scrolls: "I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space". [INFERRED Q56] So nothing stays in place at the top or the bottom of the screen while the board moves.
 
 [SOURCE chat, 2026-12-28, Q60] The board can be scrolled and zoomed. [INFERRED Q60] One finger scrolls it in every direction, and what is above and below it scrolls up and down with it but not sideways. Two fingers zoom it, out to where its whole width is on the screen, and in to twice the size it opens at. It opens on its middle with 10 hexes across the screen of a phone, the size Andrei found right for tapping (Q13).
+
+[SOURCE chat, 2026-12-28, Q61] The tools the player on turn can still use are close to the board and easy to see: "When one plays their turn, they need to first of all see the remaining tools they can use. Can we put them closer to the board and more visible?". [INFERRED Q61] They are the player's own tools not used yet this turn, each as a large hex with its name, in a band of the player's colour right above the board and again right below it. A tool leaves the band once it is used. The band scrolls with everything else (Q56). The other players' tools, which cost a coin, are on their cards.
 
 [SOURCE chat, 2026-12-27, Q51] A tap on a hex that can be dug digs it at once: "The dig button is not needed if one can always restart their turn". [INFERRED Q51] A tap on any other hex does nothing.
 

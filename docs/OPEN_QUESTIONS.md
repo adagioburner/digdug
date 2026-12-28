@@ -4,7 +4,7 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 on 2026-12-28. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28. **Withdrawn:** Q41, Q42.
 
 **Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
@@ -869,3 +869,15 @@ What else follows, marked `[INFERRED]` in the GDD for Andrei to strike:
 
 - A cluster of rock typically stands in 3 to 5 columns, as it did. He asked for a quarter to half of the width ([Q15](#q15)) when that was 10, and later for no more than 11 hexes ([Q46](#q46)). On a board 20 across the two cannot both hold.
 - How scrolling and zooming work (§11.10): one finger scrolls, two zoom, and a game opens with 10 hexes across the screen.
+
+<a id="q61"></a>
+### Q61. ~~Where does a player see the tools left for their turn?~~ **Answered 2026-12-28: large, right beside the board**
+
+GDD §11.10. This came from Andrei and not from a question here, 2026-12-28 at 14:52 UTC, on playing it: *"one last change here. Ehen one plays their turn, they need to first of all see the remaining tools they can use. Can we put them closer to the board and more visible?"*. Until then they were only on the player's card, small, above the buttons and the market.
+
+What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
+
+- The band has the player's own tools that are not used yet, and a used one leaves it. The other players' tools can be used too, for a coin each. They stay on their cards.
+- It is there twice, above the board and below it, as the buttons that end a turn are, so the next player sees their tools wherever the turn before was ended.
+- It scrolls away with the rest, since everything does ([Q56](#q56)).
+- To make room, the market moved up, and whose turn it is now shares a line with the buttons.
