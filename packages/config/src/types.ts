@@ -19,7 +19,7 @@ export type HeightByPlayers = Readonly<Record<number, number>>;
 export interface GameConfig {
   /** Columns of the board (GDD §2). */
   readonly board_width: number;
-  /** Hexes in each column of the board, for each number of players (GDD §2, Q50). */
+  /** Hexes in each column of the board, for each number of players (GDD §2, Q60). */
   readonly board_height: HeightByPlayers;
   /** The turns a game should last, all players together: about `min` with the fewest players, about `max` with the most (Q49). */
   readonly turns: Range;

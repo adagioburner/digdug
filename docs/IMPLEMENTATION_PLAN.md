@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 to 3 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and asked for a wider board on 2026-12-28 on playing it ([Q60](./OPEN_QUESTIONS.md#q60)). The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 to 3 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and changed both on 2026-12-28 on playing it: 20 across, and half as deep ([Q60](./OPEN_QUESTIONS.md#q60)). The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -213,7 +213,7 @@ All six items, by the detailed plan, [`plans/PHASE_3.md`](./plans/PHASE_3.md), a
 | | 2 players | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|
 | Turns before | 25.1 | 29.0 | 32.7 | 34.8 | 37.9 |
-| Turns now | 25.3 | 29.3 | 33.2 | 35.4 | 38.0 |
+| Turns with that rule | 25.3 | 29.3 | 33.2 | 35.4 | 38.0 |
 
 That is still Andrei's aim of about 25 up to about 40 (Q49).
 
@@ -221,7 +221,7 @@ Where it differs from the detailed plan, or adds to it:
 
 - **Everything on the play screen scrolls** ([Q56](./OPEN_QUESTIONS.md#q56)). The plan had bars that stay at the top and the bottom. The buttons for the turn are now both above the board and below it.
 - **A tap digs, and the outlines say what it costs** ([Q51](./OPEN_QUESTIONS.md#q51), [Q55](./OPEN_QUESTIONS.md#q55)). The plan had a Dig button, a line about the tapped hex and a row of what each rock costs. They were built, and Andrei found them too much on 2026-12-27. Now a tap digs or buys at once, and every hex that can be dug is outlined, in white if it is free and in orange if it costs a coin.
-- **The board is wider, and scrolls and zooms** ([Q60](./OPEN_QUESTIONS.md#q60)), which Andrei asked for on 2026-12-28 on playing it. One finger scrolls the whole screen both ways, and two zoom the board. A test on the built pages does both with fingers.
+- **The board is wider, and scrolls and zooms** ([Q60](./OPEN_QUESTIONS.md#q60)), which Andrei asked for on 2026-12-28 on playing it. It is 20 across and half as deep, so it has as many hexes as before, and games between stand-ins last 24.5 turns with 2 players, up to 36.9 with 6. One finger scrolls the whole screen both ways, and two zoom the board. A test on the built pages does both with fingers.
 - **What is kept is the start and the actions,** without the first market: the market's seed gives it.
 - **The scripted game also starts a turn over,** and tries the questions before a pass and before New game.
 - **The browser of the Test check is fetched on every run,** and not cached.

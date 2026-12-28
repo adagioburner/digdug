@@ -4,13 +4,12 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 on 2026-12-28. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 3.** Q60, how wide and how deep the wider board is; Q33, how the computer chooses its move; and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
-| Nothing: boards are 20 across until it is answered | [Q60](#q60) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
 
@@ -165,6 +164,8 @@ GDD §7.
 Andrei, 2026-12-25 at 17:45 UTC: *"number of players: 2 to 6, board_width: so it fis comfortably into the screen of a phone, eith hexes still clickable, and depth enough to work for a 10-15 round game, tools_max: let's start with 3, and market size of 5. n_rock_types can start at 7. We will probably change all these numbers but we need to start with something"*.
 
 The board's width and height are given as aims, not numbers. The numbers have to come from measuring: a width from a phone mock-up, a depth from played-out games, both for Andrei to confirm.
+
+**The width, 2026-12-28: 20 across,** which replaces the next line: [Q60](#q60).
 
 **The width, 2026-12-26: 10 across,** in his [answers on seeing the board](#i-raised-by-building-the-board): "10 across works well, not flattened." The depth depends on the number of players: [Q50](#q50). The 10 to 15 rounds became a number of turns: [Q49](#q49).
 
@@ -837,7 +838,7 @@ Recommended: one game is kept for each browser, as AdventureGame keeps one (its 
 **Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
 
 <a id="q60"></a>
-### Q60. How wide is the wider board, and how deep?
+### Q60. ~~How wide is the wider board, and how deep?~~ **Answered 2026-12-28: 20 across, and half as deep as before**
 
 GDD §2 and §9. Andrei, 2026-12-28 at 03:39 UTC, on playing it: *"this works. However it's clear now that 10 is not enough width.  It leaves players very little choice as to what nugget to go after.  we will need a wider board, which means we need scrolling and zooming of the board"*. So the 10 across of [Q13](#q13) is gone. He named no size.
 
@@ -862,7 +863,9 @@ How much choice there is was measured in 60 games between stand-ins at each size
 - B: 20 across and as deep as before. The most choice, since players own more tools by the end of a longer game, and games half as long again or more.
 - C: 16 across, 19 to 44 deep.
 
-Until he answers, boards are made as in A. What else follows, marked `[INFERRED]` in the GDD for Andrei to strike:
+**Answered** at 08:53 UTC: A, picked from the three as "20 across, half as deep as now". The depth is 5 hexes and 5 more for each player, in place of the 10 and 10 of [Q50](#q50).
+
+What else follows, marked `[INFERRED]` in the GDD for Andrei to strike:
 
 - A cluster of rock typically stands in 3 to 5 columns, as it did. He asked for a quarter to half of the width ([Q15](#q15)) when that was 10, and later for no more than 11 hexes ([Q46](#q46)). On a board 20 across the two cannot both hold.
 - How scrolling and zooming work (§11.10): one finger scrolls, two zoom, and a game opens with 10 hexes across the screen.

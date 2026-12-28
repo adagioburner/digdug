@@ -10,7 +10,7 @@ Changed on 2026-12-26 at 14:11 UTC, in Andrei's answers on the first game screen
 
 Changed on 2026-12-27 at 16:33 UTC, at Andrei's word on trying the first game screens: a tap digs at once, with no Dig button, and the hexes that can be dug are always outlined, in one colour for a free dig and in another for one that costs a coin, in place of everything else that said what a dig costs (§11.10, Q51, Q55). No rule changed.
 
-Changed on 2026-12-28 at 03:39 UTC, at Andrei's word on playing it: the board is wider than 10 hexes, and can be scrolled and zoomed (§2, §9, §11.10, Q60).
+Changed on 2026-12-28 at 03:39 UTC, at Andrei's word on playing it: the board is wider than 10 hexes, and can be scrolled and zoomed. At 08:53 UTC Andrei chose its size: 20 across, and half as deep as before (§2, §9, §11.10, Q60).
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -56,7 +56,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-28, Q60] The board is wider than 10 hexes: "10 is not enough width. It leaves players very little choice as to what nugget to go after. we will need a wider board, which means we need scrolling and zooming of the board". This replaces the 10 across of 2026-12-26, of which Andrei had said "10 across works well" (Q13), and that it fits the screen of a phone.
 
-[OPEN Q60] How wide, and how deep. Until Andrei chooses, the boards are 20 hexes across, and 5 hexes deep and 5 more for each player: 15 for 2 players, 20 for 3, 25 for 4, 30 for 5 and 35 for 6. That is as many hexes as before, so that games last about as many turns as he aims for (Q49).
+[SOURCE chat, 2026-12-28, Q60] It is 20 hexes across, and half as deep as it was: 5 hexes and 5 more for each player, which is 15 for 2 players, 20 for 3, 25 for 4, 30 for 5 and 35 for 6. Andrei chose it from three sizes Claude had measured. It has as many hexes as before, so that games last about as many turns as he aims for (Q49).
 
 [SOURCE chat, 2026-12-26, Q47] "The depth should depend on the number of players."
 
