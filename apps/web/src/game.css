@@ -212,6 +212,9 @@ main.play {
   --dig-paid: #ff9d00;
   /* As wide as everything but the board is, and the board when it opens. */
   --column: min(100cqw, 30rem);
+  /* Two fingers zoom the board and not the page (Zoomable.tsx), whose buttons would go out of sight with it. */
+  --on-board: pan-x pan-y;
+  --beside-board: pan-y;
 
   container-type: inline-size;
   display: grid;
@@ -224,6 +227,13 @@ main.play {
   padding: max(0.6rem, env(safe-area-inset-top)) 0 max(1.5rem, env(safe-area-inset-bottom));
   overflow: auto;
   overscroll-behavior-x: none;
+  touch-action: var(--on-board);
+}
+
+/* Unless the page came here zoomed: then they must be able to zoom it out again. */
+main.play[data-page-zoomed] {
+  --on-board: manipulation;
+  --beside-board: manipulation;
 }
 
 /* The board may be wider than the screen. What is above it and below it stays where it is as the board moves sideways. */
@@ -233,7 +243,7 @@ main.play {
   box-sizing: border-box;
   width: calc(var(--column) - 16px);
   margin: 0;
-  touch-action: pan-y pinch-zoom;
+  touch-action: var(--beside-board);
 }
 
 .play header {
@@ -418,12 +428,10 @@ main.play {
   min-height: 62px;
 }
 
-/* Two fingers zoom the board and not the page (Zoomable.tsx). */
 .play-board {
   justify-self: center;
   width: calc(var(--screens) * (var(--column) - 8px) * var(--zoom));
   margin: 0 4px;
-  touch-action: pan-x pan-y;
   transform-origin: 0 0;
 }
 

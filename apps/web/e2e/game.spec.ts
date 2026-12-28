@@ -70,6 +70,34 @@ async function buyCheapest(page: Page): Promise<boolean> {
   return true;
 }
 
+type Places = readonly (readonly [number, number])[];
+
+/** A hand for a page: it moves fingers from some places on the screen to others, in small steps as a hand would. */
+async function handOn(page: Page): Promise<(from: Places, to: Places) => Promise<void>> {
+  const devtools = await page.context().newCDPSession(page);
+  return async (from, to) => {
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', share: number, count = from.length) =>
+      devtools.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: from.slice(0, count).map(([x, y], id) => {
+          const [toX, toY] = to[id] as readonly [number, number];
+          return { x: x + share * (toX - x), y: y + share * (toY - y), id };
+        }),
+      });
+    for (let count = 1; count <= from.length; count++) await send('touchStart', 0, count);
+    for (let step = 1; step <= 10; step++) {
+      await send('touchMove', step / 10);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    }
+    // Fingers that rest before they let go leave nothing rolling on.
+    await page.waitForTimeout(150);
+    await send('touchEnd', 1, 0);
+  };
+}
+
+/** How far in the browser itself has zoomed the page. */
+const pageZoom = (page: Page): Promise<number> => page.evaluate(() => window.visualViewport?.scale ?? 1);
+
 test.beforeEach(async ({ page }) => {
   // Nothing may go wrong quietly.
   page.on('pageerror', (error) => {
@@ -226,26 +254,7 @@ test('fingers scroll the board every way and zoom it, and dig nothing by it', as
   const board = page.locator('.play-board');
   const market = page.locator('.market');
   const screen = page.viewportSize()?.width ?? 0;
-  const devtools = await page.context().newCDPSession(page);
-  /** Moves fingers from some places on the screen to others, in small steps as a hand would. */
-  const move = async (from: readonly [number, number][], to: readonly [number, number][]): Promise<void> => {
-    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', share: number, count = from.length) =>
-      devtools.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: from.slice(0, count).map(([x, y], id) => {
-          const [toX, toY] = to[id] as [number, number];
-          return { x: x + share * (toX - x), y: y + share * (toY - y), id };
-        }),
-      });
-    for (let count = 1; count <= from.length; count++) await send('touchStart', 0, count);
-    for (let step = 1; step <= 10; step++) {
-      await send('touchMove', step / 10);
-      await page.evaluate(() => new Promise(requestAnimationFrame));
-    }
-    // Fingers that rest before they let go leave nothing rolling on.
-    await page.waitForTimeout(150);
-    await send('touchEnd', 1, 0);
-  };
+  const move = await handOn(page);
 
   await test.step('it opens 10 across, on its middle, and goes on at both sides', async () => {
     const { x, width } = await lie(board);
@@ -283,6 +292,70 @@ test('fingers scroll the board every way and zoom it, and dig nothing by it', as
 
   await expect(page.locator('[data-cell="empty"]')).toHaveCount(0);
   await expect(turnButton(page, 'Pass')).toBeVisible();
+});
+
+test('a finger that the browser still lists after it has gone neither zooms the board nor stops a tap', async ({ page }) => {
+  await startAGame(page);
+  const board = page.locator('.play-board');
+  const move = await handOn(page);
+  // What fits a phone of 2026-12-28 on which one finger zoomed and no tap dug, until the page was loaded again.
+  await page.evaluate(() => {
+    const listed = Object.getOwnPropertyDescriptor(TouchEvent.prototype, 'touches')?.get as () => TouchList;
+    const target = document.querySelector('.play-board svg') as Element;
+    const gone = new Touch({ identifier: 99, target, clientX: 60, clientY: 600 });
+    Object.defineProperty(TouchEvent.prototype, 'touches', {
+      get(this: TouchEvent) {
+        return [gone, ...listed.call(this)];
+      },
+    });
+  });
+
+  const before = await lie(board);
+  await move([[250, 600]], [[250, 480]]);
+  await expect.poll(async () => (await lie(board)).y).toBeLessThan(before.y - 60);
+  expect((await lie(board)).width).toBe(before.width);
+  await dig(page, 20, 1);
+  await expect(page.locator('[data-cell="empty"]')).toHaveCount(1);
+
+  await move([[140, 450], [220, 450]], [[110, 450], [250, 450]]);
+  await expect.poll(async () => (await lie(board)).width / before.width).toBeCloseTo(140 / 80, 1);
+  await dig(page, 20, 2);
+  await expect(page.locator('[data-cell="empty"]')).toHaveCount(2);
+});
+
+test('two fingers zoom the board and never the page, wherever they come down', async ({ page }) => {
+  await startAGame(page);
+  const board = page.locator('.play-board');
+  const move = await handOn(page);
+  const before = await lie(board);
+  const market = await lie(page.locator('.market'));
+
+  await test.step('both beside the board: nothing', async () => {
+    await move([[160, market.y + 40], [240, market.y + 40]], [[60, market.y + 40], [340, market.y + 40]]);
+    expect(await pageZoom(page)).toBe(1);
+    expect((await lie(board)).width).toBe(before.width);
+  });
+
+  await test.step('one on the market and one on the board: the board', async () => {
+    await move([[200, market.y + 60], [200, before.y + 60]], [[200, market.y + 30], [200, before.y + 90]]);
+    await expect.poll(async () => (await lie(board)).width / before.width).toBeGreaterThan(1.2);
+    expect(await pageZoom(page)).toBe(1);
+  });
+  await expect(page.locator('[data-cell="empty"]')).toHaveCount(0);
+});
+
+test('a page that the browser has zoomed can be zoomed out again on the board', async ({ page }) => {
+  await startAGame(page);
+  const board = page.locator('.play-board');
+  const move = await handOn(page);
+  const before = await lie(board);
+  // New game lets the browser zoom, and the play screen opens as zoomed as New game was.
+  await (await page.context().newCDPSession(page)).send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+  await expect(page.locator('main.play')).toHaveAttribute('data-page-zoomed');
+  await move([[40, 600], [340, 600]], [[180, 600], [200, 600]]);
+  await expect.poll(() => pageZoom(page)).toBe(1);
+  await expect(page.locator('main.play')).not.toHaveAttribute('data-page-zoomed');
+  expect((await lie(board)).width).toBe(before.width);
 });
 
 test('the board page is still there, one tap from New game', async ({ page }) => {

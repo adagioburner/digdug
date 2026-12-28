@@ -34,6 +34,7 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     // "10 across works well", which Andrei said of the board on a phone (Q13).
     hexes_across: 10,
     zoom_max: 2,
+    finger_rest_seconds: 0.5,
     zoom_of_wheel: 0.002,
   },
   standin: {

@@ -109,6 +109,7 @@ describe('the numbers the code adds', () => {
 
   it('zooms in from the size a game opens at, and wheels it slowly', () => {
     expect(game_page.zoom_max).toBeGreaterThan(1);
+    expect(game_page.finger_rest_seconds).toBeGreaterThan(0);
     expect(game_page.zoom_of_wheel).toBeGreaterThan(0);
     expect(game_page.zoom_of_wheel).toBeLessThan(0.01);
   });

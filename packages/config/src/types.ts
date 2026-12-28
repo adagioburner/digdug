@@ -159,6 +159,8 @@ export interface GamePage {
   readonly hexes_across: number;
   /** How many times larger than that the board can be zoomed. */
   readonly zoom_max: number;
+  /** Seconds after which a finger that has neither come down nor moved is at rest, and takes no part in a zoom. */
+  readonly finger_rest_seconds: number;
   /** How fast a wheel or a trackpad zooms: the natural logarithm of the zoom for each pixel it scrolls. */
   readonly zoom_of_wheel: number;
 }
