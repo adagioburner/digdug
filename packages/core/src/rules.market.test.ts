@@ -7,7 +7,7 @@ import { legalActions, whyIllegal } from './legal.ts';
 import { drawTools, marketStream } from './market.ts';
 import { createRng } from './rng.ts';
 import type { GameState } from './state.ts';
-import { at, buy, digs, END_TURN, gameOn, marketOf, moneyOf, play, RULES, toolsOf } from './testing.ts';
+import { at, buy, digs, END_TURN, gameOn, marketOf, moneyOf, play, pricesOf, RULES, toolsOf } from './testing.ts';
 
 /** GDD §6, statement by statement. */
 
@@ -28,11 +28,17 @@ const MARKET: [RockType, number][] = [['sand', 7], ['clay', 3], ['ice', 10], ['s
 const digSomething: Action = { type: 'dig', hex: 0 };
 
 describe(GDD_RULES.marketSize, () => {
-  it('has market_size tools, after a purchase and after a replacement as before', () => {
+  const forSale = ({ market }: GameState): number => market.filter((offer) => offer !== null).length;
+
+  it('has market_size tools at the start of every turn, whatever was bought or replaced in the one before', () => {
     const state = gameOn(BOARD, { market: MARKET });
-    expect(state.market).toHaveLength(RULES.market_size);
-    expect(play(state, buy(1), buy(1), buy(4)).state.market).toHaveLength(RULES.market_size);
-    expect(play(state, END_TURN).state.market).toHaveLength(RULES.market_size);
+    expect(forSale(state)).toBe(RULES.market_size);
+    expect(forSale(play(state, buy(1), buy(4), END_TURN).state)).toBe(RULES.market_size);
+    expect(forSale(play(state, END_TURN).state)).toBe(RULES.market_size);
+  });
+
+  it('has one fewer for each tool bought in the turn being played', () => {
+    expect(forSale(play(gameOn(BOARD, { market: MARKET }), buy(1), buy(4)).state)).toBe(RULES.market_size - 2);
   });
 });
 
@@ -90,21 +96,21 @@ describe(GDD_RULES.neverSoldAtZero, () => {
     const state = gameOn(BOARD, { market: MARKET });
     expect(moneyOf(play(state, buy(3)).state)).toEqual([49, 50]);
     const next = play(state, digSomething, END_TURN).state;
-    expect(Math.min(...next.market.map(({ price }) => price))).toBeGreaterThan(0);
+    expect(Math.min(...pricesOf(next).map(Number))).toBeGreaterThan(0);
   });
 });
 
 describe(GDD_RULES.purchase, () => {
-  it('takes the price, gives the tool, and puts another in its spot at 10', () => {
+  it('takes the price and gives the tool, and another takes its spot at 10', () => {
     const state = gameOn(BOARD, { market: MARKET });
-    const { state: after, events } = applyAction(state, buy(1), ['limestone']);
+    const { state: after, events } = applyAction(state, buy(1));
     expect(moneyOf(after)).toEqual([47, 50]);
     expect(toolsOf(after, 0)).toEqual(['sand', 'clay', 'clay']);
-    expect(marketOf(after)).toEqual([['sand', 7], ['limestone', 10], ['ice', 10], ['slate', 1], ['basalt', 5]]);
-    expect(events).toEqual([
-      { type: 'toolBought', seat: 0, spot: 1, rock: 'clay', price: 3, tool: 2 },
-      { type: 'toolArrived', spot: 1, rock: 'limestone', price: 10 },
-    ]);
+    expect(events).toEqual([{ type: 'toolBought', seat: 0, spot: 1, rock: 'clay', price: 3, tool: 2 }]);
+
+    const { state: next, events: ending } = applyAction(after, END_TURN, ['limestone', 'granite']);
+    expect(marketOf(next)).toEqual([['sand', 6], ['limestone', 10], ['ice', 9], ['granite', 10], ['basalt', 4]]);
+    expect(ending).toContainEqual({ type: 'toolArrived', spot: 1, rock: 'limestone', price: 10 });
   });
 
   it('is only for the player on turn', () => {
@@ -116,6 +122,36 @@ describe(GDD_RULES.purchase, () => {
   it('needs a spot that is there', () => {
     const state = gameOn(BOARD);
     for (const spot of [-1, 5, 0.5]) expect(whyIllegal(state, buy(spot))).toBe('there is no such spot on the market');
+  });
+});
+
+describe(GDD_RULES.newcomerShownNextTurn, () => {
+  it('draws nothing and shows nothing while the turn goes on', () => {
+    const state = gameOn(BOARD, { market: MARKET });
+    expect(drawsNeeded(state, buy(1))).toBe(0);
+    const { state: after, events } = play(state, buy(1), digSomething);
+    expect(marketOf(after)).toEqual([['sand', 7], null, ['ice', 10], ['slate', 1], ['basalt', 5]]);
+    expect(events.map(({ type }) => type)).not.toContain('toolArrived');
+  });
+
+  it('shows it to the next player', () => {
+    const { state } = play(gameOn(BOARD, { market: MARKET }), buy(1), END_TURN);
+    expect(state.onTurn).toBe(1);
+    expect(marketOf(state)[1]).toEqual(['basalt', 10]);
+  });
+});
+
+describe(GDD_RULES.emptyUntilThen, () => {
+  it('sells nothing from the spot of a tool bought this turn', () => {
+    const { state } = play(gameOn(BOARD, { market: MARKET }), buy(1));
+    expect(whyIllegal(state, buy(1))).toBe('the tool there was bought this turn');
+    expect(legalActions(state).some((action) => action.type === 'buy' && action.spot === 1)).toBe(false);
+  });
+
+  it('leaves nothing to buy after market_size purchases', () => {
+    const { state } = play(gameOn(BOARD, { tools: [[], []] }), ...[0, 1, 2, 3, 4].map((spot) => buy(spot)));
+    expect(state.turn.bought).toBe(RULES.market_size);
+    expect(legalActions(state).map(({ type }) => type)).not.toContain('buy');
   });
 });
 
@@ -176,14 +212,14 @@ describe(GDD_RULES.pricesDropAfterAPass, () => {
   it('drops them when the player did nothing', () => {
     const { state } = play(gameOn(BOARD), END_TURN);
     expect(state.passesInARow).toBe(1);
-    expect(state.market.map(({ price }) => price)).toEqual([9, 9, 9, 9, 9]);
+    expect(pricesOf(state)).toEqual([9, 9, 9, 9, 9]);
   });
 });
 
 describe(GDD_RULES.anyNumberUsableAtOnce, () => {
   it('sells one tool after another in one turn, as long as there are coins', () => {
     const state = gameOn(BOARD, { tools: [[], []] });
-    const after = play(state, buy(0), buy(0), buy(0), buy(0), buy(0)).state;
+    const after = play(state, buy(0), buy(1), buy(2), buy(3), buy(4)).state;
     expect(toolsOf(after, 0)).toHaveLength(5);
     expect(after.turn.bought).toBe(5);
     expect(moneyOf(after)).toEqual([0, 50]);
@@ -230,7 +266,7 @@ describe(GDD_RULES.discardIsForNothing, () => {
     const state = gameOn(BOARD, { tools: [['granite', 'clay', 'clay', 'clay', 'clay'], ['clay']], market: MARKET });
     const after = play(state, buy(3, 0)).state;
     expect(moneyOf(after)).toEqual([49, 50]);
-    expect([...toolsOf(after, 0), ...toolsOf(after, 1), ...marketOf(after).map(([rock]) => rock)]).not.toContain('granite');
+    expect([...toolsOf(after, 0), ...toolsOf(after, 1), ...marketOf(after).map((offer) => offer?.[0])]).not.toContain('granite');
   });
 });
 
@@ -244,21 +280,21 @@ describe(GDD_RULES.marketMayHoldTwoAlike, () => {
 
 describe(GDD_RULES.allStartAtTen, () => {
   it('prices the first five alike', () => {
-    expect(gameOn(BOARD).market.map(({ price }) => price)).toEqual([10, 10, 10, 10, 10]);
+    expect(pricesOf(gameOn(BOARD))).toEqual([10, 10, 10, 10, 10]);
   });
 });
 
 describe(GDD_RULES.replacementMayBeTheSame, () => {
   it('takes a draw for the rock just sold', () => {
-    const { state } = applyAction(gameOn(BOARD, { market: MARKET }), buy(1), ['clay']);
-    expect(marketOf(state)[1]).toEqual(['clay', 10]);
+    const { state } = play(gameOn(BOARD, { market: MARKET }), buy(1));
+    expect(marketOf(applyAction(state, END_TURN, ['clay', 'ice']).state)[1]).toEqual(['clay', 10]);
   });
 });
 
 describe(GDD_RULES.newcomerKeepsItsPrice, () => {
   it('shows the next player a tool that came in place of a bought one at 10, and drops it from then on', () => {
-    const bought = applyAction(gameOn(BOARD, { market: MARKET }), buy(1), ['ice']).state;
-    const next = play(bought, END_TURN).state;
+    const { state: bought } = play(gameOn(BOARD, { market: MARKET }), buy(1));
+    const next = applyAction(bought, END_TURN, ['ice', 'basalt']).state;
     expect(marketOf(next)).toEqual([['sand', 6], ['ice', 10], ['ice', 9], ['basalt', 10], ['basalt', 4]]);
     expect(marketOf(play(next, END_TURN).state)[1]).toEqual(['ice', 9]);
   });
@@ -270,10 +306,10 @@ describe(GDD_RULES.newcomerKeepsItsPrice, () => {
     expect(marketOf(play(state, buy(0), END_TURN).state)[3]).toEqual(['ice', 9]);
   });
 
-  it('draws nothing for a newcomer when the turn ends, whatever its price', () => {
-    const cheap = gameOn(BOARD, { rules: { market_starting_price: 1 } });
-    const { state } = play(cheap, buy(0));
-    expect(drawsNeeded(state, END_TURN)).toBe(4);
+  it('takes one draw for each spot, bought from or fallen to 0', () => {
+    const { state } = play(gameOn(BOARD, { market: MARKET }), buy(0), buy(3));
+    // Slate would have reached 0, but it was bought: its spot takes one draw, not two.
+    expect(drawsNeeded(state, END_TURN)).toBe(2);
   });
 });
 

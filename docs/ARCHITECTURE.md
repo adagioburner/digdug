@@ -20,7 +20,7 @@ tools/
 golden/       Committed reference outputs.
 ```
 
-After phase 2, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `web` has the board page, `server` its settings, and `harness` the commands that print boards and games, the stand-in players, and the tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
+After phase 3, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `web` has the game on one device and the board page, `server` its settings, and `harness` the commands that print boards and games, the stand-in players, and the tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
 
 ## The five rules
 
@@ -40,15 +40,15 @@ Each comes from the project's rules.
 |---|---|
 | `game` | The first table of GDD §9: the game itself |
 | `play` | The second table of GDD §9: who plays and how |
-| `engineering` | Numbers the code needs for itself, in five groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `standin`, how far a stand-in player looks; `game_report`, how many games a batch plays and on which depths |
+| `engineering` | Numbers the code needs for itself, in six groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `game_page`, the longest name and seed, and how long a notice stays; `standin`, how far a stand-in player looks; `game_report`, how many games a batch plays and on which depths |
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
-**A number that is not decided** is held as `{ not_decided: true, question: 'Q43' }`. `read(DEFAULT_CONFIG.play, 'excavator_pictures')` returns the value once there is one, and until then throws an error naming the question. The type of `excavator_pictures` does not let code use it without `read`. It is the only one waiting today. To try another value for a number of the game, decided or not, take a copy with it in place, with `withGameValues`.
+**A number that is not decided** is held as `{ not_decided: true, question: 'Q99' }`, and typed `Setting<number>`, which does not let code use it without `read`. `read(part, 'the_number')` returns the value once there is one, and until then throws an error naming the question. None is waiting today. To try another value for a number of the game, decided or not, take a copy with it in place, with `withGameValues`.
 
 **The config and the GDD cannot drift apart.** `GDD_ROWS` (`packages/config/src/gdd.ts`) holds the rows of §9 word for word, each with the values that carry it. A test in `tools/harness` reads `GDD.md` and fails when a row differs. So changing a number takes one pull request with three edits: the GDD, the value, and the row.
 
-**Nor can the rules.** `GDD_RULES` (`packages/config/src/gdd-rules.ts`) holds every tagged statement of GDD §3 to §7 word for word, each under a short name. The tests of the rules are grouped by those names, in `packages/core/src/rules.*.test.ts`. One test in `tools/harness` fails when a statement and its copy differ, and another when a statement has no test. So a rule cannot change in the GDD without its tests being looked at in the same pull request. Only one statement is excused: that starting tools are chosen on the setup screen, which is for phase 3.
+**Nor can the rules.** `GDD_RULES` (`packages/config/src/gdd-rules.ts`) holds every tagged statement of GDD §3 to §7 word for word, each under a short name. The tests of the rules are grouped by those names, in `packages/core/src/rules.*.test.ts`, and in `apps/web/src/setup/rules.setup.test.tsx` for the one statement that is about a screen: starting tools are chosen on the setup screen, with the board in view. One test in `tools/harness` fails when a statement and its copy differ, and another when a statement has no test. So a rule cannot change in the GDD without its tests being looked at in the same pull request.
 
 ## `core`: random numbers
 
@@ -89,6 +89,8 @@ A hex touches the hexes two lines above and below it, and the four beside it on 
 
 **The market's draws are passed in** (`market.ts`). `drawsNeeded(state, action)` says how many tools an action brings onto the market, `drawTools` draws them from a stream, and `applyAction` takes them as a list. A game is then its start and its actions, each with its draws, and `replay` (`replay.ts`) plays it again with no random numbers at all. `marketStream(seed)` is the stream a seeded game draws from. Online, the server will draw from a source of its own (GDD §11.4) and record the draws in the same way.
 
+**A turn can be started over** until it ends (GDD §4, Q51). Tools come onto the market only as a turn ends, those in place of bought ones included, so a turn being played has no draws in it and has shown nothing of what comes next. Starting it over is then only dropping its steps: `endedTurns(steps)` gives those that stay, and `canStartOver(state)` says whether there is anything to take back. It is not an action, since a game's record has no trace of it. Until the turn ends, the spot of a bought tool is null in the state.
+
 **A position as text** (`position.ts`) is the board with `..` where a hex is empty.
 
 The tests also play 200 whole games at random, on boards of every shape. They check that no coin is made or lost, that every empty hex is joined to the surface, that a turn's hexes hang together, that no nugget is left beside a dug hex, that every game replays to the same end, and that every game ends.
@@ -98,14 +100,14 @@ The tests also play 200 whole games at random, on boards of every shape. They ch
 `generateBoard(seed, players, config)` makes the board for a seed and a number of players, which sets its depth (Q47). So the same seed gives different boards for 2 players and for 3. There are three steps, each drawing from a stream of its own, so that a change to one step cannot move the others.
 
 1. **Nuggets** (`scatter.ts`). Every hex below the first `nugget_free_rows` (Q45) is tried once, in shuffled order, and becomes a nugget if every nugget already placed is `nugget_spacing` steps away. A spacing between two whole numbers is met by each nugget drawing one or the other. It is never less than `nugget_distance_min`, 3 steps, the nearest two nuggets can be without some hex touching both (Q27).
-2. **Clusters** (`clusters.ts`). Starting hexes are scattered through the rock in the same way, `cluster_spacing` apart, and clusters then grow from all of them at once, one hex drawn at random at a time. Each draws the most columns it may stand in, from a quarter to half of the board's, and may be no taller than that either, so that clusters are round and not veins. It stops at `cluster_size_max` hexes (Q46). Rock that no cluster could take starts small clusters of its own.
+2. **Clusters** (`clusters.ts`). Starting hexes are scattered through the rock in the same way, `cluster_spacing` apart, and clusters then grow from all of them at once, one hex drawn at random at a time. Each draws the most columns it may stand in, 3 to 5 (`cluster_columns`), and may be no taller than that either, so that clusters are round and not veins. It stops at `cluster_size_max` hexes (Q46). Rock that no cluster could take starts small clusters of its own.
 3. **Rocks** (`rocks.ts`). Each rock has a home depth, spread evenly down the board in their order, and each cluster draws its rock by a bell curve, `layer_spread` wide, around the depth it lies at. No cluster takes the rock of one it touches, so clusters never merge into larger ones. They choose from the top down: chosen in any order, a late cluster near the top could find every rock of the top taken around it, and end up as slate.
 
 The board is then checked against the hard rules, and made again from the seed's next stream if it breaks one: there is a nugget, none is in the first rows, no two are too close together, no cluster is too large, and none reaches from side to side. The steps above keep all of them but for one case: a cluster surrounded by every rock there is has to take the rock of one it touches. With seven rocks that has not yet made a board break a rule.
 
 **The report** (`report.ts`) measures a batch of boards against Andrei's aims for them. How each aim is read is in GDD §2, marked `[INFERRED]`. The thresholds are the code's own, in `board_checks`, and are not Andrei's numbers: "the top" and "the bottom" are a quarter of the rows each; "mostly" is more than half; "typically" is at least half. The tests hold every check at each number of players, 200 boards each.
 
-**How the knobs were found.** `nugget_spacing` is the middle of Andrei's 2 to 4. `cluster_spacing` was tried from 2.5 to 4 over 200 boards each: all of them keep the aims, and the smaller it is, the fewer clusters end up at exactly the largest size and the fewer hexes are left on their own. At 2.5 a cluster has 5.7 hexes on average, one in eleven has the full 11, and 81% of the rock is still in clusters a quarter to half as wide as the board. `layer_spread` is from the phase's plan ([`plans/PHASE_1.md`](./plans/PHASE_1.md) §5.5). The depth, `board_height`, is not a knob but Andrei's: 10 hexes and 10 more for each player, which is 16 nuggets each for 2 players and 12 each for 6 (Q50).
+**How the knobs were found.** `nugget_spacing` is the middle of Andrei's 2 to 4. `cluster_spacing` was tried from 2.5 to 4 over 200 boards each: all of them keep the aims, and the smaller it is, the fewer clusters end up at exactly the largest size and the fewer hexes are left on their own. At 2.5 a cluster has 5.8 hexes on average, one in eleven has the full 11, and 84% of the rock is still in clusters 3 to 5 columns wide. `layer_spread` is from the phase's plan ([`plans/PHASE_1.md`](./plans/PHASE_1.md) §5.5). The board's width and depth are not knobs but Andrei's (Q60): 20 across, and 5 deep and 5 more for each player. That makes 14 nuggets each for 2 players and 12 each for 6.
 
 `golden/boards/` holds one board, and the report on 200.
 
@@ -140,6 +142,30 @@ pnpm game:batch 100 --depths=30,60       # turns on boards of these depths, each
 ```
 
 `golden/games/` holds the game for the seed `digdug`, and the batch.
+
+## `web`: the game on one device
+
+**Two pages** (`App.tsx`). The address opens the game: the one this browser has kept, or New game when there is none. `?page=board` opens the board page.
+
+**`game/` is the game behind the screens,** with no component in it:
+
+| File | What it is |
+|---|---|
+| `source.ts` | `PlaySource`, what the play screen plays: the game so far, a way to play an action, a way to start the turn over, and a way to hear of changes. From phase 6 a game on the server is another one, and the screen stays the same. |
+| `hotseat.ts` | The source on one device: the engine in the page, every seat played here, and the market drawn from the game's own seed (Q59). |
+| `view.ts` | What the screen shows of a game, all of it asked of `core`. A test holds that what it offers is exactly `legalActions`, over whole random games. No component decides what may be done. |
+| `kept.ts` | The game as the browser keeps it: its start, with its own rules and board, and every action since. It is played again on opening the page. |
+| `journal.ts`, `words.ts` | The turn log, and everything else a page of the game says. |
+
+**`setup/`** is New game: `local.ts` has the seats and what may be done with them, `start.ts` makes a game of them, and `SetupScreen.tsx` shows them. **`play/`** is the play screen and its parts. Nothing on it stays in place while the page scrolls (Q56). A tap digs or buys at once, since the turn can be started over (Q51), and `BoardView` outlines the hexes it is given by what each costs (Q55).
+
+**The board scrolls and zooms** (Q60, `Zoomable.tsx`). The whole play screen is one element that scrolls both ways, so one finger can take the board in any direction with the browser's own scrolling, and everything but the board is held in place sideways by CSS alone. Two fingers are the page's own work, since a browser's zoom would take the buttons with it: while they move, the board is only stretched, and when they let go it is drawn at its new size and scrolled so that what was between the fingers still is. The arithmetic is in `zoom.ts`, apart from the page. How far it zooms is in the config, under `game_page`.
+
+Which fingers count is in `hand.ts`. A browser's list of touches may hold a finger that is long gone or only rests on the edge of the phone, and such a finger, taken for the second of two, makes every drag a zoom and swallows every tap. That is most likely what Andrei met on 2026-12-28, on a phone, until the page was loaded again. So only fingers that came down or moved in the last half second can begin a zoom, and a touch is kept from being a tap only after a zoom really happened. The browser's own zoom is off on the play screen, except on a page that came to it zoomed, which would otherwise have no way back.
+
+**Randomness is passed in here too** (`random.ts`): whatever draws takes a `Draw`, and only the pages hand it the browser's secure source. The scan of `packages/` does not cover the pages.
+
+**The scripted game** (`e2e/game.spec.ts`) plays a whole game by taps on the built pages, in a browser with no window. It chooses what to tap by what the page says and nothing else, and at the end compares the page with the engine playing the kept game again. [`STACK.md`](./STACK.md#the-tests) says how it runs.
 
 ## `web`: the board page
 

@@ -17,7 +17,7 @@ describe('generateBoard', () => {
 
   it('is as deep as the number of players asks for (Q47)', () => {
     for (const [players, height] of Object.entries(DEFAULT_CONFIG.game.board_height)) {
-      expect(generateBoard('digdug', Number(players), DEFAULT_CONFIG)).toMatchObject({ width: 10, height });
+      expect(generateBoard('digdug', Number(players), DEFAULT_CONFIG)).toMatchObject({ width: DEFAULT_CONFIG.game.board_width, height });
     }
     expect(() => generateBoard('digdug', 7, DEFAULT_CONFIG)).toThrow('there is no board_height for 7 players');
   });
@@ -93,12 +93,12 @@ describe('the reference files (golden/README.md before updating them)', () => {
       `# ${nuggets(board).length} nuggets, ${findClusters(board).length} clusters, made in ${attempts} attempt.\n` +
       `# How to read it: docs/ARCHITECTURE.md.\n\n` +
       boardToText(board);
-    await expect(text).toMatchFileSnapshot('../../../golden/boards/digdug-10x30.txt');
+    await expect(text).toMatchFileSnapshot('../../../golden/boards/digdug-20x15.txt');
   });
 
   it('match the report on 200 boards', async () => {
     const report = formatBoardReport(reportOnBatch(generateBatch(2, DEFAULT_CONFIG, board_checks.report_boards), DEFAULT_CONFIG));
-    await expect(report).toMatchFileSnapshot('../../../golden/boards/report-10x30.txt');
+    await expect(report).toMatchFileSnapshot('../../../golden/boards/report-20x15.txt');
   });
 
   it('come from the seeds the report names', () => {

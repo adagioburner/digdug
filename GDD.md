@@ -2,9 +2,17 @@
 
 Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, as he changed it between 12:32 and 13:08 on seeing how long games last (Q48 to Q50), and the rule of 13:12 on which tool a dig takes (§4). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, with no screen to play them on yet. The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, as he changed it between 12:32 and 13:08 on seeing how long games last (Q48 to Q50), and the rule of 13:12 on which tool a dig takes (§4). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, and can be played by 2 to 6 people passing one device round (§11.6). The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
 Changed on 2026-12-26 at 05:55 UTC, at Andrei's word: a player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3 (§3, §9, Q13).
+
+Changed on 2026-12-26 at 14:11 UTC, in Andrei's answers on the first game screens (Q43, Q51 to Q59): a player can start their turn over until it ends (§4), and the tool that takes the place of one just bought is not shown until the next turn (§6). What the answers say of the screens themselves is in §11.2, §11.6 and §11.10.
+
+Changed on 2026-12-27 at 16:33 UTC, at Andrei's word on trying the first game screens: a tap digs at once, with no Dig button, and the hexes that can be dug are always outlined, in one colour for a free dig and in another for one that costs a coin, in place of everything else that said what a dig costs (§11.10, Q51, Q55). No rule changed.
+
+Changed on 2026-12-28 at 03:39 UTC, at Andrei's word on playing it: the board is wider than 10 hexes, and can be scrolled and zoomed. At 08:53 UTC Andrei chose its size: 20 across, and half as deep as before (§2, §9, §11.10, Q60).
+
+Changed on 2026-12-28 at 14:52 UTC, at Andrei's word on playing it: the tools the player on turn can still use are shown large, right beside the board (§11.10, Q61). No rule changed.
 
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
@@ -48,11 +56,13 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED Q13] A round is one turn for every player. A game lasts as many rounds as the one it ends in, whether or not everyone had their turn in it.
 
-[SOURCE chat, 2026-12-26, Q13] The board is 10 hexes across. Andrei, having seen it on his phone: "10 across works well".
+[SOURCE chat, 2026-12-28, Q60] The board is wider than 10 hexes: "10 is not enough width. It leaves players very little choice as to what nugget to go after. we will need a wider board, which means we need scrolling and zooming of the board". This replaces the 10 across of 2026-12-26, of which Andrei had said "10 across works well" (Q13), and that it fits the screen of a phone.
+
+[SOURCE chat, 2026-12-28, Q60] It is 20 hexes across, and half as deep as it was: 5 hexes and 5 more for each player, which is 15 for 2 players, 20 for 3, 25 for 4, 30 for 5 and 35 for 6. Andrei chose it from three sizes Claude had measured. It has as many hexes as before, so that games last about as many turns as he aims for (Q49).
 
 [SOURCE chat, 2026-12-26, Q47] "The depth should depend on the number of players."
 
-[SOURCE chat, 2026-12-26, Q50] It is 10 hexes deep and 10 more for each player: 30 for 2 players, 40 for 3, 50 for 4, 60 for 5 and 70 for 6. Claude worked this out from the turns Andrei aims for (below), in games where players share tools, and Andrei chose it from three. It replaces the 12 for each player he took "for the moment" (Q47), and the "25+5*n_players" he gave on the way (Q48).
+[SOURCE chat, 2026-12-26, Q50] On a board 10 across it was 10 hexes deep and 10 more for each player: 30 for 2 players, 40 for 3, 50 for 4, 60 for 5 and 70 for 6. Claude worked this out from the turns Andrei aims for (below), in games where players share tools, and Andrei chose it from three. It replaces the 12 for each player he took "for the moment" (Q47), and the "25+5*n_players" he gave on the way (Q48).
 
 [SOURCE chat, 2026-12-26, Q49] A game should last "from about 25 turns for 2 players to 40 for 6", counting the turns of all players together. This replaces the 10 to 15 rounds above.
 
@@ -67,6 +77,8 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [INFERRED Q15, Q26, Q29] "Mostly" is read as more than half: at the top of the board, sand, clay and ice, which took sandstone's place, are together more than half of the rock, and at the bottom granite and basalt are. Each rock lies deeper on average than the one before it in the order below.
 
 [SOURCE chat, 2026-12-25, Q15] Clusters "should be big enough to typically block a quarter to half width, though it should still be possible to dig around them."
+
+[INFERRED Q15, Q46, Q60] He said so of a board 10 across, where that is 3 to 5 columns, and it stays 3 to 5 columns on a wider one. A quarter to half of 20 would be 5 to 10 columns, which clusters of at most 11 hexes cannot typically stand in.
 
 [SOURCE chat, 2026-12-26, Q46] A cluster of 12 hexes or more is too large: "large clusters: 12+ is I guess too large". [INFERRED Q46] The largest a board may have is therefore 11.
 
@@ -104,7 +116,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED Q17] What Andrei said at 19:40 about drawing the hexes "pretty flat, almost as bricks overlayed by half their length" was about hexes with points up, and is not carried over to flat sides up.
 
-[INFERRED Q13, Q17] Every other column sits half a hex lower, starting with the second. With 10 across, starting with the first would only give the mirror image, so nothing depends on it. It would become a question again (Q41) if `board_width` became odd.
+[INFERRED Q13, Q17] Every other column sits half a hex lower, starting with the second. With an even number across, starting with the first would only give the mirror image, so nothing depends on it. It would become a question again (Q41) if `board_width` became odd.
 
 ---
 
@@ -164,6 +176,10 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED chat, 2026-12-26] A tool is available when it clears the hex's rock and has not been used this turn. The next available player is the first one with such a tool, going round in turn order from the player whose turn it is. So a player cannot choose whom they pay.
 
+[SOURCE chat, 2026-12-26, Q51] Until their turn ends, a player can start it over: "let's make a 'start over' button that would let one redo the whole turn; otherwise actions are final".
+
+[INFERRED Q40, Q51] Everything the player did in the turn is undone, and the game is as it was when the turn began. A dig that collects the last nugget ends the game, and the turn with it, so that turn cannot be started over.
+
 ---
 
 ## 5. Gold Nuggets
@@ -182,7 +198,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 ## 6. The Market
 
-[SOURCE ¶5] There are always `market_size` tools available to purchase.
+[SOURCE ¶5] There are always `market_size` tools available to purchase. [INFERRED Q51] The spots of tools bought in the turn being played are the exception: they are empty until it ends.
 
 [SOURCE ¶5] A tool's price starts at 10 coins and drops by 1 each turn.
 
@@ -191,6 +207,10 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 [INFERRED ¶5] A tool is therefore never sold at 0; the lowest price anyone pays is 1.
 
 [SOURCE ¶5] A player can purchase a tool on their turn for its current price. Its spot on the market is then substituted for a different random tool at 10.
+
+[SOURCE chat, 2026-12-26, Q51] The tool that takes the place of one just bought is not shown until the next turn: "Don't reveal the new tool on the market until the next turn".
+
+[INFERRED Q51] Until then its spot is empty, and nothing can be bought from it. So no more than the `market_size` tools on the market when a turn begins can be bought in it.
 
 [INFERRED ¶5] A player with fewer coins than the price cannot buy the tool.
 
@@ -261,8 +281,8 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 
 | Parameter | Value | Source |
 |---|---|---|
-| `board_width` | 10 | ¶1, Q13, Q17 |
-| `board_height` | 10, and 10 more for each player: 30, 40, 50, 60 and 70 for 2 to 6 players | ¶1, Q50 |
+| `board_width` | 20 | ¶1, Q60 |
+| `board_height` | 5, and 5 more for each player: 15, 20, 25, 30 and 35 for 2 to 6 players | ¶1, Q60 |
 | Turns a game should last, all players together | about 25 with 2 players, up to about 40 with 6 | Q49 |
 | Columns that sit half a hex lower | every other one; which makes no difference while `board_width` is even | Q17, Q41 |
 | `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
@@ -281,7 +301,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Average distance between gold nuggets | about 2 to 4 hexes | Q15 |
 | Smallest distance between two gold nuggets | 3 hexes, so that no dig collects two | Q27 |
 | Rows from the top with no gold nuggets | 2 | Q45 |
-| Width a rock cluster typically blocks | a quarter to half of the board's width | Q15 |
+| Width a rock cluster typically blocks | 3 to 5 columns, which is a quarter to half of a board 10 across | Q15, Q60 |
 | Hexes in the largest rock cluster | 11 | Q46 |
 
 The numbers of §11, carried over from AdventureGame (Q16) except the last. None of them has a name from Andrei.
@@ -301,7 +321,7 @@ The numbers of §11, carried over from AdventureGame (Q16) except the last. None
 | Length of a username | 3 to 20 letters, digits or underscores | Q16; AG Q48 |
 | Shortest password | 8 characters | Q16; AG Q48 |
 | Days a login lasts | 30 | Q16; AG Q48 |
-| Excavator pictures to choose from | not a number yet | Q30, Q43 |
+| Excavator pictures to choose from | 8 | Q30, Q43 |
 
 ---
 
@@ -373,13 +393,21 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG §6.1, AG Q48] [INFERRED Q30: the excavator picture for its figure] The picture is chosen with the name and can be changed until the start. One that someone else in the game holds cannot be taken.
 
-[OPEN Q43] How many excavator pictures there are, who draws them, and what happens when two seats want the same one. AdventureGame's answer to the last (AG Q49) counts on a picture always being free, with six figures for at most five seats.
+[SOURCE chat, 2026-12-26, Q43] There are eight pictures, so that one is always free: one excavator in eight colours, each with a marking of its own, drawn by Claude as first drafts for Andrei to judge. A picture that someone holds is greyed out for the others.
+
+[SOURCE chat, 2026-12-26, Q43; AG Q49] A person who wants a picture that a computer holds gets it, and the computer takes a free one. Of two people who ask to join with the same picture, the first to be accepted gets it, and the other picks again.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] A declined player is told and may ask again. Anyone can withdraw a request or leave before the start. The game master can cancel a game before it starts, which takes it off the list.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q49, AG Q56] When two people's actions cross, the one that reaches the server first counts and the others are told. Andrei there: "What conflict resolution happens by default doesn't matter as long as such races are properly detected and resolved and the players are notified and allowed to act on it."
 
 [SOURCE chat, 2026-12-25, Q35] Each player's starting tools are set on this screen too (§3).
+
+[SOURCE chat, 2026-12-26, Q53] No starting tool is chosen when the screen opens, and the game can start only once every seat has its two.
+
+[INFERRED Q16] The screen opens with 2 players, the fewest. A seat with no name typed is "Player 1", "Player 2" and so on, by its place.
+
+[INFERRED Q16] The next New game opens with the seats as they were last set: the names, the pictures and the "Shuffle seats" switch. The board is a new one, and no tools are chosen, since those were chosen for another board.
 
 ### 11.3 Accounts and the game list
 
@@ -471,6 +499,12 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] It needs no account.
 
+[SOURCE chat, 2026-12-26, Q57] There is no screen between two players' turns, since nothing is hidden (Q34). A notice names the next player.
+
+[SOURCE chat, 2026-12-26, Q59] One game is kept in each browser, and New game asks before it replaces one.
+
+[SOURCE chat, 2026-12-26, Q59] The market's tools are drawn from a seed made afresh for every game, so a board's seed fixes the board and not the market.
+
 ### 11.7 Computer players
 
 [SOURCE chat, 2026-12-25, Q16; AG §9] The computer player is implemented via MCTS (Monte Carlo tree search): it tries out moves by playing many games in its head.
@@ -507,7 +541,7 @@ Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug
 
 | In AdventureGame | Why it does not carry over | Here |
 |---|---|---|
-| Each player picks one of six figures, their piece on the map and their picture on screen, and no two players share one. Rules settle who gets a figure two players want. | Digdug has no pieces on the board (§3, Q3) and no such art. | Answered (Q30): an excavator picture each. How many, who draws them and clashes are [OPEN Q43]. |
+| Each player picks one of six figures, their piece on the map and their picture on screen, and no two players share one. Rules settle who gets a figure two players want. | Digdug has no pieces on the board (§3, Q3) and no such art. | Answered (Q30, Q43): an excavator picture each, of eight, and AdventureGame's rules for clashes (§11.2). |
 | The game master's "move on" plays the move the player had planned, or a rest if none. | Digdug has no planned move and no rest. | Answered (Q31): the computer makes the move. Details are [OPEN Q44]. |
 | Online, a player may plan their next move while others play; it is kept on the server and played in one click on their turn. | A Digdug turn is several digs and purchases, and the board and market change with every turn before it. | Answered (Q32): no planning out of turn. |
 | The computer's search weighs the 10 closest sites or a rest, imagines games in which each player heads for one of their closest sites, and scores them by the lead in gold. | All three are built on that game's map and stats. | [OPEN Q33] |
@@ -515,6 +549,32 @@ Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug
 | Later seats start with more stamina. | A rule of that game. Every Digdug player starts alike (§3, ¶4), and nothing else is decided. | Not a question. Andrei can say if later seats should get something. |
 | Games of 4 and 5 players get a larger map. | A rule of that game's map. Digdug's board has its own aims (Q13). | Not a question yet: whether one depth suits every number of players is asked when depths are measured. |
 | The Track button, the map following a walk, rings and edge markers for figures, fight notices, and the layout of player cards. | Screens of that game. | Not copied. |
+
+### 11.10 The play screen
+
+Andrei's answers of 2026-12-26 at 14:11 UTC on the first game screens, quoted in full in [section K of the register](./docs/OPEN_QUESTIONS.md#k-the-details-of-the-first-game-screens).
+
+[SOURCE chat, 2026-12-26, Q56] Everything on the play screen scrolls: "I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space". [INFERRED Q56] So nothing stays in place at the top or the bottom of the screen while the board moves.
+
+[SOURCE chat, 2026-12-28, Q60] The board can be scrolled and zoomed. [INFERRED Q60] One finger scrolls it in every direction, and what is above and below it scrolls up and down with it but not sideways. Two fingers zoom it, out to where its whole width is on the screen, and in to twice the size it opens at. It opens on its middle with 10 hexes across the screen of a phone, the size Andrei found right for tapping (Q13).
+
+[SOURCE chat, 2026-12-28, Q61] The tools the player on turn can still use are close to the board and easy to see: "When one plays their turn, they need to first of all see the remaining tools they can use. Can we put them closer to the board and more visible?". [INFERRED Q61] They are the player's own tools not used yet this turn, each as a large hex with its name, in a band of the player's colour right above the board and again right below it. A tool leaves the band once it is used. The band scrolls with everything else (Q56). The other players' tools, which cost a coin, are on their cards.
+
+[SOURCE chat, 2026-12-27, Q51] A tap on a hex that can be dug digs it at once: "The dig button is not needed if one can always restart their turn". [INFERRED Q51] A tap on any other hex does nothing.
+
+[INFERRED Q51] Buying works the same way: a tap on a market tool buys it. When the excavator is full, the player's own tools are shown first, and a tap on one of them gets rid of it and buys the other (§6). A market tool the player cannot pay for is grey.
+
+[SOURCE chat, 2026-12-26, Q51] A "Start over" button takes back the whole turn (§4).
+
+[SOURCE chat, 2026-12-27, Q55] Every hex the player on turn can dig right now is always outlined, in one of two colours: "if we always outline hexrs one can dig, in two different colors, free and for one coin, that is enough". Nothing else on the screen says what a dig costs. [INFERRED Q55] White is free, and orange is for one coin.
+
+[SOURCE chat, 2026-12-26, Q55] Empty hexes are dark.
+
+[SOURCE chat, 2026-12-26, Q54] Ending a turn asks first only when nothing was done in it, since that is a pass. The question says so, and says when the pass would end the game.
+
+[SOURCE chat, 2026-12-26, Q52] The turn log opens from a button, the newest turn first. It has every dig, with whose tool and what was paid, every nugget, every purchase, every tool that came onto the market, every market tool that reached 0, and everyone's money after the turn. [INFERRED Q51] What was taken back by starting a turn over is not in it.
+
+[SOURCE chat, 2026-12-26, Q58] The end of the game shows a card with the winner or the shared win, why the game ended, everyone's money, and how many turns it took. The board and the turn log can still be read behind it.
 
 ---
 

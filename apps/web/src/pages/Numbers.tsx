@@ -1,6 +1,6 @@
 import { DEFAULT_CONFIG, GDD_ROWS, type GddRow, isNotDecided } from '@digdug/config';
 
-import { inWords } from './format.ts';
+import { inWords } from '../format.ts';
 
 const commit = import.meta.env.VITE_BUILD_COMMIT;
 const repository = import.meta.env.VITE_BUILD_REPOSITORY_URL;
@@ -14,6 +14,7 @@ const ADDED = [
   { part: 'boardgen', title: 'Added by the code: making boards' },
   { part: 'board_checks', title: 'Added by the code: measuring boards' },
   { part: 'board_page', title: 'Added by the code: what this page offers' },
+  { part: 'game_page', title: 'Added by the code: the pages of a game' },
   { part: 'standin', title: 'Added by the code: the stand-in players' },
   { part: 'game_report', title: 'Added by the code: measuring games' },
 ] as const;

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { clusterColumns, type Clusters, growClusters } from './clusters.ts';
 import { scatter } from './scatter.ts';
 
-const { cluster_width_share: SHARE, cluster_size_max } = GAME_CONFIG;
+const { cluster_columns, cluster_size_max } = GAME_CONFIG;
 const { cluster_spacing } = ENGINEERING_CONFIG.boardgen;
 const GRID: Grid = { width: 10, height: 24, lowerColumns: 'even' };
 const hexes = allHexes(GRID);
@@ -20,15 +20,17 @@ const grown = ['a', 'b', 'c', 'd', 'e'].map((seed): { rocks: HexId[]; clusters: 
 const span = (values: readonly number[]): number => Math.max(...values) - Math.min(...values) + 1;
 
 describe('clusterColumns', () => {
+  it('is a quarter to half of a board 10 across, and the same on a wider one (Q15, Q60)', () => {
+    expect(cluster_columns).toEqual({ min: Math.ceil(10 / 4), max: 10 / 2 });
+    for (const width of [10, GAME_CONFIG.board_width]) expect(clusterColumns(width, cluster_columns)).toEqual(cluster_columns);
+  });
+
   it.each([
-    [8, 2, 4],
-    [9, 3, 4],
-    [10, 3, 5],
-    [11, 3, 5],
-    [12, 3, 6],
+    [5, 3, 4],
+    [3, 2, 2],
     [2, 1, 1],
-  ])('takes a quarter to half of %i columns as %i to %i', (width, min, max) => {
-    expect(clusterColumns(width, SHARE)).toEqual({ min, max });
+  ])('leaves a way around on a board of %i columns', (width, min, max) => {
+    expect(clusterColumns(width, cluster_columns)).toEqual({ min, max });
   });
 });
 
@@ -53,8 +55,8 @@ describe('growClusters', () => {
     }
   });
 
-  it('never grows a cluster past half the columns, across or down', () => {
-    const { max } = clusterColumns(GRID.width, SHARE);
+  it('never grows a cluster past the most columns, across or down', () => {
+    const { max } = clusterColumns(GRID.width, cluster_columns);
     for (const { clusters } of grown) {
       for (const cluster of clusters.hexes) {
         expect(span(cluster.map((hex) => colOf(GRID, hex)))).toBeLessThanOrEqual(max);

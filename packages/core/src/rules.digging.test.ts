@@ -1,10 +1,14 @@
 import { GDD_RULES, type RockType } from '@digdug/config';
 import { describe, expect, it } from 'vitest';
 
+import type { Action } from './actions.ts';
+import { boardFromText } from './board.ts';
 import { exposedHexes, isExposed } from './exposure.ts';
 import { legalActions, toolForDig, whyIllegal } from './legal.ts';
-import type { GameState } from './state.ts';
-import { at, digAt, digs, END_TURN, gameOn, moneyOf, play } from './testing.ts';
+import { canStartOver } from './passing.ts';
+import { endedTurns, replay, type Step } from './replay.ts';
+import { createGame, type GameSetup, type GameState } from './state.ts';
+import { at, buy, digAt, digs, END_TURN, gameOn, moneyOf, play, RULES } from './testing.ts';
 
 /** GDD §4, statement by statement. */
 
@@ -267,5 +271,48 @@ describe(GDD_RULES.whoseToolIsNext, () => {
     const { state } = play(gameOn(BOARD, { tools }), digs(1, 1), digs(1, 2), digs(1, 3));
     expect(toolForDig(state, at(state, 1, 4))).toBeNull();
     expect(whyIllegal(state, digAt(state, 1, 4))).toBe('every tool for this rock was already used this turn');
+  });
+});
+
+describe(GDD_RULES.startOver, () => {
+  it('can be done once something was done in the turn, a dig or a purchase, and until it ends', () => {
+    const state = plenty();
+    expect(canStartOver(state)).toBe(false);
+    expect(canStartOver(play(state, digs(1, 1)).state)).toBe(true);
+    expect(canStartOver(play(gameOn(BOARD), buy(0)).state)).toBe(true);
+    expect(canStartOver(play(state, digs(1, 1), END_TURN).state)).toBe(false);
+  });
+
+  it('goes back to where the turn before ended, and no further', () => {
+    const steps = (...actions: Action[]) => actions.map((action) => ({ action }));
+    const [first, second] = [digAt(plenty(), 1, 1), digAt(plenty(), 2, 1)];
+    expect(endedTurns(steps(first, END_TURN, second, buy(0)))).toEqual(steps(first, END_TURN));
+    expect(endedTurns(steps(first, END_TURN))).toEqual(steps(first, END_TURN));
+    expect(endedTurns(steps(first, second))).toEqual([]);
+  });
+});
+
+describe(GDD_RULES.startOverUndoesAll, () => {
+  it('gives back the hexes, the coins, the tools and the market as they were when the turn began', () => {
+    const setup: GameSetup = {
+      rules: RULES,
+      board: boardFromText(BOARD),
+      tools: [['sand', 'clay'], ['sand', 'clay']],
+      market: ['ice', 'ice', 'ice', 'ice', 'ice'],
+    };
+    const start = createGame(setup);
+    const before: Step[] = [{ action: digAt(start, 1, 1), draws: [] }, { action: END_TURN, draws: [] }];
+    // Ben digs with his own tool and with Ann's, and buys one.
+    const turn: Step[] = [digAt(start, 4, 1), digAt(start, 5, 1), buy(0)].map((action) => ({ action, draws: [] }));
+    const began = replay(setup, before).state;
+    const played = replay(setup, [...before, ...turn]).state;
+    expect(moneyOf(played)).not.toEqual(moneyOf(began));
+    expect(replay(setup, endedTurns([...before, ...turn])).state).toEqual(began);
+  });
+
+  it('cannot be done once the last nugget has ended the game', () => {
+    const { state } = play(gameOn('sa    Au\n   sa    sa'), digs(2, 1));
+    expect(state.result?.reason).toBe('last nugget');
+    expect(canStartOver(state)).toBe(false);
   });
 });

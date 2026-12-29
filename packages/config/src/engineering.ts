@@ -27,11 +27,21 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     nugget_spacing_candidates: [3, 3.5],
     layer_spread_candidates: [0.06, 0.1, 0.16],
   },
+  game_page: {
+    name_max_characters: 20,
+    seed_max_characters: 40,
+    notice_seconds: 2,
+    // "10 across works well", which Andrei said of the board on a phone (Q13).
+    hexes_across: 10,
+    zoom_max: 2,
+    finger_rest_seconds: 0.5,
+    zoom_of_wheel: 0.002,
+  },
   standin: {
     run_digs_max: 4,
   },
   game_report: {
     games: 100,
-    depths: [30, 40, 50, 60, 70],
+    depths: [15, 20, 25, 30, 35],
   },
 };

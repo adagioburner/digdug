@@ -4,13 +4,12 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q45 to Q50 on 2026-12-26. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 3.** Q33, how the computer chooses its move; and Q43 and Q44, from the answers to Q30 and Q31. None stops the building. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
-| The first game screens (phase 3) | [Q43](#q43) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
 
@@ -165,6 +164,8 @@ GDD §7.
 Andrei, 2026-12-25 at 17:45 UTC: *"number of players: 2 to 6, board_width: so it fis comfortably into the screen of a phone, eith hexes still clickable, and depth enough to work for a 10-15 round game, tools_max: let's start with 3, and market size of 5. n_rock_types can start at 7. We will probably change all these numbers but we need to start with something"*.
 
 The board's width and height are given as aims, not numbers. The numbers have to come from measuring: a width from a phone mock-up, a depth from played-out games, both for Andrei to confirm.
+
+**The width, 2026-12-28: 20 across,** which replaces the next line: [Q60](#q60).
 
 **The width, 2026-12-26: 10 across,** in his [answers on seeing the board](#i-raised-by-building-the-board): "10 across works well, not flattened." The depth depends on the number of players: [Q50](#q50). The 10 to 15 rounds became a number of turns: [Q49](#q49).
 
@@ -571,7 +572,7 @@ GDD §2, from Q17. Every other row is set off by half a hex, "as bricks overlaye
 Two details the answers left open. Neither needs answering now: each goes on the details page that opens its phase.
 
 <a id="q43"></a>
-### Q43. How many excavator pictures are there, who draws them, and who gets one that two seats want?
+### Q43. ~~How many excavator pictures are there, who draws them, and who gets one that two seats want?~~ **Answered 2026-12-26: eight, drawn by Claude for Andrei to judge, and a picture someone holds is greyed out**
 
 GDD §11.2, from Q30. A game takes up to 6 players, so at least six pictures are needed.
 
@@ -580,6 +581,10 @@ GDD §11.2, from Q30. A game takes up to 6 players, so at least six pictures are
 - Clashes: AdventureGame's rules (its Q49) are that a person who wants a figure a computer holds gets it and the computer switches to a free one, and that of two people asking to join with the same figure, the first to be accepted gets it and the other picks again. The first rule counts on a figure always being free, which six figures for five seats guaranteed there. With six pictures and six seats it is not guaranteed here.
 
 Needed before the first game screens (phase 3).
+
+**Put to Andrei on 2026-12-26** with the details of [section K](#k-the-details-of-the-first-game-screens), as one question with a recommendation: eight pictures, so that one is always free even with six seats; drawn by Claude as first drafts for him to judge on the preview site, one machine in eight colours, each with a marking of its own; a picture someone holds greyed out for the others; and AdventureGame's rules for the two clashes, which only come up once there are computers and online games.
+
+**Answered:** as recommended ("43 yes"), in the [answers of 14:11](#k-the-details-of-the-first-game-screens). The drawings are first drafts, and Andrei has yet to see them.
 
 <a id="q44"></a>
 ### Q44. When the game master moves a player on, how long does the computer think, and from where does it carry on?
@@ -719,3 +724,160 @@ GDD §1, §2 and §9, from Q49. The depth that gives those turns depends on how 
 **Answered** at 13:07 UTC: B. At 13:08 he added: *"The idea of the game is that players share tools, so counting without sharing serves little purpose."* The stand-ins that never share are gone since, and the measurements with them.
 
 On a phone 360 wide a board for 2 is a little under two screens tall, and one for 6 about four.
+
+---
+
+## K. The details of the first game screens
+
+[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) §2: a phase that builds screens opens with a details page. This is phase 3's. Andrei wrote "let's start" on 2026-12-26 at 13:43 UTC, and these were put to him at 13:46 with [Q43](#q43), each with a recommendation. "Recommended" marks what Claude would build if asked to choose; it is not a decision. Where AdventureGame's screens answer the same point, the recommendation is theirs, since GDD §11 names them as the starting point.
+
+The detailed plan, [`plans/PHASE_3.md`](./plans/PHASE_3.md), is written to the recommendations and says what changes with another answer.
+
+Andrei answered them all in one message, 2026-12-26 at 14:11 UTC, quoted here in full and cited below as "the answers of 14:11":
+
+> 43 yes, 51 let's make a "start over" button that would let one redo the whole turn; otherwise actions are final. Don't reveal the new tool on the market until the next turn. 53 a, 56 I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space
+> the rest is fine as suggested
+
+<a id="q51"></a>
+### Q51. ~~Is a dig final the moment it is tapped?~~ **Changed 2026-12-27: a tap digs at once, with no Dig button (on 2026-12-26: a "Start over" button takes back the whole turn until it ends; otherwise actions are final, which stands)**
+
+GDD §4. Nothing in the rules has a dig taken back, and nothing says whether a tap is a dig.
+
+- A: It is final the moment a hex is tapped.
+- B: A tap shows whose tool digs the hex and what it costs, a Dig button does it, and then it is final. Recommended: a hex is 45 by 39 on a phone, and a slip of the thumb would otherwise cost a tool's use for the turn.
+- C: Digs can be taken back until the turn ends. A purchase could never be, because it shows the next market tool.
+
+Under B, buying asks the same way: tap a market tool, then Buy. AdventureGame has no undo, and asks before a commit that looks like a slip (its Q190, Q318).
+
+**Answered**, with something other than the three, in the answers of 14:11: *"let's make a "start over" button that would let one redo the whole turn; otherwise actions are final. Don't reveal the new tool on the market until the next turn."*
+
+The second sentence is what makes the first possible: a purchase no longer shows what comes next, so taking it back gives nothing away. What follows, each marked `[INFERRED]` in the GDD for Andrei to strike:
+
+- The spot of a tool just bought is empty until the turn ends (§6). So a turn has at most the five purchases that were on the market when it began. Before, a player could buy the tool that had just come in, and so on.
+- A turn that collected the last nugget has ended the game (Q40), so it cannot be started over (§4).
+- A tap on a hex still showed whose tool digs it and what that costs, with a Dig button, as recommended under B, since the answer did not say whether a tap should dig at once. Andrei struck this the next day:
+
+**Changed 2026-12-27.** Andrei at 16:33 UTC, on trying the first game screens: *"This UI is clearly too much. The dig button is not needed if one can always restart their turn. The UI to djow costs is not necessary either: if we always outline hexrs one can dig, in two different colors, free and for one coin, that is enough"*. So a tap digs, and the note with the cost and the button is gone (§11.10). What the second half says is under [Q55](#q55). What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
+
+- A tap on a hex that cannot be dug does nothing.
+- The Buy button is gone for the same reason: a tap on a market tool buys it. Only a full excavator still takes a second tap, on the tool that goes.
+
+<a id="q52"></a>
+### Q52. ~~What does the turn log say?~~ **Answered 2026-12-26: as recommended**
+
+GDD §11.4 has a turn log that shows every turn; nothing says what an entry holds.
+
+Recommended: it opens from a button and is closed to start with. Newest turn first. Each entry has every dig with whose tool and what was paid, every nugget, every purchase with the tool that came onto the market, a market tool that reached 0, and everyone's money after the turn, in the words of the written-out game Andrei read ([`golden/games/digdug-2-players.txt`](../golden/games/digdug-2-players.txt)) but without the hexes' places.
+
+**Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11. Since a tool that comes in place of one bought is now shown as the turn ends (Q51), the log has it there and not beside the purchase.
+
+<a id="q53"></a>
+### Q53. ~~What are a seat's starting tools when the New game screen opens?~~ **Answered 2026-12-26: nothing is chosen, and Start waits**
+
+GDD §3: each player chooses their two starting tools on the setup screen.
+
+- A: Nothing is chosen, and Start waits until every seat has its two. Recommended: the tools are each player's first choice in the game.
+- B: Each seat starts with tools for the two rocks there are most of at the top of that board, and can change them. Quicker to start, and it suggests the same two to everyone.
+
+**Answered:** A ("53 a"), in the answers of 14:11.
+
+<a id="q54"></a>
+### Q54. ~~Does End turn ask first?~~ **Answered 2026-12-26: only when nothing was done**
+
+GDD §7: a turn in which the player does nothing at all is a pass, and passes in a row end the game.
+
+Recommended: only when nothing was done, since that is a pass. The question says so, and says when the pass would end the game. AdventureGame asks before an End turn that looks like a slip (its Q318).
+
+**Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
+
+<a id="q55"></a>
+### Q55. ~~What does the board mark?~~ **Changed 2026-12-27: every hex that can be dug, always, in one colour if it is free and in another if it costs a coin; no row of costs (on 2026-12-26: as recommended)**
+
+The plan's play screen has "the board with the exposed hexes marked" and, for a hex, whose tool clears it and what that costs.
+
+Recommended: a row of the seven rocks says what a dig of each costs the player on turn right now: free with a tool of their own, 1 coin with someone else's, or not possible this turn. Empty hexes are dark, so the board itself shows what is exposed. Once a turn has a dig, the hexes it can go on to are outlined (the rule of one place, GDD §4). Tapping any hex says whose tool would dig it, or why it cannot be dug.
+
+As first put to Andrei, every hex that can be dug now was outlined. Counting them in games between stand-ins showed that to be a quarter of the board on average at the start of a turn and up to half, so the recommendation was changed at 13:53, in the message itself, with a line saying what had changed.
+
+**Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
+
+**Changed 2026-12-27**, in the words quoted under [Q51](#q51): *"The UI to djow costs is not necessary either: if we always outline hexrs one can dig, in two different colors, free and for one coin, that is enough"*. So the row of the seven rocks is gone, and the outlines are there from the start of a turn. Empty hexes stay dark. The colours are not Andrei's: white for free and orange for a coin, marked `[INFERRED]` in GDD §11.10. They show on all seven rocks, and one is much lighter than the other for those who see few colours.
+
+<a id="q56"></a>
+### Q56. ~~How is the play screen laid out on a phone?~~ **Answered 2026-12-26: everything scrolls, and nothing stays in place**
+
+Recommended: AdventureGame's layout on a phone (its Q58). Player cards with picture, name, coins and tools stand in one row that scrolls sideways and slides to the player on turn. The market and the buttons are a bar at the bottom. The board scrolls between them.
+
+**Answered**, not as recommended, in the answers of 14:11: *"I'd rather everything scroll, so the digging area is not reduced and escavators and the market are not crammed into very limited space"*. So the players and the market stand above the board at their full size and scroll away with it. The buttons that end a turn or start it over are both above the board and below it.
+
+<a id="q57"></a>
+### Q57. ~~What happens between two players' turns on one device?~~ **Answered 2026-12-26: a notice, and no hand-over screen**
+
+GDD §11.6: the device shows the controls to each participant in turn, with the current player's name and picture prominently displayed.
+
+Recommended: no hand-over screen, since nothing is hidden from anyone (Q34). A notice names the next player. AdventureGame has none either.
+
+**Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
+
+<a id="q58"></a>
+### Q58. ~~What does the end of the game show?~~ **Answered 2026-12-26: as recommended**
+
+GDD §7; the plan's "the winner or the shared win, and everyone's money".
+
+Recommended: a card with the winner or the shared win, why the game ended, everyone's money, and how many turns it took. The board and the turn log can still be read behind it.
+
+**Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
+
+<a id="q59"></a>
+### Q59. ~~What is kept on one device, and where do the market's tools come from there?~~ **Answered 2026-12-26: one game for each browser, and a market drawn afresh for every game**
+
+GDD §11.6: a game on one device is kept in that browser. GDD §11.4 says where the market's tools come from online, and nothing says it for one device.
+
+Recommended: one game is kept for each browser, as AdventureGame keeps one (its Q56, 66), and New game asks before replacing it. The market's tools are drawn from a seed made afresh for every game, as that game's dice are on one device, so a board's seed fixes the board and not the market.
+
+**Answered:** as recommended ("the rest is fine as suggested"), in the answers of 14:11.
+
+<a id="q60"></a>
+### Q60. ~~How wide is the wider board, and how deep?~~ **Answered 2026-12-28: 20 across, and half as deep as before**
+
+GDD §2 and §9. Andrei, 2026-12-28 at 03:39 UTC, on playing it: *"this works. However it's clear now that 10 is not enough width.  It leaves players very little choice as to what nugget to go after.  we will need a wider board, which means we need scrolling and zooming of the board"*. So the 10 across of [Q13](#q13) is gone. He named no size.
+
+How much choice there is was measured in 60 games between stand-ins at each size, at the start of every turn. "Near" is how many nuggets lie at most 3 digs from what is exposed. "Now" is how many of them the player could collect that same turn for less than a nugget pays, with the tools in everyone's excavators.
+
+| | | 2 players | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| 10 across, 30 to 70 deep, as it was | near | 3.9 | 4.1 | 4.3 | 4.3 | 4.7 |
+| | now | 1.6 | 1.8 | 2.1 | 2.2 | 2.6 |
+| | turns a game | 25 | 29 | 33 | 35 | 38 |
+| A: 20 across, 15 to 35 deep | near | 5.9 | 6.4 | 7.0 | 7.3 | 7.5 |
+| | now | 1.8 | 2.4 | 2.6 | 3.1 | 3.5 |
+| | turns a game | 24 | 28 | 32 | 34 | 37 |
+| B: 20 across, 30 to 70 deep | near | 7.2 | 7.8 | 8.2 | 8.6 | 8.9 |
+| | now | 3.3 | 4.4 | 5.1 | 5.4 | 6.0 |
+| | turns a game | 42 | 45 | 49 | 52 | 56 |
+| C: 16 across, 19 to 44 deep | near | 5.2 | 5.7 | 6.1 | 6.4 | 6.6 |
+| | now | 1.8 | 2.1 | 2.6 | 2.9 | 3.2 |
+| | turns a game | 25 | 28 | 33 | 34 | 38 |
+
+- A: 20 across and half as deep. Recommended: it keeps the 25 to 40 turns of [Q49](#q49).
+- B: 20 across and as deep as before. The most choice, since players own more tools by the end of a longer game, and games half as long again or more.
+- C: 16 across, 19 to 44 deep.
+
+**Answered** at 08:53 UTC: A, picked from the three as "20 across, half as deep as now". The depth is 5 hexes and 5 more for each player, in place of the 10 and 10 of [Q50](#q50).
+
+What else follows, marked `[INFERRED]` in the GDD for Andrei to strike:
+
+- A cluster of rock typically stands in 3 to 5 columns, as it did. He asked for a quarter to half of the width ([Q15](#q15)) when that was 10, and later for no more than 11 hexes ([Q46](#q46)). On a board 20 across the two cannot both hold.
+- How scrolling and zooming work (§11.10): one finger scrolls, two zoom, and a game opens with 10 hexes across the screen.
+
+<a id="q61"></a>
+### Q61. ~~Where does a player see the tools left for their turn?~~ **Answered 2026-12-28: large, right beside the board**
+
+GDD §11.10. This came from Andrei and not from a question here, 2026-12-28 at 14:52 UTC, on playing it: *"one last change here. Ehen one plays their turn, they need to first of all see the remaining tools they can use. Can we put them closer to the board and more visible?"*. Until then they were only on the player's card, small, above the buttons and the market.
+
+What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
+
+- The band has the player's own tools that are not used yet, and a used one leaves it. The other players' tools can be used too, for a coin each. They stay on their cards.
+- It is there twice, above the board and below it, as the buttons that end a turn are, so the next player sees their tools wherever the turn before was ended.
+- It scrolls away with the rest, since everything does ([Q56](#q56)).
+- To make room, the market moved up, and whose turn it is now shares a line with the buttons.

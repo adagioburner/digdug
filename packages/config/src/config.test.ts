@@ -30,10 +30,10 @@ describe('the config', () => {
     expect(new Set(Object.values(GAME_CONFIG.market_draw_weights)).size).toBe(1);
   });
 
-  it('has a depth for each number of players, 10 hexes and 10 more for each player (Q50)', () => {
+  it('has a depth for each number of players, 5 hexes and 5 more for each player (Q60)', () => {
     const { board_height, players } = GAME_CONFIG;
     const each = Array.from({ length: players.max - players.min + 1 }, (_, i) => players.min + i);
-    expect(board_height).toEqual(Object.fromEntries(each.map((n) => [n, 10 + 10 * n])));
+    expect(board_height).toEqual(Object.fromEntries(each.map((n) => [n, 5 + 5 * n])));
   });
 
   it('has no range upside down', () => {
@@ -64,7 +64,7 @@ describe('GDD_ROWS', () => {
 });
 
 describe('the numbers the code adds', () => {
-  const { boardgen, board_checks, board_page, standin, game_report } = ENGINEERING_CONFIG;
+  const { boardgen, board_checks, board_page, game_page, standin, game_report } = ENGINEERING_CONFIG;
 
   it('keeps every share between 0 and 1', () => {
     const shares = {
@@ -99,11 +99,19 @@ describe('the numbers the code adds', () => {
     expect(board_page.layer_spread_candidates).toContain(boardgen.layer_spread);
   });
 
-  it('counts games and digs in whole numbers above 0', () => {
-    for (const count of [standin.run_digs_max, game_report.games, ...game_report.depths]) {
+  it('counts games, digs and characters in whole numbers above 0', () => {
+    const { name_max_characters, seed_max_characters, hexes_across } = game_page;
+    for (const count of [standin.run_digs_max, game_report.games, ...game_report.depths, name_max_characters, seed_max_characters, hexes_across]) {
       expect(count).toBeGreaterThan(0);
       expect(Number.isInteger(count)).toBe(true);
     }
+  });
+
+  it('zooms in from the size a game opens at, and wheels it slowly', () => {
+    expect(game_page.zoom_max).toBeGreaterThan(1);
+    expect(game_page.finger_rest_seconds).toBeGreaterThan(0);
+    expect(game_page.zoom_of_wheel).toBeGreaterThan(0);
+    expect(game_page.zoom_of_wheel).toBeLessThan(0.01);
   });
 
   it("compares the game's own depths with each other (Q48)", () => {

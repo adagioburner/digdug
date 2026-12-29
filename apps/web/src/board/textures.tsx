@@ -107,6 +107,9 @@ export const TEXTURES: Readonly<Record<RockType, Texture>> = {
 /** What the rock around a nugget is drawn as: earth, dark enough that the gold stands out. */
 const EARTH = '#5a4029';
 
+/** An empty hex: the dark of a tunnel, darker than any rock. */
+export const EMPTY_FILL = '#120d09';
+
 /** How a hex is filled: with its rock's texture, or with earth under a nugget. */
 export function fillOf(cell: Cell): string {
   return cell === NUGGET ? EARTH : `url(#rock-${cell})`;

@@ -9,6 +9,7 @@ import {
   type HexId,
   hexCount,
   isNugget,
+  type MarketTool,
   neighbours,
   playerOnTurn,
   rowOf,
@@ -121,7 +122,7 @@ function toolsForEachRock(state: GameState): Map<RockType, Source[]> {
       if (!used) sources.get(rock)?.push({ cost: i === 0 ? 0 : rules.excavator_fee, from: 'excavator', owner, tool });
     }
   }
-  for (const [spot, { rock, price }] of market.entries()) sources.get(rock)?.push({ cost: price, from: 'market', spot });
+  for (const [spot, offer] of market.entries()) if (offer !== null) sources.get(offer.rock)?.push({ cost: offer.price, from: 'market', spot });
   for (const each of sources.values()) each.sort((a, b) => a.cost - b.cost);
   return sources;
 }
@@ -167,7 +168,7 @@ function towardsANugget(state: GameState): Action | null {
   const through = (rock: RockType): number => {
     if (tools.some((tool) => tool.rock === rock)) return 1;
     const spot = offers.get(rock) ?? null;
-    return spot === null ? Infinity : 1 + coin * (market[spot] as GameState['market'][number]).price;
+    return spot === null ? Infinity : 1 + coin * (market[spot] as MarketTool).price;
   };
   const effort = new Map(rules.rock_types.map((rock) => [rock, through(rock)]));
 
@@ -195,7 +196,7 @@ function towardsANugget(state: GameState): Action | null {
   if (tools.some((own) => own.rock === rock && !own.used)) return { type: 'dig', hex: start };
   const spot = offers.get(rock as RockType) ?? null;
   if (tools.some((own) => own.rock === rock) || spot === null) return null;
-  return (market[spot] as GameState['market'][number]).price <= money ? purchase(state, spot) : null;
+  return (market[spot] as MarketTool).price <= money ? purchase(state, spot) : null;
 }
 
 /** Buys the cheapest market tool for a rock it holds no tool for, if it can. */
@@ -203,9 +204,9 @@ function somethingItLacks(state: GameState): Action | null {
   const { market } = state;
   const { money, tools } = playerOnTurn(state);
   let best: number | null = null;
-  for (const [spot, { rock, price }] of market.entries()) {
-    if (price > money || tools.some((own) => own.rock === rock)) continue;
-    if (best === null || price < (market[best] as GameState['market'][number]).price) best = spot;
+  for (const [spot, offer] of market.entries()) {
+    if (offer === null || offer.price > money || tools.some((own) => own.rock === offer.rock)) continue;
+    if (best === null || offer.price < (market[best] as MarketTool).price) best = spot;
   }
   return best === null ? null : purchase(state, best);
 }
@@ -228,8 +229,8 @@ function purchase(state: GameState, spot: number, needed: readonly number[] = []
 function cheapestOffer({ market }: GameState, rock: RockType): number | null {
   let best: number | null = null;
   for (const [spot, offer] of market.entries()) {
-    if (offer.rock !== rock) continue;
-    if (best === null || offer.price < (market[best] as GameState['market'][number]).price) best = spot;
+    if (offer === null || offer.rock !== rock) continue;
+    if (best === null || offer.price < (market[best] as MarketTool).price) best = spot;
   }
   return best;
 }

@@ -11,10 +11,9 @@ export interface Clusters {
   readonly of: readonly (number | undefined)[];
 }
 
-/** The columns a cluster may stand in, in whole numbers: 3 to 5 for a quarter to half of 10. */
-export function clusterColumns(width: number, share: Range): Range {
-  const min = Math.max(1, Math.ceil(share.min * width));
-  return { min, max: Math.max(min, Math.floor(share.max * width)) };
+/** The columns a cluster may stand in, and always one fewer than the board has: it can then be dug around (Q15). */
+export function clusterColumns(width: number, { min, max }: Range): Range {
+  return { min: Math.min(min, width - 1), max: Math.min(max, width - 1) };
 }
 
 interface Growing {
@@ -26,9 +25,9 @@ interface Growing {
 }
 
 /**
- * Splits every rock hex into clusters that each stand in a quarter to half of
- * the board's columns (GDD §2, Q15), or fewer where there was no room, and
- * have no more hexes than a cluster may (Q46).
+ * Splits every rock hex into clusters that each stand in as many columns as a
+ * cluster typically does (GDD §2, Q15, Q60), or fewer where there was no room,
+ * and have no more hexes than a cluster may (Q46).
  *
  * Starting hexes are scattered `spacing` apart, and the clusters then grow all
  * at once: every hex beside a cluster is a candidate for it, once for each side
@@ -40,11 +39,11 @@ interface Growing {
 export function growClusters(
   grid: Grid,
   rocks: readonly HexId[],
-  { cluster_width_share, cluster_size_max }: Pick<GameConfig, 'cluster_width_share' | 'cluster_size_max'>,
+  { cluster_columns, cluster_size_max }: Pick<GameConfig, 'cluster_columns' | 'cluster_size_max'>,
   spacing: number,
   rng: Rng,
 ): Clusters {
-  const { min, max } = clusterColumns(grid.width, cluster_width_share);
+  const { min, max } = clusterColumns(grid.width, cluster_columns);
   const clusters: Growing[] = [];
   const of: (number | undefined)[] = Array.from({ length: grid.width * grid.height });
   const isRock = new Set(rocks);

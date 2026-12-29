@@ -6,8 +6,8 @@ import { ROCK_TYPES } from './vocabulary.ts';
  * Andrei expects to change (Q13); change them in the GDD first, then here.
  */
 export const GAME_CONFIG: GameConfig = {
-  board_width: 10,
-  board_height: { 2: 30, 3: 40, 4: 50, 5: 60, 6: 70 },
+  board_width: 20,
+  board_height: { 2: 15, 3: 20, 4: 25, 5: 30, 6: 35 },
   turns: { min: 25, max: 40 },
   lower_columns: 'even',
   n_rock_types: 7,
@@ -27,6 +27,6 @@ export const GAME_CONFIG: GameConfig = {
   nugget_distance_average: { min: 2, max: 4 },
   nugget_distance_min: 3,
   nugget_free_rows: 2,
-  cluster_width_share: { min: 0.25, max: 0.5 },
+  cluster_columns: { min: 3, max: 5 },
   cluster_size_max: 11,
 };

@@ -22,15 +22,15 @@ export const GDD_ROWS: readonly GddRow[] = [
   {
     part: 'game',
     parameter: '`board_width`',
-    value: '10',
-    source: '¶1, Q13, Q17',
+    value: '20',
+    source: '¶1, Q60',
     keys: ['board_width'],
   },
   {
     part: 'game',
     parameter: '`board_height`',
-    value: '10, and 10 more for each player: 30, 40, 50, 60 and 70 for 2 to 6 players',
-    source: '¶1, Q50',
+    value: '5, and 5 more for each player: 15, 20, 25, 30 and 35 for 2 to 6 players',
+    source: '¶1, Q60',
     keys: ['board_height'],
   },
   {
@@ -132,9 +132,9 @@ export const GDD_ROWS: readonly GddRow[] = [
   {
     part: 'game',
     parameter: 'Width a rock cluster typically blocks',
-    value: "a quarter to half of the board's width",
-    source: 'Q15',
-    keys: ['cluster_width_share'],
+    value: '3 to 5 columns, which is a quarter to half of a board 10 across',
+    source: 'Q15, Q60',
+    keys: ['cluster_columns'],
   },
   {
     part: 'game',
@@ -231,7 +231,7 @@ export const GDD_ROWS: readonly GddRow[] = [
   {
     part: 'play',
     parameter: 'Excavator pictures to choose from',
-    value: 'not a number yet',
+    value: '8',
     source: 'Q30, Q43',
     keys: ['excavator_pictures'],
   },

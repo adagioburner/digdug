@@ -8,9 +8,13 @@
     "jsx": "react-jsx"
   },
   "include": [
+    // What the build passes in, for the pages that show it.
+    "./apps/web/src/env.d.ts",
     "./packages/*/src/**/*.test.ts",
     "./apps/*/src/**/*.test.ts",
     "./apps/*/src/**/*.test.tsx",
+    "./apps/web/e2e/**/*.ts",
+    "./apps/web/playwright.config.ts",
     "./apps/web/vite.config.ts",
     "./vitest.config.ts"
   ]

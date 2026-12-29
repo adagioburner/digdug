@@ -19,7 +19,7 @@ export type HeightByPlayers = Readonly<Record<number, number>>;
 export interface GameConfig {
   /** Columns of the board (GDD §2). */
   readonly board_width: number;
-  /** Hexes in each column of the board, for each number of players (GDD §2, Q50). */
+  /** Hexes in each column of the board, for each number of players (GDD §2, Q60). */
   readonly board_height: HeightByPlayers;
   /** The turns a game should last, all players together: about `min` with the fewest players, about `max` with the most (Q49). */
   readonly turns: Range;
@@ -58,8 +58,8 @@ export interface GameConfig {
   readonly nugget_distance_min: number;
   /** Rows from the top with no nugget in them (Q45). */
   readonly nugget_free_rows: number;
-  /** An aim for the board generator: the share of the width a cluster blocks. */
-  readonly cluster_width_share: Range;
+  /** An aim for the board generator: how many columns a cluster typically stands in, and so blocks (Q15). */
+  readonly cluster_columns: Range;
   /** Hexes in the largest cluster a board may have (Q46). */
   readonly cluster_size_max: number;
 }
@@ -93,7 +93,7 @@ export interface PlayConfig {
   /** Days a login lasts. */
   readonly login_days: number;
   /** Excavator pictures to choose from. */
-  readonly excavator_pictures: Setting<number>;
+  readonly excavator_pictures: number;
 }
 
 /** The board generator's knobs. */
@@ -147,6 +147,24 @@ export interface GameReport {
   readonly depths: readonly number[];
 }
 
+/** The pages a game is set up and played on. */
+export interface GamePage {
+  /** Characters in the longest name, so that a player's card keeps its width. */
+  readonly name_max_characters: number;
+  /** Characters in the longest seed. */
+  readonly seed_max_characters: number;
+  /** Seconds the notice of whose turn it is stays over the board. */
+  readonly notice_seconds: number;
+  /** Hexes across the screen of a phone when a game opens. */
+  readonly hexes_across: number;
+  /** How many times larger than that the board can be zoomed. */
+  readonly zoom_max: number;
+  /** Seconds after which a finger that has neither come down nor moved is at rest, and takes no part in a zoom. */
+  readonly finger_rest_seconds: number;
+  /** How fast a wheel or a trackpad zooms: the natural logarithm of the zoom for each pixel it scrolls. */
+  readonly zoom_of_wheel: number;
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
  * that what Andrei decided and what the code added cannot be confused.
@@ -155,6 +173,7 @@ export interface EngineeringConfig {
   readonly boardgen: BoardgenKnobs;
   readonly board_checks: BoardChecks;
   readonly board_page: BoardPage;
+  readonly game_page: GamePage;
   readonly standin: StandInKnobs;
   readonly game_report: GameReport;
 }

@@ -59,6 +59,10 @@ export const GDD_RULES = {
     `[SOURCE chat, 2026-12-26] A player does not choose the tool for a dig: "we don't need to give them a choice as to what tool to use. They use theirs if it's available, and the next available player's otherwise".`,
   whoseToolIsNext:
     `[INFERRED chat, 2026-12-26] A tool is available when it clears the hex's rock and has not been used this turn. The next available player is the first one with such a tool, going round in turn order from the player whose turn it is. So a player cannot choose whom they pay.`,
+  startOver:
+    `[SOURCE chat, 2026-12-26, Q51] Until their turn ends, a player can start it over: "let's make a 'start over' button that would let one redo the whole turn; otherwise actions are final".`,
+  startOverUndoesAll:
+    '[INFERRED Q40, Q51] Everything the player did in the turn is undone, and the game is as it was when the turn began. A dig that collects the last nugget ends the game, and the turn with it, so that turn cannot be started over.',
 
   // GDD §5. Gold Nuggets
   collectBesideAClearedHex:
@@ -74,7 +78,7 @@ export const GDD_RULES = {
 
   // GDD §6. The Market
   marketSize:
-    '[SOURCE ¶5] There are always `market_size` tools available to purchase.',
+    '[SOURCE ¶5] There are always `market_size` tools available to purchase. [INFERRED Q51] The spots of tools bought in the turn being played are the exception: they are empty until it ends.',
   priceStartsAndDrops:
     "[SOURCE ¶5] A tool's price starts at 10 coins and drops by 1 each turn.",
   replacedAtZero:
@@ -83,6 +87,10 @@ export const GDD_RULES = {
     '[INFERRED ¶5] A tool is therefore never sold at 0; the lowest price anyone pays is 1.',
   purchase:
     '[SOURCE ¶5] A player can purchase a tool on their turn for its current price. Its spot on the market is then substituted for a different random tool at 10.',
+  newcomerShownNextTurn:
+    `[SOURCE chat, 2026-12-26, Q51] The tool that takes the place of one just bought is not shown until the next turn: "Don't reveal the new tool on the market until the next turn".`,
+  emptyUntilThen:
+    '[INFERRED Q51] Until then its spot is empty, and nothing can be bought from it. So no more than the `market_size` tools on the market when a turn begins can be bought in it.',
   purchaseNeedsTheCoins:
     '[INFERRED ¶5] A player with fewer coins than the price cannot buy the tool.',
   fullExcavator:

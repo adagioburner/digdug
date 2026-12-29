@@ -4,7 +4,7 @@ import { cellAt, hexCount, hexId, nuggets } from '@digdug/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { configOf, START } from '../settings.ts';
+import { configOf, START } from '../pages/settings.ts';
 import { BoardView } from './BoardView.tsx';
 import { fillOf, TextureDefinitions, TEXTURES } from './textures.tsx';
 
@@ -27,6 +27,13 @@ describe('BoardView', () => {
 
   it('puts a lump of gold on every nugget and nowhere else', () => {
     expect(drawn.match(/<use href="#nugget"/g)).toHaveLength(nuggets(BOARD).length);
+  });
+
+  it('outlines what can be dug, by what it costs', () => {
+    expect(drawn).not.toContain('class="digs"');
+    const digging = renderToStaticMarkup(<BoardView board={BOARD} digs={new Map([[0, 0], [1, 1], [2, 0]])} />);
+    const rings = (which: string): number => new RegExp(`class="${which}" d="([^"]*)"`).exec(digging)?.[1]?.match(/Z/g)?.length ?? 0;
+    expect([rings('halo'), rings('free'), rings('paid')]).toEqual([3, 2, 1]);
   });
 
   it('outlines what was tapped', () => {

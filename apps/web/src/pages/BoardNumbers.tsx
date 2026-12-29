@@ -1,42 +1,9 @@
 import { type BoardReport, generateBatch, measureBoard, reportOnBatch, totals } from '@digdug/boardgen';
 import { type Config, DEFAULT_CONFIG, ROCK_TYPES, type RockType } from '@digdug/config';
-import { type Board, type Cell, NUGGET } from '@digdug/core';
+import type { Board } from '@digdug/core';
 import { useState } from 'react';
 
-import { CORNER, hexPoints, middleOf } from './geometry.ts';
-import { fillOf, Nugget } from './textures.tsx';
-
-const ONE_HEX: Board = { width: 1, height: 1, lowerColumns: 'even', cells: [NUGGET] };
-
-/** One hex of a rock, or of gold, to go beside its name. */
-function Swatch({ cell }: { readonly cell: Cell }) {
-  // The board leaves room for lowered columns; one hex on its own has none.
-  const height = Math.sqrt(3) * CORNER;
-  return (
-    <svg className="swatch" viewBox={`0 0 ${2 * CORNER} ${height}`} width={CORNER * 1.8} aria-hidden="true">
-      <polygon points={hexPoints(ONE_HEX, 0)} fill={fillOf(cell)} />
-      {cell === NUGGET && <Nugget {...middleOf(ONE_HEX, 0)} />}
-    </svg>
-  );
-}
-
-/** Which texture is which, from the top of the board down. */
-export function BoardKey() {
-  return (
-    <section>
-      <h2>What is what</h2>
-      <p className="note">The rocks in their order, from the top of the board down.</p>
-      <ul className="key">
-        {[...ROCK_TYPES, NUGGET].map((cell) => (
-          <li key={cell}>
-            <Swatch cell={cell as Cell} />
-            {cell === NUGGET ? `gold ${NUGGET}` : cell}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+import { Swatch } from '../board/Swatch.tsx';
 
 const percent = (share: number): string => `${Math.round(100 * share)}%`;
 const QUARTERS = [0, 1, 2, 3];
@@ -51,6 +18,7 @@ export function BoardNumbers({ board, players, config }: OnePage & { readonly bo
   const measure = measureBoard(board);
   const { hexes, nuggets, rockHexes, nearestAverage, rockInTypicalClusters } = totals([measure], config.game);
   const sizes = measure.clusters.map((cluster) => cluster.hexes.length);
+  const { cluster_columns: typical } = config.game;
 
   /** Each quarter of the rows, with its rock counted up. */
   const quarters = QUARTERS.map((quarter) => {
@@ -75,7 +43,7 @@ export function BoardNumbers({ board, players, config }: OnePage & { readonly bo
         )}
         <li>
           {sizes.length} clusters of rock, the largest of <strong>{Math.max(...sizes)} hexes</strong>.{' '}
-          {percent(rockInTypicalClusters / rockHexes)} of the rock is in clusters that stand in a quarter to half of the
+          {percent(rockInTypicalClusters / rockHexes)} of the rock is in clusters that stand in {typical.min} to {typical.max}{' '}
           columns.
         </li>
       </ul>
