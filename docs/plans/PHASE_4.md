@@ -77,7 +77,7 @@ An imagined game is played **4 rounds** ahead (this turn, and after it 4 turns o
 
 ### 3c. How an imagined game is scored
 
-- A game that **ended** within those rounds counts 1 if the computer won it, ½ for each winner of a shared win, and 0 if it lost.
+- A game that **ended** within those rounds counts 1 if the computer won it, its share of 1 for a shared win (½ with two winners, ⅓ with three), and 0 if it lost. As first put to Andrei, a shared win was ½ however many shared it. That was changed the same day, before he had answered: §3g says why.
 - A game that was **cut short** counts by AdventureGame's formula, `(lead / (|lead| + 1) + 1) / 2`, where the lead is the computer's money less the richest other player's. Level is ½, one coin ahead is ¾, and five coins ahead is 11/12.
 
 **Why this.** The formula is Andrei's from AdventureGame, and the lead in money is exactly what wins this game. Scoring a finished game by the same formula was tried first, and it makes a computer that is one coin behind happy to end the game there: a narrow loss scores ¼, and fighting on risks ⅛. Counting a finished game as won or lost removes that. A trailing computer keeps the game going, and a leading one ends it when it can.
@@ -142,11 +142,11 @@ In all but the first two rows, an imagined player with nothing to collect went o
 
 Three things in it are worth saying in words.
 
-- **Thinking helps up to a few thousand imagined games a turn, and not beyond.** A computer that sees 200 a turn loses to one that sees 2,000. A quarter of a second on this machine is already some 3,000 with 2 players, and four times as many change nothing that 40 games can show. So on a desktop the thinking time is mostly how long a person waits. With 6 players an imagined game takes five times as long and a phone is several times slower, so there the 10 seconds may be what it needs. The harness measures what a second is worth in this phase.
+- **Thinking helps up to a few thousand imagined games a turn, and not beyond.** A computer that sees 200 a turn loses to one that sees 2,000. Between a quarter of a second and a whole one, 40 games showed no difference. A second on this machine is some 1,600 imagined games on the first turn with 2 players and 230 with 6, and many more later, as the board empties. So on a desktop with 2 players the thinking time is mostly how long a person waits. With 6 players, and on a phone, which is several times slower, the 10 seconds may be what it needs.
 - **Games between computers with 4 and 6 players are short:** 20 and 23 turns, against Andrei's aim of about 25 up to about 40 (Q49), which was set from the stand-ins' games. With 2 players they took 20 to 23. The computers take more nuggets a turn, by using everyone's tools.
 - **The first seat wins more often with 4 and 6 players,** and the last seats hardly at all. With turns this few, the first seat often gets one turn more than the last. With 2 players it won 60% to 72% in the other rows, but 53% with the proposal as written, so there it is open.
 
-The last two are numbers on balance, which item 5 of §1 brings to Andrei once the real harness has measured them on many more games. They are said here because they showed up. Nothing in the proposal is bent to hide them.
+The last two are numbers on balance, which item 5 of §1 brings to Andrei. They are from the prototype and a few dozen games each. §3g has them from the real harness and 200 games each, with starting tools the computers chose, and it is §3g that counts.
 
 ### 3f. What the proposal does not settle
 
@@ -230,7 +230,7 @@ Until he rules, the four numbers are not in `play`. A branch that needs them bef
 | `setup/local.ts` | A seat gains `computer: boolean` and `thinkingSeconds`, kept when the seat is switched back and forth. `stillChoosing` leaves computer seats out (§3d). The seats remembered for the next New game carry both. |
 | `setup/SetupScreen.tsx` | Human and Computer at the top of every seat card. For a computer, the "Thinking time" box, and the line of §3d where a person's tool buttons are. |
 | `setup/start.ts` | What Start gives is no longer a whole game: the seats in their order, each with its thinking time or nothing, and the tools of the people. `choosing.ts` (new) makes it whole: the computer seats choose one after another, in slices, and then the game is made and kept. A reload during it comes back to the New game screen with its seats as they were. |
-| `game/source.ts`, `game/hotseat.ts` | `localSeats` is the seats people play. The source gains `thinking()`: who is thinking and for how long, or nobody. |
+| `game/source.ts`, `game/hotseat.ts` | `localSeats` is the seats people play. A seat's info gains its thinking time. The plan had the source say who is thinking. The screen needs no such word: a computer thinks from the start of its turn until something is done in it. |
 | `game/computer.ts` (new) | The driver. When the seat on turn is a computer's and nothing is running: start thinking, step it in slices between frames, then play the turn's actions through `act`, the pause of Q63 apart, then look again. It takes its clock, its "between frames" and its timer as arguments, so its test runs without a browser. `stop()` ends it when the game is left. |
 | `game/kept.ts` | Decision 8. |
 | `play/PlayScreen.tsx` | With a seat on turn that the page does not play: the turn bar reads "<name> is thinking…" over the bar, or "<name>’s turn" while its move plays out, with no buttons; no outlines and no taps on the board or the market. The bar fills by a CSS animation as long as the thinking time, as the notice already fades, so the screen is not drawn again for every slice. |
@@ -314,4 +314,4 @@ One more scripted game through the built page: a person against a computer with 
 | The computer is tuned to beat itself and the stand-ins, and plays oddly against a person | Andrei plays it on the preview before the merge. The harness prints any game turn by turn, with what the computer weighed, so that an odd move can be looked at. |
 | With 6 players an imagined game takes 2 ms, so a 1 second computer sees a few hundred | Measured in §3e. The rule degrades to "the cheapest nugget that pays", which is the floor the imagined players themselves play at. |
 | With five computers the wait before the first turn is every thinking time once (§3d) | It is said on the proposal as its cost. The bar names who is choosing, so the wait is not a blank screen. If it is too long in play, B of §3d or a shorter time for this one choice is a ruling away. |
-| The tree grows large at 60 seconds | A place in the tree is a few numbers. 60 seconds are at most a few hundred thousand places, tens of megabytes at worst. Measured before the pull request, and capped only if it has to be. |
+| The tree grows large at 60 seconds | Measured: 60 seconds on the first turn are 26,000 places in the tree and 5 MB with 2 players, and 13,000 places with 6. It needs no cap. |
