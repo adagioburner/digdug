@@ -12,8 +12,12 @@ export interface LocalSeat {
   readonly name: string;
   /** One each: no two seats hold the same (Q30). */
   readonly picture: PictureId;
-  /** One for each starting tool, null while it is not chosen (Q35, Q53). */
+  /** One for each starting tool, null while it is not chosen (Q35, Q53). A computer chooses its own as the game starts. */
   readonly tools: readonly (RockType | null)[];
+  /** Whether the computer plays it. Switching it back and forth changes nothing else of the seat (GDD §11.7). */
+  readonly computer: boolean;
+  /** Seconds it thinks for a move if the computer plays it, as typed. */
+  readonly thinking: string;
 }
 
 /** A game on this device before it starts. */
@@ -30,10 +34,11 @@ export interface LocalSetup {
 export interface SetupLimits {
   readonly players: Range;
   readonly starting_tools: number;
+  readonly thinking_seconds: Range & { readonly start: number };
 }
 
-export function limitsOf({ game }: Config): SetupLimits {
-  return { players: game.players, starting_tools: game.starting_tools };
+export function limitsOf({ game, play }: Config): SetupLimits {
+  return { players: game.players, starting_tools: game.starting_tools, thinking_seconds: play.computer_thinking_seconds };
 }
 
 /** A new game: the fewest seats, or those of the last game, with no tool chosen. */
@@ -45,12 +50,19 @@ export function newLocalSetup(limits: SetupLimits, seed: string, last: LastSeats
 }
 
 /** As many seats as asked for, within the limits. New ones come last, and the last ones go first. */
-export function withCount(setup: LocalSetup, count: number, { players, starting_tools }: SetupLimits): LocalSetup {
+export function withCount(setup: LocalSetup, count: number, { players, starting_tools, thinking_seconds }: SetupLimits): LocalSetup {
   const wanted = Math.min(players.max, Math.max(players.min, count));
   const seats = setup.seats.slice(0, wanted);
   let { nextId } = setup;
   while (seats.length < wanted) {
-    seats.push({ id: nextId++, name: '', picture: freePicture(seats), tools: new Array<null>(starting_tools).fill(null) });
+    seats.push({
+      id: nextId++,
+      name: '',
+      picture: freePicture(seats),
+      tools: new Array<null>(starting_tools).fill(null),
+      computer: false,
+      thinking: String(thinking_seconds.start),
+    });
   }
   return { ...setup, seats, nextId };
 }
@@ -82,6 +94,14 @@ export function withTool(setup: LocalSetup, id: number, place: number, rock: Roc
   return seat === undefined ? setup : withSeat(setup, id, { tools: seat.tools.map((tool, i) => (i === place ? rock : tool)) });
 }
 
+export function withComputer(setup: LocalSetup, id: number, computer: boolean): LocalSetup {
+  return withSeat(setup, id, { computer });
+}
+
+export function withThinking(setup: LocalSetup, id: number, thinking: string): LocalSetup {
+  return withSeat(setup, id, { thinking });
+}
+
 function withSeat(setup: LocalSetup, id: number, changes: Partial<LocalSeat>): LocalSetup {
   return { ...setup, seats: setup.seats.map((seat) => (seat.id === id ? { ...seat, ...changes } : seat)) };
 }
@@ -92,9 +112,20 @@ export function nameInSetup({ seats }: LocalSetup, id: number): string {
   return seats[place]?.name.trim() || `Player ${place + 1}`;
 }
 
-/** The seats that still have a tool to choose. The game can start once there are none (Q53). */
+/** The people who still have a tool to choose. The game can start once there are none (Q53). */
 export function stillChoosing({ seats }: LocalSetup): LocalSeat[] {
-  return seats.filter(({ tools }) => tools.includes(null));
+  return seats.filter(({ computer, tools }) => !computer && tools.includes(null));
+}
+
+/** The seconds typed for a seat, or null if they are not a whole number within the limits. */
+export function thinkingSeconds({ thinking }: LocalSeat, { thinking_seconds: { min, max } }: SetupLimits): number | null {
+  const seconds = /^\d+$/.test(thinking) ? Number(thinking) : NaN;
+  return seconds >= min && seconds <= max ? seconds : null;
+}
+
+/** The computers with no thinking time they can keep to. The game can start once there are none. */
+export function withoutThinkingTime({ seats }: LocalSetup, limits: SetupLimits): LocalSeat[] {
+  return seats.filter((seat) => seat.computer && thinkingSeconds(seat, limits) === null);
 }
 
 /** The seats in turn order: as set, or drawn at random with "Shuffle seats" on (GDD §11.1). */
@@ -111,13 +142,16 @@ export function startingOrder({ seats, shuffleSeats }: LocalSetup, draw: Draw): 
 /** What the next New game opens with: the seats as they were set for this one, not as they were drawn. */
 export interface LastSeats {
   readonly shuffleSeats: boolean;
-  readonly seats: readonly Pick<LocalSeat, 'name' | 'picture'>[];
+  readonly seats: readonly RememberedSeat[];
 }
+
+/** Whether a computer plays it was not kept before there were computers: such a seat is a person's. */
+type RememberedSeat = Pick<LocalSeat, 'name' | 'picture'> & Partial<Pick<LocalSeat, 'computer' | 'thinking'>>;
 
 const KEY = 'digdug.seats.1';
 
 export function keepSeats(store: Store, { shuffleSeats, seats }: LocalSetup): void {
-  const last: LastSeats = { shuffleSeats, seats: seats.map(({ name, picture }) => ({ name, picture })) };
+  const last: LastSeats = { shuffleSeats, seats: seats.map(({ name, picture, computer, thinking }) => ({ name, picture, computer, thinking })) };
   attempt(() => store.setItem(KEY, JSON.stringify(last)));
 }
 

@@ -178,6 +178,14 @@ export interface GamePage {
   readonly zoom_of_wheel: number;
 }
 
+/** The computer players of a page. How long each thinks is `play.computer_thinking_seconds`. */
+export interface ComputerPage {
+  /** Milliseconds a computer thinks at a time, between two drawings of the page. */
+  readonly slice_ms: number;
+  /** Seconds between two steps of its turn as it plays out. */
+  readonly step_seconds: number;
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
  * that what Andrei decided and what the code added cannot be confused.
@@ -187,6 +195,7 @@ export interface EngineeringConfig {
   readonly board_checks: BoardChecks;
   readonly board_page: BoardPage;
   readonly game_page: GamePage;
+  readonly computer_page: ComputerPage;
   readonly standin: StandInKnobs;
   readonly game_report: GameReport;
   readonly computer_report: ComputerReport;

@@ -37,6 +37,12 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     finger_rest_seconds: 0.5,
     zoom_of_wheel: 0.002,
   },
+  computer_page: {
+    // A frame of a screen that draws 60 a second is under 17 ms, and drawing it takes some of them.
+    slice_ms: 12,
+    // As proposed for Q63, which Andrei has not ruled on yet.
+    step_seconds: 0.5,
+  },
   standin: {
     run_digs_max: 4,
   },

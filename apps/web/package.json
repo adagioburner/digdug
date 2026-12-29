@@ -10,6 +10,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@digdug/ai": "workspace:*",
     "@digdug/boardgen": "workspace:*",
     "@digdug/config": "workspace:*",
     "@digdug/core": "workspace:*",

@@ -3,8 +3,9 @@ import { DEFAULT_CONFIG, ROCK_TYPES } from '@digdug/config';
 import { rulesOf } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
-import { hotseatGame } from '../game/hotseat.ts';
-import { limitsOf, type LocalSetup, newLocalSetup, withCount, withName, withTool } from './local.ts';
+import { hotseatGame, type HotseatStart } from '../game/hotseat.ts';
+import { finished } from './choosing.ts';
+import { limitsOf, type LocalSetup, newLocalSetup, withComputer, withCount, withName, withThinking, withTool } from './local.ts';
 import { startOf } from './start.ts';
 
 const LIMITS = limitsOf(DEFAULT_CONFIG);
@@ -38,7 +39,7 @@ describe('startOf', () => {
       const set = setup.seats.find((each) => each.name === name);
       expect(set).toMatchObject({ picture, tools: start.tools[seat] });
     }
-    expect(hotseatGame(start).view().state.players.map(({ tools }) => tools.map(({ rock }) => rock))).toEqual(start.tools);
+    expect(hotseatGame(finished(start) as HotseatStart).view().state.players.map(({ tools }) => tools.map(({ rock }) => rock))).toEqual(start.tools);
   });
 
   it('draws the market afresh, whatever the board (Q59)', () => {
@@ -49,6 +50,14 @@ describe('startOf', () => {
   it('waits until every seat has its tools (Q53)', () => {
     const setup = ready(3);
     const missing = { ...setup, seats: setup.seats.map((seat, i) => (i === 2 ? { ...seat, tools: ['sand' as const, null] } : seat)) };
-    expect(() => startOf(missing, DEFAULT_CONFIG, () => 0)).toThrow('every seat chooses its tools');
+    expect(() => startOf(missing, DEFAULT_CONFIG, () => 0)).toThrow('everyone chooses their tools');
+  });
+
+  it('gives a computer its thinking time and no tools, whatever was chosen for the seat before', () => {
+    const setup = withThinking(withComputer(ready(3), 2, true), 2, '4');
+    const { seats, tools } = startOf(setup, DEFAULT_CONFIG, () => 0);
+    expect(seats.map(({ thinkingSeconds }) => thinkingSeconds)).toEqual([undefined, 4, undefined]);
+    expect(tools).toEqual([setup.seats[0]?.tools, null, setup.seats[2]?.tools]);
+    expect(() => startOf(withThinking(setup, 2, '61'), DEFAULT_CONFIG, () => 0)).toThrow('thinking time');
   });
 });

@@ -64,7 +64,7 @@ describe('GDD_ROWS', () => {
 });
 
 describe('the numbers the code adds', () => {
-  const { boardgen, board_checks, board_page, game_page, standin, game_report, computer_report } = ENGINEERING_CONFIG;
+  const { boardgen, board_checks, board_page, game_page, computer_page, standin, game_report, computer_report } = ENGINEERING_CONFIG;
 
   it('keeps every share between 0 and 1', () => {
     const shares = {
@@ -113,6 +113,12 @@ describe('the numbers the code adds', () => {
     expect(game_page.finger_rest_seconds).toBeGreaterThan(0);
     expect(game_page.zoom_of_wheel).toBeGreaterThan(0);
     expect(game_page.zoom_of_wheel).toBeLessThan(0.01);
+  });
+
+  it('lets the page draw between two slices of thought, and its reader see one step before the next', () => {
+    expect(computer_page.slice_ms).toBeGreaterThan(0);
+    expect(computer_page.slice_ms).toBeLessThan(1000 / 60);
+    expect(computer_page.step_seconds).toBeGreaterThanOrEqual(0);
   });
 
   it("compares the game's own depths with each other (Q48)", () => {
