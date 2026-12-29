@@ -362,12 +362,12 @@ main.play[data-page-zoomed] {
   flex: none;
 }
 
-/* The tools left for the turn: what a player looks for first, so nothing but the board is as large. */
+/* Every tool left for the turn: what a player looks for first, so nothing but the board is as large as their own. */
 .tools-left {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  min-height: 80px;
+  gap: 6px 8px;
   padding: 6px 8px;
   border: 2px solid var(--livery);
   border-radius: 0.75rem;
@@ -375,31 +375,85 @@ main.play[data-page-zoomed] {
 }
 
 .tools-left ul {
-  display: flex;
-  flex: 1;
-  gap: 4px;
-  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* As tall with no tool left as with some: the board must not move in the middle of a turn. */
+.tools-left .own {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  margin: 0;
+  font-weight: 600;
 }
 
 /* A full excavator still fits a small phone: the tools shrink together. */
 .tools-left .tool {
   flex: 0 1 56px;
   padding: 0;
-  font-weight: 600;
 }
 
-.tools-left .swatch {
+.tools-left .tool .swatch {
   width: 100%;
   max-width: 48px;
   height: auto;
 }
 
-.tools-left p {
+.tools-left .price,
+.tools-left .others {
+  grid-column: 1 / -1;
+}
+
+.tools-left .price {
   margin: 0;
-  font-weight: 600;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, var(--livery) 60%, var(--raised));
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+/* The others two by two, and one alone over the whole width. */
+.tools-left .others {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+}
+
+.tools-left .others > li {
+  --place: 28px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  /* A hex is 0.87 times as tall as it is wide. An excavator with no tool left is as tall as the rest. */
+  min-height: calc(0.87 * var(--place));
+}
+
+.tools-left .others > :only-child {
+  --place: 36px;
+  grid-column: 1 / -1;
+}
+
+/* A place for each tool an excavator can hold, so that none changes its size as others are used. */
+.tools-left .others ul {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(var(--places), minmax(0, var(--place)));
+  gap: 3px;
+}
+
+.tools-left .others .swatch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* As a market tool is that they cannot pay for. */
+.tools-left .cannot-pay ul {
+  opacity: 0.45;
 }
 
 .market {

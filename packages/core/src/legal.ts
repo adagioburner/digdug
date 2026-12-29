@@ -54,6 +54,16 @@ function whyNoDig(state: GameState, { hex }: Dig): Refusal | null {
   return playerOnTurn(state).money < picked.fee ? 'too few coins for the fee' : null;
 }
 
+/** The players in the order a dig looks for a tool: the one on turn, then the others round in turn order (GDD §4). */
+function ownersInOrder({ players, onTurn }: GameState): Seat[] {
+  return players.map((_, i) => (onTurn + i) % players.length);
+}
+
+/** What the player on turn pays for a dig with a tool of this owner's: nothing with their own (GDD §4). */
+function feeTo({ onTurn, rules }: GameState, owner: Seat): number {
+  return owner === onTurn ? 0 : rules.excavator_fee;
+}
+
 /** A tool in someone's excavator, and what the player on turn pays its owner to dig with it. */
 export interface PickedTool {
   readonly owner: Seat;
@@ -68,14 +78,38 @@ export interface PickedTool {
  * turn order who has one. An excavator has no place (Q3) and no owner can refuse
  * (Q21), so nothing else counts. Null when there is none, or no rock there.
  */
-export function toolForDig({ board, players, onTurn, rules }: GameState, hex: HexId): PickedTool | null {
-  const rock = board.cells[hex] as RockType | undefined;
-  for (let i = 0; i < players.length; i++) {
-    const owner: Seat = (onTurn + i) % players.length;
-    const tool = (players[owner] as Player).tools.findIndex((each) => each.rock === rock && !each.used);
-    if (tool >= 0) return { owner, tool, fee: owner === onTurn ? 0 : rules.excavator_fee };
+export function toolForDig(state: GameState, hex: HexId): PickedTool | null {
+  const rock = state.board.cells[hex] as RockType | undefined;
+  for (const owner of ownersInOrder(state)) {
+    const tool = (state.players[owner] as Player).tools.findIndex((each) => each.rock === rock && !each.used);
+    if (tool >= 0) return { owner, tool, fee: feeTo(state, owner) };
   }
   return null;
+}
+
+/** One player's tools as the player on turn finds them for a dig. */
+export interface ToolsAtHand {
+  readonly owner: Seat;
+  /** What each dig with one of them costs the player on turn. */
+  readonly fee: number;
+  /** Whether the player on turn has the coins for that. */
+  readonly canPay: boolean;
+  /** Those that have not dug this turn, each with its place in the owner's excavator. */
+  readonly tools: readonly { readonly place: number; readonly rock: RockType }[];
+}
+
+/**
+ * Every tool that can still dig this turn, by owner, in the order `toolForDig`
+ * looks through them: the first one for a rock is the one a dig of it takes. An
+ * owner with none left is there too, with no tools.
+ */
+export function toolsAtHand(state: GameState): ToolsAtHand[] {
+  const { money } = playerOnTurn(state);
+  return ownersInOrder(state).map((owner) => {
+    const fee = feeTo(state, owner);
+    const tools = (state.players[owner] as Player).tools.flatMap(({ rock, used }, place) => (used ? [] : [{ place, rock }]));
+    return { owner, fee, canPay: money >= fee, tools };
+  });
 }
 
 /** GDD §6. */

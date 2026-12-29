@@ -10,7 +10,7 @@ export * from './board.ts';
 export * from './state.ts';
 export * from './exposure.ts';
 export * from './actions.ts';
-export { legalActions, type PickedTool, playerOnTurn, type Refusal, toolForDig, whyIllegal } from './legal.ts';
+export { legalActions, type PickedTool, playerOnTurn, type Refusal, toolForDig, type ToolsAtHand, toolsAtHand, whyIllegal } from './legal.ts';
 export { canStartOver, endingIsAPass, passEndsTheGame } from './passing.ts';
 export { applyAction, drawsNeeded, IllegalAction, type Outcome } from './apply.ts';
 export { drawTools, marketStream } from './market.ts';

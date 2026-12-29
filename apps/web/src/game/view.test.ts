@@ -1,4 +1,4 @@
-import { legalActions } from '@digdug/core';
+import { diggableHexes, type HexId, legalActions, toolsAtHand } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
 import { gameFrom, gameOnBoard, playAtRandom } from './testing.ts';
@@ -44,6 +44,28 @@ describe('digsNow', () => {
     expect([...digsNow(game.view().state)]).toEqual([[1, 1], [5, 1]]);
     game.act({ type: 'endTurn' });
     expect(digsNow(game.view().state).size).toBeGreaterThan(2);
+  });
+});
+
+describe('the outlines on the board and the tools beside it', () => {
+  it('say the same: a hex costs what the first tool there for its rock does, if that can be paid', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 24; i++) {
+      playAtRandom(gameFrom(`beside-${i}`, 2 + (i % 5)), `play-${i}`, {
+        actions: 120,
+        look: (state) => {
+          if (state.result !== null) return;
+          const beside = toolsAtHand(state);
+          const costs = diggableHexes(state).flatMap((hex): [HexId, number][] => {
+            const first = beside.find(({ tools }) => tools.some(({ rock }) => rock === state.board.cells[hex]));
+            seen.add(first === undefined ? 'no tool' : !first.canPay ? 'too few coins' : first.fee > 0 ? 'paid' : 'free');
+            return first?.canPay ? [[hex, first.fee]] : [];
+          });
+          expect([...digsNow(state)]).toEqual(costs);
+        },
+      });
+    }
+    expect([...seen].sort()).toEqual(['free', 'no tool', 'paid', 'too few coins']);
   });
 });
 
