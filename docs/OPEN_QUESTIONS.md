@@ -4,13 +4,12 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28; Q62 on 2026-12-29, with Q11 changed by it. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 3.** Q62, how the market changes so that players do not get blocked, Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
-| Now: it is in the way of playing | [Q62](#q62) |
 | Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
 
@@ -135,7 +134,7 @@ GDD §6.
 **Answered:** A ("10a").
 
 <a id="q11"></a>
-### Q11. ~~Can there be two tools for the same rock?~~ **Answered 2026-12-25: yes, on one excavator and on the market**
+### Q11. ~~Can there be two tools for the same rock?~~ **Answered 2026-12-25: yes, on one excavator and on the market. Changed 2026-12-29: no longer on the market (Q62)**
 
 GDD §3 and §6.
 
@@ -143,6 +142,8 @@ GDD §3 and §6.
 - On the market at the same time: yes or no?
 
 **Answered:** "11 yes", read as yes to both parts. Follow-up: [Q24](#q24).
+
+**Changed 2026-12-29** for the market, by the answer to [Q62](#q62): it never has two tools for the same rock. An excavator may still hold two.
 
 <a id="q12"></a>
 ### Q12. ~~What if nuggets are left but nobody digs?~~ **Answered 2026-12-25: the game ends when everyone passes in a row, and the most money wins**
@@ -888,7 +889,7 @@ What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
 ## L. Raised by playing it: the market
 
 <a id="q62"></a>
-### Q62. How does the market change, so that players do not end up blocked?
+### Q62. ~~How does the market change, so that players do not end up blocked?~~ **Answered 2026-12-29: it never has two tools for the same rock, to see how that feels**
 
 GDD §6 and §9. Andrei, 2026-12-29 at 01:56 UTC, on his trial games: *"WE need to do something about the market though: the prices start too high, or drop too slowly, but in my trial games I would end up blocked with no way to dig farther, and no tools on the market that would help"*.
 
@@ -931,4 +932,12 @@ Turns a game with 3, 4, 5 and 6 players: 28.6, 31.7, 34.2 and 37.6 as it is; 27.
 
 Recommended: A. It takes away nearly all blocked games and leaves prices and the length of games as they are, so prices can be judged on their own once it has been played.
 
-A is built, to be tried on the preview site of its pull request while the question is open. It is one value of the config, `market_rocks_differ`. C and D need it too, with one more number changed. A game that was begun before it, and is kept in a browser, goes on with the market it had.
+**Answered** at 02:25 UTC: A, to try. *"with "no two alike on the market" the luck is already gone almost entirely since we have 5 out of 7 tools available. But let us try it and see how it feels"*. So it may change again once he has played it, and how much luck the market should have is part of that.
+
+If it turns out to have too little luck, a smaller market with no two alike has more. Measured as above, 4 spots give 7% of games with a blocked turn and 25.0 turns a game, and 3 spots give 20% and 26.7. It is not proposed yet.
+
+What follows from it:
+
+- A tool that comes onto the market is drawn from the rocks that no tool staying there is for, each equally likely, which is how [Q39](#q39) is read now. It is marked `[INFERRED]` in the GDD for Andrei to strike.
+- The rock of a tool that was just sold, or that just reached 0, may come back at once, as [Q24](#q24) has it.
+- A game that was begun before the change, and is kept in a browser, goes on with the market it had.

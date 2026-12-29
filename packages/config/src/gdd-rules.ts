@@ -110,7 +110,7 @@ export const GDD_RULES = {
   discardIsForNothing:
     '[SOURCE chat, 2026-12-25, Q10] A tool a player gets rid of is gone, for nothing.',
   marketNeverHasTwoAlike:
-    '[OPEN Q62] The market never has two tools for the same rock at the same time. This is what Claude recommends, and Andrei has not chosen yet. It would replace "yes" for the market in Q11, of 2026-12-25.',
+    '[SOURCE chat, 2026-12-29, Q62] The market never has two tools for the same rock at the same time. Andrei took it to try: "let us try it and see how it feels". This replaces his "yes" for the market in Q11, of 2026-12-25.',
   allStartAtTen:
     '[SOURCE chat, 2026-12-25, Q23] All market tools start the game at 10.',
   replacementMayBeTheSame:

@@ -60,8 +60,8 @@ export const GDD_ROWS: readonly GddRow[] = [
   {
     part: 'game',
     parameter: 'Market tools for the same rock at the same time',
-    value: 'never',
-    source: 'proposed, [OPEN Q62]',
+    value: 'never, to try',
+    source: 'Q62, replacing Q11 for the market',
     keys: ['market_rocks_differ'],
   },
   { part: 'game', parameter: 'Players in a game', value: '2 to 6', source: 'Q13', keys: ['players'] },

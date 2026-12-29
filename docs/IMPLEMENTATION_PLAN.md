@@ -223,6 +223,7 @@ Where it differs from the detailed plan, or adds to it:
 - **A tap digs, and the outlines say what it costs** ([Q51](./OPEN_QUESTIONS.md#q51), [Q55](./OPEN_QUESTIONS.md#q55)). The plan had a Dig button, a line about the tapped hex and a row of what each rock costs. They were built, and Andrei found them too much on 2026-12-27. Now a tap digs or buys at once, and every hex that can be dug is outlined, in white if it is free and in orange if it costs a coin.
 - **The board is wider, and scrolls and zooms** ([Q60](./OPEN_QUESTIONS.md#q60)), which Andrei asked for on 2026-12-28 on playing it. It is 20 across and half as deep, so it has as many hexes as before, and games between stand-ins last 24.5 turns with 2 players, up to 36.9 with 6. One finger scrolls the whole screen both ways, and two zoom the board. Tests on the built pages do both with fingers, and with a finger that is no longer there.
 - **The tools left for the turn stand beside the board** ([Q61](./OPEN_QUESTIONS.md#q61)), large and in the player's colour, which Andrei asked for on 2026-12-28 on playing it. The plan had them only on the player's card.
+- **The market never has two tools for the same rock** ([Q62](./OPEN_QUESTIONS.md#q62)), since 2026-12-29. Andrei's trial games came to a point where no tool there was would help. The game report now counts how often games between stand-ins do: 26% of those for 2 players before the change, and 5% since. They last about as long as before.
 - **What is kept is the start and the actions,** without the first market: the market's seed gives it.
 - **The scripted game also starts a turn over,** and tries the questions before a pass and before New game.
 - **The browser of the Test check is fetched on every run,** and not cached.
@@ -308,7 +309,7 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
-**How the market changes, so that players do not end up blocked** ([Q62](./OPEN_QUESTIONS.md#q62)). He raised it on 2026-12-29 from his trial games. It is measured, with four changes to choose from.
+**How the market feels, now that it never has two tools for the same rock** ([Q62](./OPEN_QUESTIONS.md#q62)). Andrei took it on 2026-12-29 to try, and wondered whether it leaves the market too little luck.
 
 **What Andrei makes of the first playable game,** on a phone: the eight excavators, which are first drafts (Q43), how long a real game lasts, and anything in the way of playing it. And whether the changed boards look right, the redrawn textures included.
 
