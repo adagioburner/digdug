@@ -233,7 +233,7 @@ Where it differs from the detailed plan, or adds to it:
 
 ## Phase 4: computer players
 
-It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search weighs on a turn, how it plays out the games it imagines, how it scores them, and who chooses a computer seat's starting tools. Andrei rules on it before it is built.
+It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search weighs on a turn, how it plays out the games it imagines, how it scores them, and who chooses a computer seat's starting tools. Andrei rules on it before it is built. The proposal was put to him on 2026-12-29, with one question on the screens, [Q63](./OPEN_QUESTIONS.md#q63). It is §3 of the phase's detailed plan, [`plans/PHASE_4.md`](./plans/PHASE_4.md), with everything that was measured for it.
 
 1. **The search** in `ai`: MCTS with the standard defaults, thinking for a number of seconds (GDD §11.7). The three parts Q33 settles are separate named pieces, so one can be changed without touching the others.
 2. **Computer seats on the setup screen:** Human and Computer on every seat, and a thinking time of 1 to 60 seconds for each computer (GDD §11.2, §11.7).
