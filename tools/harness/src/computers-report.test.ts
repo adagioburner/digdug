@@ -18,7 +18,7 @@ function batchOf(change: Partial<Batch>): Batch {
 
 describe('games between computers', () => {
   it.each([2, 3, 4, 5, 6])('end, with %i players, and every action in them is legal', { timeout: TIMEOUT }, (players) => {
-    const tally: Tally = { turns: 0, imagined: 0 };
+    const tally: Tally = { imagined: [] };
     const seat = computer(PROPOSED, time, 'ends', DEFAULT_CONFIG, tally);
     const { setup, steps, end } = playGame('ends', new Array(players).fill(seat), DEFAULT_CONFIG);
     let state = createGame(setup);
@@ -29,7 +29,7 @@ describe('games between computers', () => {
     expect(state).toEqual(end);
     expect(end.result?.winners.length).toBeGreaterThan(0);
     // Each turn was thought out once, for as many games as it was given.
-    expect(tally).toEqual({ turns: end.turn.number, imagined: end.turn.number * time.imagined });
+    expect(tally.imagined).toEqual(new Array(end.turn.number).fill(time.imagined));
   });
 
   it('are won by the computer against the stand-ins, far more often than not', { timeout: TIMEOUT }, async () => {
@@ -62,7 +62,7 @@ describe('a batch', () => {
     const batch = batchOf({ names: ['computer', 'standins'] });
     const report = formatComputersReport(batch, jobsOf(batch).map((job) => playJob(batch, job, DEFAULT_CONFIG)), DEFAULT_CONFIG);
     expect(report).toContain('4 games with 2 players on seeds game-1 to game-2, every board from every seating.');
-    expect(report).toContain('It came to 40 imagined games a turn, on average.');
+    expect(report).toContain('On average it came to 40 imagined games on the first turn, and 40 a turn over the whole game.');
     expect(report).toContain(`Node ${process.versions.node}`);
     expect(report).toMatch(/Games won by each seat, .*: \d+%, \d+%\./);
     expect(report).toMatch(/computer, in one seat against 1 of standins, won \d+% of the games/);

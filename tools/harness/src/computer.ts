@@ -13,9 +13,8 @@ export type ThinkingTime = { readonly seconds: number } | { readonly imagined: n
 
 /** What the computers of a game thought about. */
 export interface Tally {
-  /** How many turns were thought out, and how many games were imagined for them. */
-  turns: number;
-  imagined: number;
+  /** How many games were imagined for each turn that was thought out, the first turn first. */
+  readonly imagined: number[];
   /** Asked for what was weighed on each turn, by its number. */
   readonly onTurn?: (turn: number, root: Place) => void;
 }
@@ -31,8 +30,7 @@ export function computer(version: Version, time: ThinkingTime, seed: Seed, confi
     play: (state) => {
       const rng = computerDice(seed, 'turn', state.turn.number);
       const thinking = thinkFor(time, (clock) => startThinking(state, version, { ...clock, rng, exploration }));
-      tally.turns++;
-      tally.imagined += thinking.imagined();
+      tally.imagined.push(thinking.imagined());
       tally.onTurn?.(state.turn.number, thinking.root);
       return thinking.turn();
     },

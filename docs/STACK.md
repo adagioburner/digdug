@@ -57,7 +57,7 @@ There is no build step for the packages: Vite and Vitest read the TypeScript as 
 ## The tests
 
 - `pnpm test` runs all of them once but the one below. Each sits beside the code it covers, as `*.test.ts`.
-- `pnpm run test:e2e` builds the pages and plays a whole game on them by taps, at the size of a small phone (`apps/web/e2e/`). It takes about a minute. The browser has to be there: `pnpm --filter @digdug/web exec playwright install chromium` fetches it. The Test check runs it last.
+- `pnpm run test:e2e` builds the pages and plays whole games on them by taps, at the size of a small phone (`apps/web/e2e/`): between two people, between a person and a computer, and between two computers. It takes about two minutes. The browser has to be there: `pnpm --filter @digdug/web exec playwright install chromium` fetches it. The Test check runs it last.
 - Reference files are in [`golden/`](../golden/README.md), which says when updating one is legitimate.
 - Tests that read the repository's own files, and those that play whole games between stand-ins, are in `tools/harness`. Only `tools/` may use Node.
 

@@ -14,7 +14,7 @@ import { playGame, type SeatPlayer } from './play-game.ts';
  */
 export function computerGameToText(seed: Seed, players: number, time: ThinkingTime, config: Config): string {
   const roots = new Map<number, Place>();
-  const tally: Tally = { turns: 0, imagined: 0, onTurn: (turn, root) => roots.set(turn, root) };
+  const tally: Tally = { imagined: [], onTurn: (turn, root) => roots.set(turn, root) };
   const seat: SeatPlayer = computer(PROPOSED, time, seed, config, tally);
   const game = playGame(seed, new Array<SeatPlayer>(players).fill(seat), config);
   const { board } = game.setup;

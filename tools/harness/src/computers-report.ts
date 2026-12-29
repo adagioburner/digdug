@@ -37,7 +37,7 @@ export function jobsOf({ boards, players, names }: Batch): Job[] {
 
 export function playJob({ players, time, names }: Batch, job: Job, config: Config): JobResult {
   const seed = gameSeed(job.board);
-  const tally: Tally = { turns: 0, imagined: 0 };
+  const tally: Tally = { imagined: [] };
   const [first, others = first] = names;
   const seats = Array.from({ length: players }, (_, seat) => playerNamed(seat === job.seat ? first : others, time, seed, config, tally));
   return { job, game: summary(playGame(seed, seats, config)), tally };
@@ -79,13 +79,15 @@ export function formatComputersReport(batch: Batch, results: readonly JobResult[
   const { players, time, names, boards } = batch;
   const m = measure(players, config, results.map(({ game }) => game));
   const games = results.length;
-  const imagined = sum(results.map(({ tally }) => tally.imagined)) / Math.max(1, sum(results.map(({ tally }) => tally.turns)));
+  // Imagined games get shorter as the board empties, so the average says little of the turns with most to think about.
+  const onFirst = average(results.flatMap(({ tally }) => tally.imagined.slice(0, 1)));
+  const onAll = average(results.flatMap(({ tally }) => tally.imagined));
   const { turns } = config.game;
   const thinking = 'seconds' in time ? `${count(time.seconds, 'second')} a turn` : `${count(time.imagined, 'imagined game')} a turn`;
   const [cpu] = cpus();
   return [
     `${count(games, 'game')} with ${players} players on ${seeds(boards)}${names.length > 1 ? ', every board from every seating' : ''}.`,
-    `Thinking time: ${thinking}. It came to ${Math.round(imagined)} imagined games a turn, on average.`,
+    `Thinking time: ${thinking}. On average it came to ${Math.round(onFirst)} imagined games on the first turn, and ${Math.round(onAll)} a turn over the whole game.`,
     `The machine: ${cpu?.model.trim() ?? 'unknown'}, ${count(cpus().length, 'core')}, Node ${process.versions.node}.`,
     '',
     table(
