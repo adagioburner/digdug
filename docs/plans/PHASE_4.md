@@ -77,7 +77,7 @@ An imagined game is played **4 rounds** ahead (this turn, and after it 4 turns o
 
 ### 3c. How an imagined game is scored
 
-- A game that **ended** within those rounds counts 1 if the computer won it, its share of 1 for a shared win (½ with two winners, ⅓ with three), and 0 if it lost. As first put to Andrei, a shared win was ½ however many shared it. That was changed the same day, before he had answered: §3g says why.
+- A game that **ended** within those rounds counts 1 if the computer won it, its share of 1 for a shared win (½ with two winners, ⅓ with three), and 0 if it lost. As first put to Andrei, a shared win was ½ however many shared it. That was changed the same day, before he had answered. It makes no clear difference to how the computer plays (§3g).
 - A game that was **cut short** counts by AdventureGame's formula, `(lead / (|lead| + 1) + 1) / 2`, where the lead is the computer's money less the richest other player's. Level is ½, one coin ahead is ¾, and five coins ahead is 11/12.
 
 **Why this.** The formula is Andrei's from AdventureGame, and the lead in money is exactly what wins this game. Scoring a finished game by the same formula was tried first, and it makes a computer that is one coin behind happy to end the game there: a narrow loss scores ¼, and fighting on risks ⅛. Counting a finished game as won or lost removes that. A trailing computer keeps the game going, and a leading one ends it when it can.
@@ -153,6 +153,30 @@ The last two are numbers on balance, which item 5 of §1 brings to Andrei. They 
 - **It is tuned on 2 players.** The rule is the same for 3 to 6, and games with 4 and 6 computers were run to see that they end and how long a turn's thinking gets it (§3e). How well it plays there is for phase 4's own batches.
 - **Moving first, and how long games last.** §3e has what showed up. Between stand-ins the first of 2 seats wins 55% and a game takes 24 turns. Both are numbers item 5 of §1 asks for, and nothing here changes a rule because of them.
 - **Strength depends on the machine,** as GDD §11.7 already says. The matches above ran at 0.3 seconds a turn on one core of a server. How much longer a phone needs for as many games is measured on the preview.
+
+### 3g. What the harness measured
+
+The first numbers on balance, item 5 of §1. 200 games between computers at each number of players, on boards `game-1` to `game-200`, with everything as proposed: each computer chose its own starting tools and thought 0.3 seconds a turn, on 4 cores of a 2.3 GHz Xeon with Node 22. `pnpm computer:batch 200 --players=4 --seconds=0.3` plays such a batch, and no two give quite the same numbers, since seconds are not the same thought twice.
+
+| | 2 players | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Turns in a game | 17.1 | 16.8 | 17.9 | 18.8 | 20.1 |
+| Between stand-ins ([`game-lengths.txt`](../../golden/games/game-lengths.txt)) | 24.3 | 27.4 | 30.4 | 34.0 | 36.0 |
+| Rounds | 8.8 | 5.9 | 4.8 | 4.1 | 3.8 |
+| Nuggets a turn | 1.6 | 2.3 | 2.7 | 3.1 | 3.4 |
+| Coins at the end, the richest and the poorest player | 99, 90 | 102, 85 | 108, 85 | 111, 84 | 116, 84 |
+| Won by each seat, in turn order | 59%, 50% | 42%, 37%, 29% | 31%, 28%, 30%, 21% | 21%, 30%, 29%, 23%, 14% | 25%, 35%, 22%, 15%, 9%, 7% |
+| Ended by everyone passing | 7% | 2% | 2% | 3% | 1% |
+
+A shared win counts for every seat that shares it, so a column adds up to more than 100%. With 200 games a share is known to about 7 in a hundred either way.
+
+- **Games are short.** They take 17 to 20 turns, against Andrei's aim of about 25 with 2 players up to about 40 with 6 (Q49), which the stand-ins' games met. Computers take more nuggets a turn than stand-ins, by digging with everyone's tools. With 6 players each has fewer than four turns in a whole game.
+- **The last to play win less often, and the more players the less.** With 2 to 4 players the seats before the last are level, as far as 200 games can tell, and the last wins a little less. With 6, the first two seats win 60% of the games between them and the last two 16%. In AdventureGame later seats start with more stamina. Nothing like it is in this game's design.
+- **Computers sometimes share a game that nobody has played.** Whoever digs first may open the way for the others, so now and then all would rather pass, and the rules then end the game with 50 coins each. Counted on 400 boards each, only until somebody collected a nugget, it was 14 games with 2 players, 7 with 3 and 5 with 5.
+
+**A shared win counts as its share since the first batches.** As first put to Andrei it was ½ however many shared it, which is more than the third of a chance each of three players has. That looked like the reason for the games nobody played, since of the first 200 between three computers 6 were such, and of 200 with the change 1. On 400 boards the difference is not there to rely on: with 3 players 14 such games became 7, and with 5 players 2 became 5. The share stays because it is the plainer way to count, not because it was shown to play better.
+
+None of it changes a rule or a number of the game. They are for Andrei to rule on, one at a time.
 
 ---
 

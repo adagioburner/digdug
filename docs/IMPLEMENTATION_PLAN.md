@@ -245,6 +245,18 @@ It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search w
 
 **Done when:** a person can play against one to five computers on the preview site, and a batch of games between computers all end.
 
+### What actually landed
+
+All five items, by the detailed plan, [`plans/PHASE_4.md`](./plans/PHASE_4.md), on pull request 11. They are built to the proposal for [Q33](./OPEN_QUESTIONS.md#q33) and [Q63](./OPEN_QUESTIONS.md#q63) so that Andrei could play against it before ruling. Until he has, the pull request is a draft and the four numbers of the search are in `packages/ai/src/versions.ts` and not in GDD §9. [`ARCHITECTURE.md`](./ARCHITECTURE.md#ai-the-computer-player) says how the computer is put together. The numbers on balance are in [§3g of the detailed plan](./plans/PHASE_4.md#3g-what-the-harness-measured).
+
+Where it differs from the detailed plan, or adds to it:
+
+- **A shared win counts as its share** in the games a computer imagines, a third among three, and not always as a half. It makes no clear difference to how they play.
+- **The computers choose their tools on a page of their own,** between Start and the first turn, with a Back button to New game.
+- **A turn cut in two by a reload is started over** and thought out again. The plan had the computer go on from where it stood.
+- **The "+5" over a nugget stays its full time** when the next step comes before it has faded, for a person too.
+- **The report gives the imagined games of the first turn apart from the average.** Imagined games get shorter as the board empties, and the average hid how few a computer gets when it has most to think about.
+
 ---
 
 ## Phase 5: the server, accounts, the game list and setting up online
