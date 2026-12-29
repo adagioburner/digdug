@@ -2,17 +2,19 @@
 The players are stand-ins that follow a fixed rule and use each other's tools where it pays. They are neither people nor the
 computer player (docs/ARCHITECTURE.md).
 Andrei's aim is about 25 turns with 2 players, up to about 40 with 6 (Q49).
+Blocked is a turn that begins with no nugget in reach of any tool, in an excavator or on the market, however many turns it
+takes: the games with such a turn, and how many of all turns are (Q62).
 
-players     board   turns   10th to 90th   rounds   all passed   left then   nuggets a turn   tools bought   coins, first   and last
-      2   15 deep    24.5       21 to 30     12.6           5%         9.2             1.16            3.9            110         97
-      3   20 deep    28.2       23 to 33      9.7           1%        16.0             1.38            2.7            114         94
-      4   25 deep    31.6       27 to 37      8.2           3%         1.0             1.56            2.2            117         91
-      5   30 deep    33.7       29 to 39      7.1           1%        51.0             1.74            1.7            118         89
-      6   35 deep    36.9       30 to 42      6.5           1%         1.0             1.89            1.6            124         85
+players     board   turns   10th to 90th   rounds   blocked   of turns   all passed   left then   nuggets a turn   tools bought   coins, first   and last
+      2   15 deep    24.3       21 to 27     12.5        5%       1.1%           0%           -             1.19            3.5            115        101
+      3   20 deep    27.4       23 to 31      9.5        1%       0.0%           0%           -             1.42            2.4            117         98
+      4   25 deep    30.4       26 to 35      8.0        4%       0.5%           0%           -             1.61            2.0            119         93
+      5   30 deep    34.0       30 to 39      7.2        1%       0.1%           0%           -             1.74            1.6            122         90
+      6   35 deep    36.0       31 to 41      6.4        0%       0.0%           0%           -             1.93            1.4            124         87
 
 Games won by each seat, from the first to play, a shared win counting for each winner:
-  2 players: 58%, 46%
-  3 players: 49%, 22%, 33%
-  4 players: 44%, 33%, 11%, 16%
-  5 players: 15%, 15%, 29%, 33%, 16%
-  6 players: 28%, 28%, 23%, 14%, 7%, 2%
+  2 players: 55%, 47%
+  3 players: 53%, 29%, 23%
+  4 players: 43%, 28%, 15%, 15%
+  5 players: 12%, 16%, 29%, 24%, 23%
+  6 players: 25%, 37%, 15%, 14%, 5%, 4%

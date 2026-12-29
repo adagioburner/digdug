@@ -21,7 +21,7 @@ li    li    Au
 
 /** A new game with these starting tools, as `createGame` makes it. */
 function start(...tools: RockType[][]): GameState {
-  const market: RockType[] = ['ice', 'ice', 'slate', 'granite', 'basalt'];
+  const market: RockType[] = ['ice', 'limestone', 'slate', 'granite', 'basalt'];
   return createGame({ rules: RULES, board: boardFromText(BOARD), tools, market });
 }
 

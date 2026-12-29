@@ -34,6 +34,11 @@ export interface GameConfig {
   readonly starting_money: number;
   /** Tools always on the market. */
   readonly market_size: number;
+  /**
+   * Whether the tools on the market are all for different rocks (Q62). A game kept
+   * from before has no such rule, which reads as false: it plays on as it began.
+   */
+  readonly market_rocks_differ: boolean;
   /** Players in a game. */
   readonly players: Range;
   /** Tools each player starts with. */

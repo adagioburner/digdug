@@ -87,7 +87,7 @@ A hex touches the hexes two lines above and below it, and the four beside it on 
 
 **One place a turn** is kept dig by dig: after a turn's first dig, each one must touch a hex emptied earlier in the same turn. This and the other points where the GDD's words had to be read one way are in the GDD, marked `[INFERRED]`.
 
-**The market's draws are passed in** (`market.ts`). `drawsNeeded(state, action)` says how many tools an action brings onto the market, `drawTools` draws them from a stream, and `applyAction` takes them as a list. A game is then its start and its actions, each with its draws, and `replay` (`replay.ts`) plays it again with no random numbers at all. `marketStream(seed)` is the stream a seeded game draws from. Online, the server will draw from a source of its own (GDD §11.4) and record the draws in the same way.
+**The market's draws are passed in** (`market.ts`). `drawsNeeded(state, action)` says how many tools an action brings onto the market, `marketDraws` draws them from a stream, and `applyAction` takes them as a list. No two tools on the market are for the same rock (Q62), so each is drawn from the rocks that no tool staying there is for, and `applyAction` refuses a list that breaks this. A game kept in a browser from before that rule does not have it among its numbers, and is drawn as it always was. A game is then its start and its actions, each with its draws, and `replay` (`replay.ts`) plays it again with no random numbers at all. `marketStream(seed)` is the stream a seeded game draws from. Online, the server will draw from a source of its own (GDD §11.4) and record the draws in the same way.
 
 **A turn can be started over** until it ends (GDD §4, Q51). Tools come onto the market only as a turn ends, those in place of bought ones included, so a turn being played has no draws in it and has shown nothing of what comes next. Starting it over is then only dropping its steps: `endedTurns(steps)` gives those that stay, and `canStartOver(state)` says whether there is anything to take back. It is not an action, since a game's record has no trace of it. Until the turn ends, the spot of a bought tool is null in the state.
 
@@ -134,6 +134,8 @@ Every stand-in starts with tools for the two rocks there are most of in the top 
 When its excavator is full and it buys, it gets rid of the tool with the least of its rock left on the board, but never one that the run needs. Every tie goes to the lowest hex, seat, place or spot, so a game is an exact function of its seed.
 
 `playStandInGame` (`play-game.ts`) plays a seed's game through `applyAction`, so a stand-in cannot do what the rules refuse. `game-text.ts` writes a game out and `games-report.ts` measures a batch.
+
+**Blocked turns** (`blocked.ts`). Andrei's trial games came to a point where no tool there was would help (Q62), so the report counts how often that happens. A turn is blocked when it begins with no nugget in reach of the tools in everyone's excavators and on the market, however many turns the digging would take. Only another tool coming onto the market can then open the way. It counts which tools there are, not who can pay for them: a player who finds the tool that would help too dear is not blocked by this count, and shows instead in how many games end by everyone passing.
 
 ```sh
 pnpm game kodami --players=4             # one game, turn by turn

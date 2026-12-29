@@ -15,6 +15,7 @@ export const GAME_CONFIG: GameConfig = {
   n_tools_max: 5,
   starting_money: 50,
   market_size: 5,
+  market_rocks_differ: true,
   players: { min: 2, max: 6 },
   starting_tools: 2,
   excavator_fee: 1,

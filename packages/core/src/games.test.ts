@@ -2,11 +2,11 @@ import { type LowerColumns, ROCK_TYPES, type RockType } from '@digdug/config';
 import { describe, expect, it } from 'vitest';
 
 import type { Action, GameEvent } from './actions.ts';
-import { applyAction, drawsNeeded, IllegalAction, type Outcome } from './apply.ts';
+import { applyAction, IllegalAction, type Outcome } from './apply.ts';
 import { type Board, type Cell, NUGGET, nuggets } from './board.ts';
 import { hexCount, type HexId, neighbours, rowOf } from './hex.ts';
 import { legalActions, whyIllegal } from './legal.ts';
-import { drawTools } from './market.ts';
+import { firstMarket, marketDraws } from './market.ts';
 import { endedTurns, replay, type Step } from './replay.ts';
 import { createRng, type Rng } from './rng.ts';
 import { createGame, type GameSetup, type GameState, type Player } from './state.ts';
@@ -45,7 +45,7 @@ function playAtRandom(seed: string): PlayedGame {
     rng.pick(ROCK_TYPES),
     rng.pick(ROCK_TYPES),
   ]);
-  const setup: GameSetup = { rules: RULES, board: randomBoard(rng), tools, market: drawTools(rng, RULES, RULES.market_size) };
+  const setup: GameSetup = { rules: RULES, board: randomBoard(rng), tools, market: firstMarket(rng, RULES) };
   // How often the players of this game leave the market alone, and how often they do
   // something while they can: between them, games are short and long, rich and poor.
   const thrift = rng.nextFloat();
@@ -60,7 +60,7 @@ function playAtRandom(seed: string): PlayedGame {
     if (rng.nextFloat() < thrift) actions = actions.filter(({ type }) => type !== 'buy');
     if (rng.nextFloat() < zeal && actions.length > 1) actions = actions.filter(({ type }) => type !== 'endTurn');
     const action = rng.pick(actions);
-    const draws = drawTools(rng, RULES, drawsNeeded(state, action));
+    const draws = marketDraws(rng, state, action);
     const outcome = applyAction(state, action, draws);
     steps.push({ action, draws });
     states.push(outcome.state);
@@ -127,6 +127,8 @@ describe('any game', () => {
           expect(tools.length).toBeLessThanOrEqual(RULES.n_tools_max);
         }
         expect(market).toHaveLength(RULES.market_size);
+        const offered = market.flatMap((offer) => (offer === null ? [] : [offer.rock]));
+        expect(new Set(offered).size).toBe(offered.length);
         for (const offer of market) {
           if (offer === null) continue;
           expect(offer.price).toBeGreaterThan(RULES.market_replacement_price);
@@ -254,9 +256,9 @@ describe('legalActions', () => {
   it('agrees with applyAction, which refuses the rest with the reason', () => {
     /** What applyAction says to an action: its refusal, or null when it played it. */
     const answer = (state: GameState, action: Action): string | null => {
-      const needed = whyIllegal(state, action) === null ? drawsNeeded(state, action) : 0;
+      const draws = whyIllegal(state, action) === null ? marketDraws(createRng('answer'), state, action) : [];
       try {
-        applyAction(state, action, new Array<RockType>(needed).fill('ice'));
+        applyAction(state, action, draws);
         return null;
       } catch (error) {
         if (error instanceof IllegalAction) return error.refusal;

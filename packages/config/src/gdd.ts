@@ -57,6 +57,13 @@ export const GDD_ROWS: readonly GddRow[] = [
   { part: 'game', parameter: '`n_tools_max`', value: '5', source: '¶2, Q13', keys: ['n_tools_max'] },
   { part: 'game', parameter: '`starting_money`', value: '50', source: '¶4, Q28', keys: ['starting_money'] },
   { part: 'game', parameter: '`market_size`', value: '5', source: '¶5, Q13', keys: ['market_size'] },
+  {
+    part: 'game',
+    parameter: 'Market tools for the same rock at the same time',
+    value: 'never, to try',
+    source: 'Q62, replacing Q11 for the market',
+    keys: ['market_rocks_differ'],
+  },
   { part: 'game', parameter: 'Players in a game', value: '2 to 6', source: 'Q13', keys: ['players'] },
   {
     part: 'game',

@@ -4,7 +4,7 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28, with Q61 changed on 2026-12-29. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28, with Q61 changed on 2026-12-29; Q62 on 2026-12-29, with Q11 changed by it. **Withdrawn:** Q41, Q42.
 
 **Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
@@ -134,7 +134,7 @@ GDD §6.
 **Answered:** A ("10a").
 
 <a id="q11"></a>
-### Q11. ~~Can there be two tools for the same rock?~~ **Answered 2026-12-25: yes, on one excavator and on the market**
+### Q11. ~~Can there be two tools for the same rock?~~ **Answered 2026-12-25: yes, on one excavator and on the market. Changed 2026-12-29: no longer on the market (Q62)**
 
 GDD §3 and §6.
 
@@ -142,6 +142,8 @@ GDD §3 and §6.
 - On the market at the same time: yes or no?
 
 **Answered:** "11 yes", read as yes to both parts. Follow-up: [Q24](#q24).
+
+**Changed 2026-12-29** for the market, by the answer to [Q62](#q62): it never has two tools for the same rock. An excavator may still hold two.
 
 <a id="q12"></a>
 ### Q12. ~~What if nuggets are left but nobody digs?~~ **Answered 2026-12-25: the game ends when everyone passes in a row, and the most money wins**
@@ -889,3 +891,61 @@ What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
 - An owner whose tools are all used keeps their place, so the band is as tall at the end of a turn as at its start and the board does not move under the finger.
 - The others' tools are grey while the player has too few coins to pay for one, as a market tool is.
 - The cards at the top of the page still have everyone's tools as well, beside their money.
+
+---
+
+## L. Raised by playing it: the market
+
+<a id="q62"></a>
+### Q62. ~~How does the market change, so that players do not end up blocked?~~ **Answered 2026-12-29: it never has two tools for the same rock, to see how that feels**
+
+GDD §6 and §9. Andrei, 2026-12-29 at 01:56 UTC, on his trial games: *"WE need to do something about the market though: the prices start too high, or drop too slowly, but in my trial games I would end up blocked with no way to dig farther, and no tools on the market that would help"*.
+
+**What was measured.** Games between stand-ins ([`ARCHITECTURE.md`](./ARCHITECTURE.md#harness-stand-in-players)): 500 with 2 players, and 200 at each other number. A turn is "blocked" when it begins with no nugget in reach of any tool, in anyone's excavator or on the market, however many turns the digging takes. It does not count a player who finds the tool too dear.
+
+| | 2 players | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Games with a blocked turn | 22% | 19% | 23% | 16% | 18% |
+| Turns blocked | 3.6% | 3.5% | 4.4% | 1.9% | 3.1% |
+
+With 2 players:
+
+- It comes late: in half of those games the first blocked turn is turn 23 or later. On average 15% of the nuggets are left. It lasts 4 turns on average, and up to 28.
+- It is about which tools there are. By then the players hold tools for 5 of the 7 rocks between them, and 92% of the market's tools are for rocks someone already holds. In 64% of blocked turns only one rock would open the way. The rocks that would are most often basalt and slate.
+- The market draws every tool on its own, each rock equally likely ([Q39](#q39)), and may hold several for one rock ([Q11](#q11)). So its 5 tools are for 3.8 different rocks on average, and any one rock is missing from it nearly half of the time.
+- Tools nobody needs are not bought, so each takes its spot until its price is 0. In 80 of 117 blocked stretches, the way opened because a stand-in bought a tool it had no use for and another took its place. 33 ended with everyone passing.
+
+Prices do something else. A nugget pays 5 coins, so a tool at 6 or more costs more than the nugget it leads to, and a player who will not pay that passes though the tool is there. When the stand-ins pay 4 coins at most, 45% of games for 2 end by everyone passing, with 11 nuggets left on average, against 7% when they pay any price.
+
+**What each change does,** with 2 players. "Careful" is with stand-ins that pay 4 coins at most for a tool.
+
+| | Games with a blocked turn | Ended by everyone passing | The same, careful | Turns a game |
+|---|---|---|---|---|
+| As it is: from 10, 1 less each turn, 5 spots | 22% | 7% | 45% | 24.6 |
+| Prices drop by 2 | 23% | 4% | 39% | 23.4 |
+| 7 spots, drawn as now | 12% | 2% | 31% | 22.7 |
+| **A: no two tools for the same rock on the market** | 3% | 0% | 16% | 24.0 |
+| **B: prices start at 5** | 15% | 2% | 4% | 19.6 |
+| **C: both A and B** | 2% | 0% | 0% | 18.4 |
+| **D: 7 spots, always one for each rock** | 0% | 0% | 7% | 22.1 |
+| A, and prices start at 8 | 2% | 0% | 9% | 22.5 |
+| A, and prices start at 7 | 3% | 0% | 4% | 21.5 |
+
+Turns a game with 3, 4, 5 and 6 players: 28.6, 31.7, 34.2 and 37.6 as it is; 27.4, 30.4, 33.6 and 36.5 with A; 21.5, 23.9, 25.5 and 27.4 with B; 20.5, 21.9, 23.7 and 25.6 with C; 25.2, 27.8, 30.1 and 32.6 with D. The aim is about 25 turns with 2 players, up to about 40 with 6 ([Q49](#q49)), so B and C would need a deeper board.
+
+- A: The market never has two tools for the same rock. It takes the place of the market's half of [Q11](#q11). An excavator may still hold two alike.
+- B: A tool's price starts at 5 and not at 10. It is replaced after 5 turns.
+- C: Both.
+- D: The market has 7 spots, one for each rock, and a tool that leaves is replaced by one for the same rock. Nothing about the market is random any more.
+
+Recommended: A. It takes away nearly all blocked games and leaves prices and the length of games as they are, so prices can be judged on their own once it has been played.
+
+**Answered** at 02:25 UTC: A, to try. *"with "no two alike on the market" the luck is already gone almost entirely since we have 5 out of 7 tools available. But let us try it and see how it feels"*. So it may change again once he has played it, and how much luck the market should have is part of that.
+
+If it turns out to have too little luck, a smaller market with no two alike has more. Measured as above, 4 spots give 7% of games with a blocked turn and 25.0 turns a game, and 3 spots give 20% and 26.7. It is not proposed yet.
+
+What follows from it:
+
+- A tool that comes onto the market is drawn from the rocks that no tool staying there is for, each equally likely, which is how [Q39](#q39) is read now. It is marked `[INFERRED]` in the GDD for Andrei to strike.
+- The rock of a tool that was just sold, or that just reached 0, may come back at once, as [Q24](#q24) has it.
+- A game that was begun before the change, and is kept in a browser, goes on with the market it had.

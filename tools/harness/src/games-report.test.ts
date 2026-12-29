@@ -2,6 +2,7 @@ import { DEFAULT_CONFIG, withGameValues } from '@digdug/config';
 import { roundOf } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
+import { isBlocked } from './blocked.ts';
 import { formatDepthsReport, formatGamesReport, gameSeed, measureGames } from './games-report.ts';
 import { playStandInGame } from './play-game.ts';
 
@@ -21,6 +22,20 @@ describe('measureGames', () => {
     expect(measure.wins).toEqual([0, 1].map((seat) => ends.filter(({ result }) => result?.winners.includes(seat)).length));
     const richestOf = ends.map(({ players }) => Math.max(...players.map(({ money }) => money)));
     expect(measure.winnersMoney).toBeCloseTo(richestOf.reduce((sum, money) => sum + money, 0) / 4);
+  });
+
+  it('counts the turns that began blocked, and the games with one (Q62)', () => {
+    // As the market was when Andrei raised it, with several tools for one rock.
+    const before = withGameValues(DEFAULT_CONFIG, { market_rocks_differ: false });
+    const measure = measureGames(2, before, 4);
+    // No game begins blocked, so every turn that did is what the end of another turn left.
+    const each = [1, 2, 3, 4].map((i) => {
+      const { steps } = playStandInGame(gameSeed(i), 2, before);
+      return steps.filter(({ action, state }) => action.type === 'endTurn' && state.result === null && isBlocked(state)).length;
+    });
+    expect(each).toEqual([0, 0, 2, 0]);
+    expect(measure.blocked).toBe(1);
+    expect(measure.turnsBlocked).toBeCloseTo(2 / measure.turns.reduce((sum, count) => sum + count, 0));
   });
 
   it('finds deeper boards to last longer', () => {

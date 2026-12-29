@@ -16,6 +16,8 @@ Changed on 2026-12-28 at 14:52 UTC, at Andrei's word on playing it: the tools th
 
 Changed on 2026-12-29 at 02:13 UTC, at Andrei's word on playing it: every player's tools are shown beside the board, not only those of the player on turn (§11.10, Q61). No rule changed.
 
+Changed on 2026-12-29 at 02:25 UTC, at Andrei's word, to see how it feels: the market never has two tools for the same rock (§6, §9, Q62). In his trial games he "would end up blocked with no way to dig farther, and no tools on the market that would help".
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
@@ -232,7 +234,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q10] A tool a player gets rid of is gone, for nothing.
 
-[SOURCE chat, 2026-12-25, Q11] The market may hold two tools for the same rock at the same time.
+[SOURCE chat, 2026-12-29, Q62] The market never has two tools for the same rock at the same time. Andrei took it to try: "let us try it and see how it feels". This replaces his "yes" for the market in Q11, of 2026-12-25.
 
 [SOURCE chat, 2026-12-25, Q23] All market tools start the game at 10.
 
@@ -240,7 +242,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q38] A tool that comes onto the market during a turn, in place of one just bought, does not drop in price at the end of that turn: the next player sees it at 10.
 
-[SOURCE chat, 2026-12-25, Q39] Market tools are drawn with each of the seven rocks equally likely, the first five and every replacement. Andrei: "for now, yes".
+[SOURCE chat, 2026-12-25, Q39] Market tools are drawn with each of the seven rocks equally likely, the first five and every replacement. Andrei: "for now, yes". [INFERRED Q39, Q62] Each is drawn from the rocks that no other tool on the market is for, and each of those is equally likely.
 
 ---
 
@@ -291,6 +293,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | `n_tools_max` | 5 | ¶2, Q13 |
 | `starting_money` | 50 | ¶4, Q28 |
 | `market_size` | 5 | ¶5, Q13 |
+| Market tools for the same rock at the same time | never, to try | Q62, replacing Q11 for the market |
 | Players in a game | 2 to 6 | Q13 |
 | Tools a player starts with | 2 | Q13, replacing ¶4's 1 |
 | Fee for using someone else's excavator | 1 coin | ¶2 |

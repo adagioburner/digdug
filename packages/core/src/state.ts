@@ -14,6 +14,7 @@ export const RULE_NAMES = [
   'starting_money',
   'starting_tools',
   'market_size',
+  'market_rocks_differ',
   'excavator_fee',
   'purchases_per_turn_max',
   'nugget_reward',
@@ -115,6 +116,7 @@ export function createGame({ rules, board, tools, market }: GameSetup): GameStat
     throw new RangeError(`the market has ${rules.market_size} tools, not ${market.length}`);
   }
   for (const rock of [...tools.flat(), ...market]) checkRock(rules, rock);
+  checkMarket(rules, market);
   const nuggetsLeft = nuggets(board).length;
   if (nuggetsLeft === 0) throw new RangeError('a board with no nugget has nothing to play for');
 
@@ -138,6 +140,13 @@ export function createGame({ rules, board, tools, market }: GameSetup): GameStat
 /** Refuses a rock the game does not have. */
 export function checkRock(rules: Rules, rock: RockType): void {
   if (!rules.rock_types.includes(rock)) throw new RangeError(`this game has no rock called “${rock}”`);
+}
+
+/** Refuses a market with two tools for the same rock, in a game that may not have one (Q62). */
+export function checkMarket(rules: Rules, rocks: readonly RockType[]): void {
+  if (!rules.market_rocks_differ) return;
+  const twice = rocks.find((rock, spot) => rocks.indexOf(rock) !== spot);
+  if (twice !== undefined) throw new RangeError(`the market never has two tools for the same rock, and this has two for ${twice}`);
 }
 
 /** The round being played, from 1: a round is one turn for every player (GDD §2). */
