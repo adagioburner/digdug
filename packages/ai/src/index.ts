@@ -1,6 +1,6 @@
 /**
  * `@digdug/ai`: the computer player, a Monte Carlo tree search over
- * `@digdug/core` (GDD §11.7). Phase 4 of docs/IMPLEMENTATION_PLAN.md writes it,
- * once Q33 is ruled on; until then this package is empty.
+ * `@digdug/core` (GDD §11.7). docs/plans/PHASE_4.md says how it is put together.
  */
-export {};
+export { type Imagination, lookedAtMost, type Place, type Search, type SearchOptions, startSearch } from './search.ts';
+export { actionsOf, type Source, stepNearer, type Way, waysToNuggets } from './ways.ts';
