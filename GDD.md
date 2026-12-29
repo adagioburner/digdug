@@ -14,6 +14,8 @@ Changed on 2026-12-28 at 03:39 UTC, at Andrei's word on playing it: the board is
 
 Changed on 2026-12-28 at 14:52 UTC, at Andrei's word on playing it: the tools the player on turn can still use are shown large, right beside the board (§11.10, Q61). No rule changed.
 
+Raised on 2026-12-29 at 01:56 UTC, by Andrei on playing it: "in my trial games I would end up blocked with no way to dig farther, and no tools on the market that would help". What changes about the market is [OPEN Q62], and until he chooses, §6 stands as it is.
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |

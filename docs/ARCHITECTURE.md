@@ -135,6 +135,8 @@ When its excavator is full and it buys, it gets rid of the tool with the least o
 
 `playStandInGame` (`play-game.ts`) plays a seed's game through `applyAction`, so a stand-in cannot do what the rules refuse. `game-text.ts` writes a game out and `games-report.ts` measures a batch.
 
+**Blocked turns** (`blocked.ts`). Andrei's trial games came to a point where no tool there was would help (Q62), so the report counts how often that happens. A turn is blocked when it begins with no nugget in reach of the tools in everyone's excavators and on the market, however many turns the digging would take. Only another tool coming onto the market can then open the way. It counts which tools there are, not who can pay for them: a player who finds the tool that would help too dear is not blocked by this count, and shows instead in how many games end by everyone passing.
+
 ```sh
 pnpm game kodami --players=4             # one game, turn by turn
 pnpm game:batch                          # 100 games at each number of players

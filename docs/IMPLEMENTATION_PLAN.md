@@ -308,6 +308,8 @@ Named so the plan is not read as having forgotten them. None is part of the game
 
 ## 7. What Andrei is asked now
 
+**How the market changes, so that players do not end up blocked** ([Q62](./OPEN_QUESTIONS.md#q62)). He raised it on 2026-12-29 from his trial games. It is measured, with four changes to choose from.
+
 **What Andrei makes of the first playable game,** on a phone: the eight excavators, which are first drafts (Q43), how long a real game lasts, and anything in the way of playing it. And whether the changed boards look right, the redrawn textures included.
 
 And one thing is his to do when he likes: make the Typecheck and Test checks required on main, in the repository's settings (§5).

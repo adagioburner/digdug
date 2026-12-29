@@ -1,7 +1,8 @@
 import type { Config } from '@digdug/config';
 import { withGameValues } from '@digdug/config';
-import { isNugget, richest, roundOf, type Seed } from '@digdug/core';
+import { createGame, isNugget, richest, roundOf, type Seed } from '@digdug/core';
 
+import { isBlocked } from './blocked.ts';
 import { type PlayedGame, playStandInGame } from './play-game.ts';
 
 /** The seeds of a batch of games: `game-1`, `game-2` and so on. */
@@ -18,6 +19,10 @@ export interface GamesMeasure {
   readonly turns: readonly number[];
   /** How many rounds a game lasted, on average. */
   readonly rounds: number;
+  /** Games with a turn that began with no nugget in reach of any tool there was (Q62). */
+  readonly blocked: number;
+  /** The share of all turns that began so. */
+  readonly turnsBlocked: number;
   /** Games that ended by everyone passing. */
   readonly passedOut: number;
   /** Nuggets left on the board in those, on average. */
@@ -38,6 +43,8 @@ export function measureGames(players: number, config: Config, games: number): Ga
     depth: config.game.board_height[players] as number,
     turns: played.map(({ turns }) => turns).sort((a, b) => a - b),
     rounds: average(played.map(({ rounds }) => rounds)),
+    blocked: played.filter(({ blocked }) => blocked > 0).length,
+    turnsBlocked: sum(played.map(({ blocked }) => blocked)) / sum(played.map(({ turns }) => turns)),
     passedOut: passedOut.length,
     leftBehind: average(passedOut.map(({ left }) => left)),
     nuggetsPerTurn: sum(played.map(({ collected }) => collected)) / sum(played.map(({ turns }) => turns)),
@@ -49,10 +56,13 @@ export function measureGames(players: number, config: Config, games: number): Ga
 }
 
 /** The numbers of one game, so that a batch does not hold every state of every game. */
-function summary({ steps, end }: PlayedGame) {
+function summary({ setup, steps, end }: PlayedGame) {
+  // The game as each turn began: at the start, and after every turn that ended without ending the game.
+  const turnStarts = [createGame(setup), ...steps.filter(({ action }) => action.type === 'endTurn').map(({ state }) => state)];
   return {
     rounds: roundOf(end),
     turns: end.turn.number,
+    blocked: turnStarts.filter((state) => state.result === null && isBlocked(state)).length,
     reason: end.result?.reason,
     left: end.nuggetsLeft,
     collected: end.board.cells.filter((_, hex) => isNugget(end.board, hex) && end.empty[hex]).length,
@@ -73,15 +83,19 @@ export function formatGamesReport(config: Config, games: number): string {
   return [
     `${count(games, 'game')} at each number of players, ${seeds(games)}, on boards as deep as the game's own.`,
     ...explanation(config),
+    'Blocked is a turn that begins with no nugget in reach of any tool, in an excavator or on the market, however many turns it',
+    'takes: the games with such a turn, and how many of all turns are (Q62).',
     '',
     table(
-      ['players', 'board', 'turns', '10th to 90th', 'rounds', 'all passed', 'left then', 'nuggets a turn', 'tools bought', 'coins, first', 'and last'],
+      ['players', 'board', 'turns', '10th to 90th', 'rounds', 'blocked', 'of turns', 'all passed', 'left then', 'nuggets a turn', 'tools bought', 'coins, first', 'and last'],
       measures.map((m) => [
         String(m.players),
         `${m.depth} deep`,
         average(m.turns).toFixed(1),
         `${percentile(m.turns, 0.1)} to ${percentile(m.turns, 0.9)}`,
         m.rounds.toFixed(1),
+        percent(m.blocked, games),
+        `${(100 * m.turnsBlocked).toFixed(1)}%`,
         percent(m.passedOut, games),
         m.passedOut === 0 ? '-' : m.leftBehind.toFixed(1),
         m.nuggetsPerTurn.toFixed(2),
