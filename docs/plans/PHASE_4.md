@@ -32,8 +32,8 @@ From `IMPLEMENTATION_PLAN.md`, phase 4:
 | How fast a game can be imagined | Measured with a throwaway prototype on the machine this was planned on (4 cores of a 2.3 GHz Xeon, Node 22, one core used). One game imagined from the first turn to its end takes 2.2 ms with 2 players, 4.1 with 4 and 5.3 with 6. Nearly all of it is finding the cheapest way to each nugget. Imagined 4 rounds ahead instead, it takes 0.4, 1.3 and 2.2 ms. So 10 seconds are 2,000 to 4,500 whole games from the first turn, or 4,500 to 23,000 that stop after 4 rounds, and more as the board empties. A phone is several times slower. |
 | Whether the engine has what the search needs | It has: `applyAction`, `legalActions`, `diggableHexes`, `toolForDig`, `marketDraws`, `passEndsTheGame`. A game is plain data that is never changed, so an imagined game cannot touch the real one. Nothing in `core` changes in this phase. |
 | The rule that code under `packages/` reads no clock and no dice of its own | The purity scan refuses `Date`, `performance`, `Math.random` and timers anywhere under `packages/`. The search therefore takes its clock and its dice as arguments, which is also what makes it testable (§6). |
-| Which designs play well | Twenty-odd matches between candidate designs, 80 to 160 games each, 2 players, every board played from both seats. §3 gives the proposal and the table of what was measured. The prototype is not in the repository. |
-| How the stand-ins do as opponents | They are a fixed rule ([`ARCHITECTURE.md`](../ARCHITECTURE.md#harness-stand-in-players)), and a measuring tool. The proposal beats them in 79 games of 80 with a third of a second to think. They stay what they are: the harness's players for counting, and from now a floor to test the computer against. |
+| Which designs play well | Some forty matches between candidate designs, most of 80 games with 2 players, every board played from every seat. §3 gives the proposal and the table of what was measured. The prototype is not in the repository. |
+| How the stand-ins do as opponents | They are a fixed rule ([`ARCHITECTURE.md`](../ARCHITECTURE.md#harness-stand-in-players)), and a measuring tool. The proposal beats them in 98% of 80 games with a third of a second to think. They stay what they are: the harness's players for counting, and from now a floor to test the computer against. |
 
 ---
 
@@ -63,17 +63,17 @@ What it never weighs: a dearer run to a nugget when a cheaper one exists, a run 
 
 Every player in an imagined game plays by one rule, and so does the computer itself once the game has run past what its tree holds:
 
-1. A player who has the most money, and whose pass would end the game, passes.
+1. A player who has more money than anyone else, and whose pass would end the game, passes.
 2. Otherwise, while a nugget pays for itself (it costs less to collect than the 5 coins it brings), the player collects one of the **3** cheapest, picked at random.
-3. With none that pays: the player with the most money ends the turn. Any other player who has collected nothing yet this turn takes the cheapest nugget in reach, even at a loss. After that, or with no nugget in reach, the player ends the turn.
+3. With none that pays: the player with more money than anyone else ends the turn. Any other player who has collected nothing yet this turn takes the cheapest nugget in reach, even at a loss. After that, or with no nugget in reach, the player ends the turn.
 
 The market's new tools in an imagined game are drawn from the computer's own dice. It does not know what the real market will bring.
 
-An imagined game is played **4 rounds** ahead (every player's next 4 turns), not to its end.
+An imagined game is played **4 rounds** ahead (this turn, and after it 4 turns of every player), not to its end.
 
 **Why this.** A game between players who only take what pays ends early by everyone passing: 70% to 83% of games between two such players did, with 14 nuggets left. People do not play like that, and Andrei's answer to Q12 expects players to dig out a nugget "and still turn a profit" with everyone's tools. Items 1 and 3 came from watching the first prototype lose its way: it imagined opponents who gave nuggets away, so it passed and waited for gifts; and it did not see that a leader can end the game by passing, so it passed while behind.
 
-**Measured.** Imagining 4 rounds ahead beat imagining to the end of the game in 78% of 80 games at the same thinking time: it sees five to ten times as many games, and each is less of a guess. 2 rounds are too few (38%), and 6 are no better than 4. Picking among the 3 cheapest beat always taking the cheapest (74%): an opponent who is easy to foresee is a poor guide. What an imagined player does with nothing to collect was tried three ways, and ending the turn is the simplest of the two that play best.
+**Measured.** Imagining 4 rounds ahead beat imagining to the end of the game in 78% of 80 games at the same thinking time: it sees about five times as many games, and each is less of a guess. 2 rounds are too few (38%), and 6 are no better than 4. Picking among the 3 cheapest beat always taking the cheapest (74%): an opponent who is easy to foresee is a poor guide. What an imagined player does with nothing to collect was tried three ways, and ending the turn is the simplest of the two that play best.
 
 ### 3c. How an imagined game is scored
 
@@ -98,7 +98,7 @@ On the New game screen a computer seat shows no tools to pick, and a line in the
 - *By a plain rule,* which takes no thinking: the two rocks that by themselves open the way from the top of the board to the most nuggets.
 - *The stand-ins' pair:* the two rocks there are most of in the top quarter of the board. It stands for a pair chosen without much thought.
 
-With 2 players, imagining and the plain rule each beat the stand-ins' pair two games in three, and are level with each other. With 4 players the plain rule gives every computer the same pair, and that costs them: one computer that chose by imagining won 42% of games against three that chose by the rule, where a quarter would be its share. Ten times as many imagined games chose no better.
+With 2 players, imagining and the plain rule each beat the stand-ins' pair two games in three, and are level with each other. With 4 players the plain rule gives every computer the same pair, and that costs them: one computer that chose by imagining won 42% of games against three that chose by the rule, where a quarter would be its share. The other way round, one that chose by the rule among three that imagined won 24%, so the rule's pair is no worse in itself. Ten times as many imagined games chose no better.
 
 **What else could be chosen.**
 
@@ -109,12 +109,14 @@ With 2 players, imagining and the plain rule each beat the stand-ins' pair two g
 
 ### 3e. What was measured
 
-All with 2 players unless said, on boards `game-1` and up, every board played once from each seat, the computers thinking 0.3 seconds a turn unless said. In the rows of §3d every seat plays as proposed, 200 imagined games a turn, and only the way of choosing tools differs. In all the others every seat has the stand-ins' pair. "Proposed" is §3a to §3c as written. With 80 games, a split nearer than about 60 to 40 is no finding.
+All with 2 players unless said, on boards `game-1` and up, every board played once from each seat, the computers thinking 0.3 seconds a turn unless said. In the rows of §3d every seat plays as proposed, 200 imagined games a turn, and only the way of choosing tools differs. In all the others every seat has the stand-ins' pair. With 80 games, a split nearer than about 60 to 40 is no finding.
+
+In all but the first two rows, an imagined player with nothing to collect went on as the stand-ins do, and did not end the turn as §3b.3 has it. The two play alike (51% to 49%), and the shorter rule was taken for the proposal, so what the other rows compare is taken to hold for it too. That is an inference and not a measurement.
 
 | Match | Games | Result |
 |---|---|---|
-| Proposed against the stand-ins | 80 | 99% to 1% |
-| Proposed against itself | 80 | 77 games ended by the last nugget and 3 by everyone passing, with 2 nuggets left. 20 turns a game. The first seat won 72%. |
+| The proposal as written, against the stand-ins | 80 | 98% to 2% |
+| The proposal as written, against itself | 80 | 77 games ended by the last nugget and 3 by everyone passing, with 1 nugget left. 23 turns a game. The first seat won 53%. |
 | **3a.** Weighing 5 nuggets, against 10 | 80 | 50% to 50% |
 | **3a.** Also weighing every purchase on the market (with an earlier score) | 80 | 13% to 88% |
 | **3a.** Also weighing, when no nugget pays, a tool for a rock it has none for | 80 | 36% to 64% |
@@ -136,12 +138,13 @@ All with 2 players unless said, on boards `game-1` and up, every board played on
 | **3d.** Tools chosen by imagining, against the plain rule | 80 | 45% to 55% |
 | **3d.** Tools chosen by imagining 20,000 games, against 2,000 | 80 | 50% to 50% |
 | **3d.** 4 players: one seat chooses by imagining, the other three by the plain rule | 80 | The one seat won 42%. A quarter would be its share. |
+| **3d.** 4 players: one seat chooses by the plain rule, the other three by imagining | 80 | The one seat won 24%, which is its share. |
 
 Three things in it are worth saying in words.
 
 - **Thinking helps up to a few thousand imagined games a turn, and not beyond.** A computer that sees 200 a turn loses to one that sees 2,000. A quarter of a second on this machine is already some 3,000 with 2 players, and four times as many change nothing that 40 games can show. So on a desktop the thinking time is mostly how long a person waits. With 6 players an imagined game takes five times as long and a phone is several times slower, so there the 10 seconds may be what it needs. The harness measures what a second is worth in this phase.
-- **Games between computers are short:** about 20 turns with 2 players, 20 with 4 and 23 with 6, against Andrei's aim of about 25 up to about 40 (Q49), which was set from the stand-ins' games. The computers take more nuggets a turn, by using everyone's tools.
-- **The first seat wins far more often,** and the last seats with 4 and 6 players hardly at all. With turns this few, the first seat often gets one turn more than the last.
+- **Games between computers with 4 and 6 players are short:** 20 and 23 turns, against Andrei's aim of about 25 up to about 40 (Q49), which was set from the stand-ins' games. With 2 players they took 20 to 23. The computers take more nuggets a turn, by using everyone's tools.
+- **The first seat wins more often with 4 and 6 players,** and the last seats hardly at all. With turns this few, the first seat often gets one turn more than the last. With 2 players it won 60% to 72% in the other rows, but 53% with the proposal as written, so there it is open.
 
 The last two are numbers on balance, which item 5 of §1 brings to Andrei once the real harness has measured them on many more games. They are said here because they showed up. Nothing in the proposal is bent to hide them.
 
@@ -149,7 +152,7 @@ The last two are numbers on balance, which item 5 of §1 brings to Andrei once t
 
 - **It is tuned on 2 players.** The rule is the same for 3 to 6, and games with 4 and 6 computers were run to see that they end and how long a turn's thinking gets it (§3e). How well it plays there is for phase 4's own batches.
 - **Moving first, and how long games last.** §3e has what showed up. Between stand-ins the first of 2 seats wins 55% and a game takes 24 turns. Both are numbers item 5 of §1 asks for, and nothing here changes a rule because of them.
-- **Strength depends on the machine,** as GDD §11.7 already says. The matches above ran at 0.3 seconds a turn on a desktop core, which is about what a phone gets in 1 to 2 seconds.
+- **Strength depends on the machine,** as GDD §11.7 already says. The matches above ran at 0.3 seconds a turn on one core of a server. How much longer a phone needs for as many games is measured on the preview.
 
 ---
 
@@ -181,7 +184,7 @@ These are engineering, and none is Andrei's rule or number.
 
 1. **The search knows nothing of the game but three functions.** `search.ts` is handed what to weigh, how an imagined player steps, and how to score, and is otherwise the textbook: select by UCT, expand one branch, play out, back up. That is the plan's "separate named pieces": a ruling that changes one part of Q33 changes one file.
 2. **A branch is named by its nugget, not by its digs.** The same branch can come out as different digs in different imagined games, since the market and the other players' tools differ. Within the computer's own turn nothing differs, so the turn it plays is exactly the one it looked at.
-3. **The clock and the dice are arguments.** `startThinking(state, { thinkingMs, now, rng, … })`. The page passes `performance.now`. A test passes a clock it moves by hand. The harness passes a clock that moves on by one each time it is read: the search reads it once for every imagined game, so "a thinking time of 2,000" is then exactly 2,000 imagined games, on any machine, and a batch of games gives the same result every time it is run. The harness can also be told to use the real clock, to measure what a second is worth.
+3. **The clock and the dice are arguments.** `startThinking(state, { thinkingMs, now, rng, … })`. The page passes `performance.now`. A test passes a clock it moves by hand. The harness can pass a clock that is the number of games imagined so far: "a thinking time of 2,000" is then exactly 2,000 imagined games, on any machine, and a batch of games gives the same result every time it is run. The harness can also be told to use the real clock, to measure what a second is worth.
 4. **Thinking is a thing that is stepped, not a call that blocks.** `thinking.step(sliceMs)` works for one slice and says whether the time is up. The page calls it between frames. The harness calls it in a loop.
 5. **Finding the cheapest runs is the search's own code, checked against the engine.** It is the inner loop, called for every imagined turn, and asking the engine dig by dig would be several times slower. So `ways.ts` works out a run's cost itself, and a test plays every run it finds on a thousand positions through `applyAction` and holds that the run is legal, collects its nugget, and costs what `ways.ts` said. The engine stays the only judge of what a move costs.
 6. **The computer plays through the same door as a person.** Its actions go to the game source's `act`, one at a time, and are refused like anyone's if they are not legal. The page that shows a person's dig shows the computer's with the same code.
@@ -200,7 +203,7 @@ Nothing changes. If the build finds something `ai` has to ask that `core` works 
 ### 7.2 `config`
 
 - `play`, once Andrei has ruled, one row each in GDD §9's second table: `computer_nuggets_weighed` (10), `computer_run_digs_max` (4), `computer_imagined_choices` (3), `computer_rounds_ahead` (4), and whatever Q63 and §3d bring. `computer_thinking_seconds` and `search_exploration_constant` are there already.
-- `engineering.computer`: `slice_ms` (12), and for the harness `report_games` and `clock_games_a_turn`, the imagined games a turn that its counting clock stands for.
+- `engineering`: `computer_page.slice_ms` (12), and for the harness `computer_report`: the boards in a batch, and the games imagined for a turn when no thinking time is given.
 
 Until he rules, the four numbers are not in `play`. A branch that needs them before then reads them from the proposal in one place in `ai`, marked as not ruled on, and that place is gone before the pull request can merge.
 
@@ -238,7 +241,7 @@ Until he rules, the four numbers are not in `play`. A branch that needs them bef
 
 - `computer-game.ts`: plays one game between computers, each a version with a thinking time, on the counting clock or the real one. Every seat first chooses its starting tools as §3d says, in turn order, so that what is measured is what a person meets.
 - `computers-report.ts`: any number of games at one number of players. It reports wins by seat, turns and rounds, how games ended and with how many nuggets left, money by seat, imagined games a turn, and the machine (its processor, cores and Node version). With two versions named, every board is played from every seating and the report is wins by version.
-- `cli.ts`: `pnpm computers [games] --players=N --seconds=S` and `--against=<version>`.
+- `cli.ts`: `pnpm computer:batch [boards] --players=N` with `--imagined=N` or `--seconds=S`, and `--against=` the stand-ins or the computer with other numbers. `pnpm computer [seed]` prints one game turn by turn, with what the computer weighed.
 
 ---
 
@@ -263,7 +266,7 @@ Until he rules, the four numbers are not in `play`. A branch that needs them bef
 
 - **`ways.ts`:** decision 5's check against the engine, on positions taken from stand-in games at every number of players; the cheapest run on small boards built by hand, among them a run that needs two tools for one rock, one that must buy, and one that must let a tool go; no run through a hex that is already empty or that would leave the turn's digs in two pieces.
 - **`weigh.ts`, `imagine.ts`, `score.ts`:** each line of §3a to §3c as a case of its own, so that a ruling changes a test that names it.
-- **`search.ts`:** with a clock moved by hand it stops within its time, however short, and `turn()` is then a string of legal actions ending the turn (item "Tests" of §1); with one branch it returns it without imagining anything; the same position, dice and clock give the same turn; a position where one branch wins outright is found.
+- **`search.ts`:** with a clock moved by hand it stops within its time, however short, and `turn()` is then a string of legal actions ending the turn (item "Tests" of §1); the same position, dice and clock give the same turn; a position where one branch wins outright is found.
 - **`tools.ts`:** within its time it gives two of the game's rocks; the same board, seats, dice and clock give the same pair; on a board built by hand where one pair alone reaches the nuggets, it takes that pair.
 - **Games it plays against itself always end:** a batch at every number of players on the counting clock, each ending by the last nugget or by everyone passing, none running past a number of turns no real game reaches.
 - **It beats the stand-ins:** a small batch on the counting clock, held to a floor well under what was measured, so that a change that breaks the computer fails a test and an unlucky seed does not.

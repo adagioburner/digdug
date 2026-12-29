@@ -44,4 +44,9 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     games: 100,
     depths: [15, 20, 25, 30, 35],
   },
+  computer_report: {
+    boards: 20,
+    // A computer that imagines more plays no better (docs/plans/PHASE_4.md §3e).
+    imagined: 2000,
+  },
 };

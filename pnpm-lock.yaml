@@ -91,6 +91,9 @@ importers:
 
   tools/harness:
     dependencies:
+      '@digdug/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@digdug/boardgen':
         specifier: workspace:*
         version: link:../../packages/boardgen

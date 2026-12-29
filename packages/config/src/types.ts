@@ -152,6 +152,14 @@ export interface GameReport {
   readonly depths: readonly number[];
 }
 
+/** The batch of games between computers. */
+export interface ComputerReport {
+  /** Boards in a batch, when no number is given. */
+  readonly boards: number;
+  /** Games a computer imagines for a turn, when no thinking time is given. */
+  readonly imagined: number;
+}
+
 /** The pages a game is set up and played on. */
 export interface GamePage {
   /** Characters in the longest name, so that a player's card keeps its width. */
@@ -181,6 +189,7 @@ export interface EngineeringConfig {
   readonly game_page: GamePage;
   readonly standin: StandInKnobs;
   readonly game_report: GameReport;
+  readonly computer_report: ComputerReport;
 }
 
 export interface Config {
