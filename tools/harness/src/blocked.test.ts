@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, type RockType } from '@digdug/config';
+import { DEFAULT_CONFIG, type RockType, withGameValues } from '@digdug/config';
 import { applyAction, boardFromText, createGame, type GameState, hexId, rulesOf } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
@@ -7,13 +7,16 @@ import { playStandInGame } from './play-game.ts';
 
 const rules = rulesOf(DEFAULT_CONFIG.game);
 
-/** A game in its first turn, with these tools for each seat, and basalt at every spot of the market not given. */
+/** What fills the market of a test: tools for rocks that are of no use in it. */
+const OF_NO_USE: readonly RockType[] = ['sand', 'ice', 'limestone', 'slate', 'basalt'];
+
+/** A game in its first turn, with these tools for each seat, and these on the market with others of no use. */
 function game(text: string, tools: RockType[][], market: RockType[] = [], money = 50): GameState {
   const start = createGame({
     rules,
     board: boardFromText(text),
     tools: tools.map((): RockType[] => ['basalt', 'basalt']),
-    market: Array.from({ length: rules.market_size }, (_, spot) => market[spot] ?? 'basalt'),
+    market: [...market, ...OF_NO_USE].slice(0, rules.market_size),
   });
   return { ...start, players: tools.map((own) => ({ money, tools: own.map((rock) => ({ rock, used: false })) })) };
 }
@@ -39,12 +42,12 @@ gr    Au    gr
 
   it('is not when it takes the tools of several players, over several turns', () => {
     const state = game(`
-sa    ic    ic
-   ic    ic
-sa    ic    ic
-   cl    ic
-ic    cl    ic
-   Au    ic
+sa    gr    gr
+   gr    gr
+sa    gr    gr
+   cl    gr
+gr    cl    gr
+   Au    gr
 `, [['sand'], ['clay']]);
     expect(isBlocked(state)).toBe(false);
     expect(isBlocked({ ...state, players: state.players.map(({ money }) => ({ money, tools: [] })) })).toBe(true);
@@ -52,8 +55,8 @@ ic    cl    ic
 
   it('is not while the market has the tool that is lacking, whatever it costs and whoever has the coins', () => {
     expect(isBlocked(game(board, [['sand'], ['clay']]))).toBe(true);
-    expect(isBlocked(game(board, [['sand'], ['clay']], ['ice', 'granite']))).toBe(false);
-    expect(isBlocked(game(board, [['sand'], ['clay']], ['ice', 'granite'], 0))).toBe(false);
+    expect(isBlocked(game(board, [['sand'], ['clay']], ['granite']))).toBe(false);
+    expect(isBlocked(game(board, [['sand'], ['clay']], ['granite'], 0))).toBe(false);
   });
 
   it('is when there is still something to dig, but nothing that leads to a nugget', () => {
@@ -79,7 +82,8 @@ ic    cl    ic
   });
 
   it('is in a whole game until a tool for another rock comes onto the market', () => {
-    const { steps } = playStandInGame('game-3', 2, DEFAULT_CONFIG);
+    // As the market was when Andrei raised it (Q62), with several tools for one rock.
+    const { steps } = playStandInGame('game-3', 2, withGameValues(DEFAULT_CONFIG, { market_rocks_differ: false }));
     const turns = steps.filter(({ action }) => action.type === 'endTurn').map(({ state }) => state);
     const blocked = turns.filter(isBlocked).map(({ turn }) => turn.number);
     expect(blocked).toEqual([16, 17]);

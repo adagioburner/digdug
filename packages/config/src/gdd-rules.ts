@@ -109,8 +109,8 @@ export const GDD_RULES = {
     '[INFERRED ¶2, Q8] A tool bought in place of one already used that turn is a new tool, and can be used that turn too. So a full excavator does not stop a player from buying and using several tools in one turn.',
   discardIsForNothing:
     '[SOURCE chat, 2026-12-25, Q10] A tool a player gets rid of is gone, for nothing.',
-  marketMayHoldTwoAlike:
-    '[SOURCE chat, 2026-12-25, Q11] The market may hold two tools for the same rock at the same time.',
+  marketNeverHasTwoAlike:
+    '[OPEN Q62] The market never has two tools for the same rock at the same time. This is what Claude recommends, and Andrei has not chosen yet. It would replace "yes" for the market in Q11, of 2026-12-25.',
   allStartAtTen:
     '[SOURCE chat, 2026-12-25, Q23] All market tools start the game at 10.',
   replacementMayBeTheSame:
@@ -118,7 +118,7 @@ export const GDD_RULES = {
   newcomerKeepsItsPrice:
     '[SOURCE chat, 2026-12-25, Q38] A tool that comes onto the market during a turn, in place of one just bought, does not drop in price at the end of that turn: the next player sees it at 10.',
   everyRockEquallyLikely:
-    '[SOURCE chat, 2026-12-25, Q39] Market tools are drawn with each of the seven rocks equally likely, the first five and every replacement. Andrei: "for now, yes".',
+    '[SOURCE chat, 2026-12-25, Q39] Market tools are drawn with each of the seven rocks equally likely, the first five and every replacement. Andrei: "for now, yes". [INFERRED Q39, Q62] Each is drawn from the rocks that no other tool on the market is for, and each of those is equally likely.',
 
   // GDD §7. End of the Game
   endOnTheLastNugget:

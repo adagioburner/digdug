@@ -1,5 +1,7 @@
+import type { Rules } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
+import { hotseatGame } from './hotseat.ts';
 import { browserStore, forget, keepAsItGoes, resume } from './kept.ts';
 import { FORBIDDEN, gameFrom, memoryStore, playAtRandom } from './testing.ts';
 
@@ -39,6 +41,18 @@ describe('a game kept in the browser', () => {
     back?.startOver();
     expect(resume(store)?.view()).toEqual(game.view());
     expect(back?.view()).toEqual(game.view());
+  });
+
+  it('from before the market had only different rocks goes on with the market it had (Q62)', () => {
+    const store = memoryStore();
+    const { start } = gameFrom('digdug', 2);
+    const { market_rocks_differ: _, ...before } = start.rules;
+    const game = hotseatGame({ ...start, rules: before as Rules });
+    // The market of the seed digdug as it was drawn then.
+    expect(game.view().state.market.map((offer) => offer?.rock)).toEqual(['limestone', 'limestone', 'slate', 'granite', 'granite']);
+    keepAsItGoes(store, game);
+    playAtRandom(game, 'a', { actions: 60 });
+    expect(resume(store)?.view()).toEqual(game.view());
   });
 
   it('is one for each browser: another takes its place, and New game forgets it', () => {

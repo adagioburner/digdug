@@ -67,6 +67,7 @@ describe('createGame', () => {
     ['seven players', { tools: new Array(7).fill(['sand', 'clay']) }, 'a game takes 2 to 6 players, not 7'],
     ['a rock that is no rock', { tools: [['sand', 'clay'], ['sand', 'nugget']] }, 'no rock called “nugget”'],
     ['a market with four tools', { market: SETUP.market.slice(1) }, 'the market has 5 tools, not 4'],
+    ['a market with two tools for one rock', { market: ['sand', 'clay', 'ice', 'slate', 'clay'] }, 'this has two for clay'],
     ['a board with no nugget', { board: { ...BOARD, cells: BOARD.cells.map(() => 'sand') } }, 'has nothing to play for'],
   ] as [string, object, string][])('refuses %s', (_, wrong, message) => {
     const setup = { ...SETUP, ...wrong } as GameSetup;

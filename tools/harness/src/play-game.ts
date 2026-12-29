@@ -3,11 +3,11 @@ import type { Config } from '@digdug/config';
 import {
   applyAction,
   createGame,
-  drawsNeeded,
-  drawTools,
+  firstMarket,
   type GameEvent,
   type GameSetup,
   type GameState,
+  marketDraws,
   marketStream,
   rulesOf,
   type Seed,
@@ -42,13 +42,13 @@ export function playStandInGame(seed: Seed, players: number, config: Config): Pl
     rules,
     board,
     tools: standInStartingTools(board, players, config),
-    market: drawTools(draws, rules, rules.market_size),
+    market: firstMarket(draws, rules),
   };
   const steps: PlayedStep[] = [];
   let state = createGame(setup);
   while (state.result === null) {
     const action = standInAction(state, config.engineering.standin);
-    const drawn = drawTools(draws, rules, drawsNeeded(state, action));
+    const drawn = marketDraws(draws, state, action);
     const outcome = applyAction(state, action, drawn);
     steps.push({ action, draws: drawn, ...outcome });
     state = outcome.state;

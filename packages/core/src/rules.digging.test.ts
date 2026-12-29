@@ -298,7 +298,7 @@ describe(GDD_RULES.startOverUndoesAll, () => {
       rules: RULES,
       board: boardFromText(BOARD),
       tools: [['sand', 'clay'], ['sand', 'clay']],
-      market: ['ice', 'ice', 'ice', 'ice', 'ice'],
+      market: ['ice', 'limestone', 'slate', 'granite', 'basalt'],
     };
     const start = createGame(setup);
     const before: Step[] = [{ action: digAt(start, 1, 1), draws: [] }, { action: END_TURN, draws: [] }];

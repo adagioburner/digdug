@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { standInAction, standInStartingTools } from './standin.ts';
 
 const { standin: knobs } = DEFAULT_CONFIG.engineering;
-const rules = rulesOf(DEFAULT_CONFIG.game);
+// The markets here are drawn by hand, and most hold several tools for one rock.
+const rules = { ...rulesOf(DEFAULT_CONFIG.game), market_rocks_differ: false };
 
 /** A game in its first turn with these tools for each seat, and this market of rocks and prices. */
 function game(text: string, tools: RockType[][], market: [RockType, number][] = [], money = 50): GameState {

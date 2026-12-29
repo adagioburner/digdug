@@ -2,11 +2,12 @@ import { GDD_RULES, ROCK_TYPES, type RockType } from '@digdug/config';
 import { describe, expect, it } from 'vitest';
 
 import type { Action } from './actions.ts';
-import { applyAction, drawsNeeded } from './apply.ts';
+import { applyAction } from './apply.ts';
+import { boardFromText } from './board.ts';
 import { legalActions, whyIllegal } from './legal.ts';
-import { drawTools, marketStream } from './market.ts';
+import { drawsNeeded, firstMarket, marketDraws, marketStream } from './market.ts';
 import { createRng } from './rng.ts';
-import type { GameState } from './state.ts';
+import { createGame, type GameState, type Rules } from './state.ts';
 import { at, buy, digs, END_TURN, gameOn, marketOf, moneyOf, play, pricesOf, RULES, toolsOf } from './testing.ts';
 
 /** GDD §6, statement by statement. */
@@ -20,6 +21,18 @@ sa    sa    sa
    sa    sa
 sa    sa    Au
    sa    sa
+`;
+
+/** The same, with other rocks further down. */
+const LAYERS = `
+sa    sa    sa
+   sa    sa
+sa    sa    sa
+   sa    sa
+cl    cl    cl
+   cl    cl
+sl    sl    Au
+   sl    sl
 `;
 
 const MARKET: [RockType, number][] = [['sand', 7], ['clay', 3], ['ice', 10], ['slate', 1], ['basalt', 5]];
@@ -137,7 +150,7 @@ describe(GDD_RULES.newcomerShownNextTurn, () => {
   it('shows it to the next player', () => {
     const { state } = play(gameOn(BOARD, { market: MARKET }), buy(1), END_TURN);
     expect(state.onTurn).toBe(1);
-    expect(marketOf(state)[1]).toEqual(['basalt', 10]);
+    expect(marketOf(state)[1]).toEqual(['granite', 10]);
   });
 });
 
@@ -242,7 +255,7 @@ describe(GDD_RULES.anyNumberUsableAtOnce, () => {
 
 describe(GDD_RULES.anyOrder, () => {
   it('lets a player dig, buy, dig again and buy again', () => {
-    const state = gameOn(BOARD, { tools: [['sand'], []], market: [['sand', 5], ['sand', 5], ['ice', 5], ['ice', 5], ['ice', 5]] });
+    const state = gameOn(LAYERS, { tools: [['sand'], []], market: MARKET });
     const after = play(state, digs(1, 1), buy(0), digs(1, 2), buy(1), digs(1, 3)).state;
     expect(after.turn).toMatchObject({ number: 1, bought: 2 });
     expect(after.turn.cleared).toHaveLength(3);
@@ -251,13 +264,10 @@ describe(GDD_RULES.anyOrder, () => {
 
 describe(GDD_RULES.replacedToolUsableAgain, () => {
   it('digs with the tool bought in place of one already used', () => {
-    const state = gameOn(BOARD, {
-      tools: [['sand', 'ice', 'ice', 'ice', 'ice'], []],
-      market: [['sand', 5], ['sand', 5], ['sand', 5], ['ice', 5], ['ice', 5]],
-    });
-    const after = play(state, digs(1, 1), buy(0, 0), digs(1, 2), buy(1, 0), digs(1, 3), buy(2, 0), digs(1, 4)).state;
+    const state = gameOn(LAYERS, { tools: [['sand', 'ice', 'ice', 'ice', 'ice'], []], market: MARKET });
+    const after = play(state, digs(1, 1), buy(0, 0), digs(1, 2), buy(1, 0), digs(1, 3), buy(3, 0), digs(1, 4)).state;
     expect(after.turn.cleared).toHaveLength(4);
-    expect(toolsOf(after, 0)).toEqual(['sand', 'ice', 'ice', 'ice', 'ice']);
+    expect(toolsOf(after, 0)).toEqual(['slate', 'ice', 'ice', 'ice', 'ice']);
   });
 });
 
@@ -270,11 +280,43 @@ describe(GDD_RULES.discardIsForNothing, () => {
   });
 });
 
-describe(GDD_RULES.marketMayHoldTwoAlike, () => {
-  it('starts and goes on with several tools for one rock', () => {
-    const state = gameOn(BOARD, { market: [['ice', 10], ['ice', 10], ['ice', 4], ['sand', 1], ['sand', 1]] });
-    const { state: after } = applyAction(state, END_TURN, ['ice', 'ice']);
-    expect(marketOf(after)).toEqual([['ice', 9], ['ice', 9], ['ice', 3], ['ice', 10], ['ice', 10]]);
+describe(GDD_RULES.marketNeverHasTwoAlike, () => {
+  const TWICE = 'the market never has two tools for the same rock, and this has two for ice';
+  const start = (rules: Rules, market: readonly RockType[]): GameState =>
+    createGame({ rules, board: boardFromText(BOARD), tools: [['sand', 'clay'], ['sand', 'clay']], market });
+
+  it('refuses a first market with two for one rock', () => {
+    expect(() => start(RULES, ['ice', 'sand', 'ice', 'slate', 'basalt'])).toThrow(TWICE);
+  });
+
+  it('refuses a tool for a rock that another on the market is for, and two for one rock at once', () => {
+    const { state } = play(gameOn(BOARD, { market: MARKET }), buy(0));
+    // Sand was bought and slate reaches 0. Clay, ice and basalt stay.
+    expect(() => applyAction(state, END_TURN, ['ice', 'granite'])).toThrow(TWICE);
+    expect(() => applyAction(gameOn(BOARD, { market: [['ice', 1], ...MARKET.slice(1)] }), END_TURN, ['ice', 'ice'])).toThrow(TWICE);
+    expect(marketOf(applyAction(state, END_TURN, ['granite', 'limestone']).state).map((offer) => offer?.[0]))
+      .toEqual(['granite', 'clay', 'ice', 'limestone', 'basalt']);
+  });
+
+  it('draws it so, for a first market and for what comes onto it later', () => {
+    const rng = createRng('never two alike');
+    for (let i = 0; i < 500; i++) expect(new Set(firstMarket(rng, RULES)).size).toBe(RULES.market_size);
+    const { state } = play(gameOn(BOARD, { market: MARKET }), buy(0));
+    for (let i = 0; i < 500; i++) {
+      const draws = marketDraws(rng, state, END_TURN);
+      expect(new Set(['clay', 'ice', 'basalt', ...draws]).size).toBe(RULES.market_size);
+    }
+  });
+
+  it('is not a rule of a game kept from before there was one, which plays on as it began', () => {
+    const { market_rocks_differ: _, ...before } = RULES;
+    const rules = before as Rules;
+    const state = start(rules, ['ice', 'ice', 'ice', 'sand', 'sand']);
+    expect(marketOf(state).map((offer) => offer?.[0])).toEqual(['ice', 'ice', 'ice', 'sand', 'sand']);
+    const { state: bought } = play(state, buy(4));
+    expect(marketOf(applyAction(bought, END_TURN, ['ice']).state)[4]).toEqual(['ice', 10]);
+    const drawn = Array.from({ length: 100 }, (_each, i) => firstMarket(createRng(`market ${i}`), rules));
+    expect(drawn.some((rocks) => new Set(rocks).size < rocks.length)).toBe(true);
   });
 });
 
@@ -287,23 +329,23 @@ describe(GDD_RULES.allStartAtTen, () => {
 describe(GDD_RULES.replacementMayBeTheSame, () => {
   it('takes a draw for the rock just sold', () => {
     const { state } = play(gameOn(BOARD, { market: MARKET }), buy(1));
-    expect(marketOf(applyAction(state, END_TURN, ['clay', 'ice']).state)[1]).toEqual(['clay', 10]);
+    expect(marketOf(applyAction(state, END_TURN, ['clay', 'granite']).state)[1]).toEqual(['clay', 10]);
   });
 });
 
 describe(GDD_RULES.newcomerKeepsItsPrice, () => {
   it('shows the next player a tool that came in place of a bought one at 10, and drops it from then on', () => {
     const { state: bought } = play(gameOn(BOARD, { market: MARKET }), buy(1));
-    const next = applyAction(bought, END_TURN, ['ice', 'basalt']).state;
-    expect(marketOf(next)).toEqual([['sand', 6], ['ice', 10], ['ice', 9], ['basalt', 10], ['basalt', 4]]);
-    expect(marketOf(play(next, END_TURN).state)[1]).toEqual(['ice', 9]);
+    const next = applyAction(bought, END_TURN, ['granite', 'limestone']).state;
+    expect(marketOf(next)).toEqual([['sand', 6], ['granite', 10], ['ice', 9], ['limestone', 10], ['basalt', 4]]);
+    expect(marketOf(play(next, END_TURN).state)[1]).toEqual(['granite', 9]);
   });
 
   it('does the same for a tool that came in place of one that reached 0, from the turn after', () => {
     // It arrives as the turn ends, so the next player sees it at 10, and the one after at 9.
-    const { state } = applyAction(gameOn(BOARD, { market: MARKET }), END_TURN, ['ice']);
-    expect(marketOf(state)[3]).toEqual(['ice', 10]);
-    expect(marketOf(play(state, buy(0), END_TURN).state)[3]).toEqual(['ice', 9]);
+    const { state } = applyAction(gameOn(BOARD, { market: MARKET }), END_TURN, ['granite']);
+    expect(marketOf(state)[3]).toEqual(['granite', 10]);
+    expect(marketOf(play(state, buy(0), END_TURN).state)[3]).toEqual(['granite', 9]);
   });
 
   it('takes one draw for each spot, bought from or fallen to 0', () => {
@@ -314,24 +356,38 @@ describe(GDD_RULES.newcomerKeepsItsPrice, () => {
 });
 
 describe(GDD_RULES.everyRockEquallyLikely, () => {
-  it('draws each of the seven about as often', () => {
-    const drawn = drawTools(createRng('draws'), RULES, 70_000);
-    for (const rock of ROCK_TYPES) {
-      const share = drawn.filter((other) => other === rock).length / drawn.length;
-      expect(share, rock).toBeGreaterThan(1 / 7 - 0.01);
-      expect(share, rock).toBeLessThan(1 / 7 + 0.01);
+  /** How often each rock is among some that were drawn. */
+  const shareOf = (rock: RockType, drawn: readonly RockType[]): number => drawn.filter((other) => other === rock).length / drawn.length;
+
+  it('has each of the seven about as often in every spot of a first market', () => {
+    const rng = createRng('draws');
+    const markets = Array.from({ length: 20_000 }, () => firstMarket(rng, RULES));
+    for (let spot = 0; spot < RULES.market_size; spot++) {
+      const drawn = markets.map((market) => market[spot] as RockType);
+      for (const rock of ROCK_TYPES) expect(Math.abs(shareOf(rock, drawn) - 1 / 7), `${rock} in spot ${spot}`).toBeLessThan(0.015);
     }
   });
 
+  it('has each rock that may come onto it later about as often', () => {
+    // Slate reaches 0. Sand, clay, ice and basalt stay, so one of the other three comes, slate again included.
+    const rng = createRng('draws');
+    const state = gameOn(BOARD, { market: MARKET });
+    const drawn = Array.from({ length: 9_000 }, () => marketDraws(rng, state, END_TURN)[0] as RockType);
+    expect(new Set(drawn)).toEqual(new Set(['limestone', 'slate', 'granite']));
+    for (const rock of ['limestone', 'slate', 'granite'] as const) expect(Math.abs(shareOf(rock, drawn) - 1 / 3), rock).toBeLessThan(0.02);
+  });
+
   it('goes by the config’s weights, so that another answer drops in', () => {
-    const none = { sand: 0, clay: 0, ice: 0, limestone: 0, slate: 0, granite: 0, basalt: 0 };
-    const drawn = drawTools(createRng('draws'), { ...RULES, market_draw_weights: { ...none, ice: 3, basalt: 1 } }, 4000);
+    const weights = { sand: 0, clay: 0, ice: 3, limestone: 0, slate: 0, granite: 0, basalt: 1 };
+    const rng = createRng('draws');
+    const drawn = Array.from({ length: 4000 }, () => firstMarket(rng, { ...RULES, market_size: 1, market_draw_weights: weights })).flat();
     expect(new Set(drawn)).toEqual(new Set(['ice', 'basalt']));
-    expect(drawn.filter((rock) => rock === 'ice').length / 4000).toBeCloseTo(0.75, 1);
+    expect(shareOf('ice', drawn)).toBeCloseTo(0.75, 1);
   });
 
   it('gives a seeded game a stream of its own', () => {
-    expect(drawTools(marketStream('digdug'), RULES, 20)).toEqual(drawTools(marketStream('digdug'), RULES, 20));
-    expect(drawTools(marketStream('digdug'), RULES, 20)).not.toEqual(drawTools(createRng('digdug'), RULES, 20));
+    const markets = (rng: ReturnType<typeof createRng>): RockType[][] => Array.from({ length: 4 }, () => firstMarket(rng, RULES));
+    expect(markets(marketStream('digdug'))).toEqual(markets(marketStream('digdug')));
+    expect(markets(marketStream('digdug'))).not.toEqual(markets(createRng('digdug')));
   });
 });

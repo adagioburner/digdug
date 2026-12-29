@@ -4,8 +4,9 @@ import type { Action, Buy, Dig, GameEvent } from './actions.ts';
 import { cellAt, isNugget } from './board.ts';
 import { neighbours } from './hex.ts';
 import { type PickedTool, playerOnTurn, type Refusal, toolForDig, whyIllegal } from './legal.ts';
+import { drawsNeeded, isWithdrawn, stayingRocks } from './market.ts';
 import { endingIsAPass, passEndsTheGame } from './passing.ts';
-import { checkRock, type GameResult, type GameState, type MarketTool, type Player, richest } from './state.ts';
+import { checkMarket, checkRock, type GameResult, type GameState, type MarketTool, type Player, richest } from './state.ts';
 
 /** Thrown when an action is not one the player on turn may do. */
 export class IllegalAction extends Error {
@@ -27,7 +28,7 @@ export interface Outcome {
 /**
  * Plays one action of the player on turn. This is the only thing that moves a
  * game on, and it leaves the state it was given as it was. `draws` are the rocks
- * of the tools that come onto the market, exactly as many as `drawsNeeded` says.
+ * of the tools that come onto the market, as `marketDraws` draws them.
  */
 export function applyAction(state: GameState, action: Action, draws: readonly RockType[] = []): Outcome {
   const refusal = whyIllegal(state, action);
@@ -35,6 +36,7 @@ export function applyAction(state: GameState, action: Action, draws: readonly Ro
   const needed = drawsNeeded(state, action);
   if (draws.length !== needed) throw new RangeError(`this action takes ${needed} market draws, not ${draws.length}`);
   for (const rock of draws) checkRock(state.rules, rock);
+  if (needed > 0) checkMarket(state.rules, [...stayingRocks(state), ...draws]);
 
   switch (action.type) {
     case 'dig':
@@ -44,16 +46,6 @@ export function applyAction(state: GameState, action: Action, draws: readonly Ro
     case 'endTurn':
       return endTurn(state, draws);
   }
-}
-
-/**
- * How many tools come onto the market when this action is played. They all come
- * as a turn ends, so nothing in a turn tells the player what comes next, and it
- * can be started over (Q51).
- */
-export function drawsNeeded(state: GameState, action: Action): number {
-  if (action.type !== 'endTurn' || passEndsTheGame(state)) return 0;
-  return state.market.filter((offer) => offer === null || isWithdrawn(state, offer)).length;
 }
 
 /** GDD §4 and §5. */
@@ -149,11 +141,6 @@ function endTurn(state: GameState, draws: readonly RockType[]): Outcome {
   const turn = { number: state.turn.number + 1, cleared: [], bought: 0 };
   events.push({ type: 'turnStarted', seat: onTurn, turn: turn.number });
   return { state: { ...state, players, market, onTurn, turn, passesInARow }, events };
-}
-
-/** Whether a market tool is replaced when the turn ends, rather than dropping in price. */
-function isWithdrawn({ rules }: GameState, { price }: MarketTool): boolean {
-  return price - rules.market_price_drop <= rules.market_replacement_price;
 }
 
 /** The most money wins, a tie shared (GDD §7). */

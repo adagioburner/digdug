@@ -5,10 +5,10 @@ import {
   type Board,
   canStartOver,
   createGame,
-  drawsNeeded,
-  drawTools,
   endedTurns,
+  firstMarket,
   IllegalAction,
+  marketDraws,
   marketStream,
   type Rules,
   type Seed,
@@ -41,7 +41,7 @@ export interface HotseatGame extends PlaySource {
 export function hotseatGame(start: HotseatStart): HotseatGame {
   const { seed, marketSeed, seats, rules, board, tools } = start;
   const draws = marketStream(marketSeed);
-  const first = createGame({ rules, board, tools, market: drawTools(draws, rules, rules.market_size) });
+  const first = createGame({ rules, board, tools, market: firstMarket(draws, rules) });
   const listeners = new Set<() => void>();
   let view: GameView = { start: first, steps: [], state: first };
   const change = (next: GameView): void => {
@@ -54,7 +54,7 @@ export function hotseatGame(start: HotseatStart): HotseatGame {
     // Asked before anything is drawn: a refused action must leave the market's stream where it was.
     const refusal = whyIllegal(before, action);
     if (refusal !== null) throw new IllegalAction(refusal);
-    const drawn = drawTools(draws, rules, drawsNeeded(before, action));
+    const drawn = marketDraws(draws, before, action);
     const outcome = applyAction(before, action, drawn);
     change({ ...view, steps: [...view.steps, { action, draws: drawn, ...outcome }], state: outcome.state });
   };

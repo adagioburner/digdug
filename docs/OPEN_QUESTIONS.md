@@ -930,3 +930,5 @@ Turns a game with 3, 4, 5 and 6 players: 28.6, 31.7, 34.2 and 37.6 as it is; 27.
 - D: The market has 7 spots, one for each rock, and a tool that leaves is replaced by one for the same rock. Nothing about the market is random any more.
 
 Recommended: A. It takes away nearly all blocked games and leaves prices and the length of games as they are, so prices can be judged on their own once it has been played.
+
+A is built, to be tried on the preview site of its pull request while the question is open. It is one value of the config, `market_rocks_differ`. C and D need it too, with one more number changed. A game that was begun before it, and is kept in a browser, goes on with the market it had.

@@ -25,10 +25,12 @@ describe('measureGames', () => {
   });
 
   it('counts the turns that began blocked, and the games with one (Q62)', () => {
-    const measure = measureGames(2, DEFAULT_CONFIG, 4);
+    // As the market was when Andrei raised it, with several tools for one rock.
+    const before = withGameValues(DEFAULT_CONFIG, { market_rocks_differ: false });
+    const measure = measureGames(2, before, 4);
     // No game begins blocked, so every turn that did is what the end of another turn left.
     const each = [1, 2, 3, 4].map((i) => {
-      const { steps } = playStandInGame(gameSeed(i), 2, DEFAULT_CONFIG);
+      const { steps } = playStandInGame(gameSeed(i), 2, before);
       return steps.filter(({ action, state }) => action.type === 'endTurn' && state.result === null && isBlocked(state)).length;
     });
     expect(each).toEqual([0, 0, 2, 0]);
