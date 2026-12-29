@@ -1,6 +1,6 @@
 import { DEFAULT_CONFIG } from '@digdug/config';
 import { type Action, canStartOver, endingIsAPass, type GameState, type HexId, passEndsTheGame, playerOnTurn, roundOf } from '@digdug/core';
-import { type CSSProperties, useEffect, useMemo, useState } from 'react';
+import { type CSSProperties, useMemo, useState } from 'react';
 
 import { Excavator } from '../art/excavators.tsx';
 import { Ask, Dialog } from '../Ask.tsx';
@@ -47,10 +47,12 @@ export function PlayScreen({ source, onNewGame }: Props) {
   /** The market spot tapped, while the player still has to say which of their tools goes for it. */
   const [buying, setBuying] = useState<number | null>(null);
   const [open, setOpen] = useState<Open | null>(over ? 'end' : null);
-  // Whoever ends the game, the result comes up over whatever is open.
-  useEffect(() => {
-    if (over) setOpen('end');
-  }, [over]);
+  // Whoever ends the game, the result comes up with its last move, over whatever is open.
+  const [wasOver, setWasOver] = useState(over);
+  if (over && !wasOver) {
+    setWasOver(true);
+    setOpen('end');
+  }
   // What was played before the page was opened is not shown again.
   const [playedBefore] = useState(steps);
 
