@@ -78,18 +78,23 @@ test('computers play each other to the end with nobody touching the page, a relo
   test.setTimeout(240_000);
   await page.goto('/');
   await page.getByLabel('Board', { exact: true }).fill('digdug');
-  await makeComputer(page, 0, 'Rob');
-  await makeComputer(page, 1, 'Bob');
+  await page.getByText('3', { exact: true }).tap();
+  for (const [place, name] of ['Rob', 'Bob', 'Mob'].entries()) await makeComputer(page, place, name);
   await button(page, 'Start').tap();
-  await expect(page.getByText('Rob is choosing its tools…')).toBeVisible();
-  await expect(page.getByText('Bob is choosing its tools…')).toBeVisible();
+  for (const name of ['Rob', 'Bob', 'Mob']) await expect(page.getByText(`${name} is choosing its tools…`)).toBeVisible();
   await expect(page.getByText('Rob is thinking…').first()).toBeVisible();
   await expect(page.getByText('Bob is thinking…').first()).toBeVisible({ timeout: 20_000 });
 
-  const cleared = page.locator('[data-cell="empty"]');
-  await expect.poll(() => cleared.count(), { timeout: 60_000 }).toBeGreaterThan(8);
-  await page.reload();
-  // What was dug in turns that are over is still gone. The turn being played may have been started over.
-  expect(await cleared.count()).toBeGreaterThan(2);
+  // A second is not the same thought on every machine, so neither is the game. Once in a while they all pass before
+  // anyone has dug, and share it. That is a whole game too, with nothing in it to reload.
+  const round = page.getByText(/^Round [3-9]$/);
+  await expect(round.or(result(page)).first()).toBeVisible({ timeout: 90_000 });
+  if (!(await result(page).isVisible())) {
+    const cleared = await page.locator('[data-cell="empty"]').count();
+    await page.reload();
+    await expect(round).toBeVisible();
+    // What was dug in turns that are over is still gone. Only the turn being played is started over.
+    expect(await page.locator('[data-cell="empty"]').count()).toBeGreaterThan(cleared / 2);
+  }
   await expect(result(page)).toBeVisible({ timeout: 180_000 });
 });
