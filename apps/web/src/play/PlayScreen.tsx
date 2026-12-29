@@ -31,8 +31,8 @@ interface Props {
  * A game being played. A tap digs or buys at once, since the turn can be started
  * over until it ends (Q51). Everything scrolls, so that nothing takes room from
  * the board (Q56): the players and the market above it, and both above and below
- * it the buttons that end a turn and, next to the board, the tools that are left
- * for it (Q61). Only the board goes on sideways. It shows what the source has and
+ * it the buttons that end a turn and, next to the board, everyone's tools that are
+ * left for it (Q61). Only the board goes on sideways. It shows what the source has and
  * sends back what the player on turn does. What may be done, what it costs and
  * what came of it are all the rules engine's word (game/view.ts).
  */

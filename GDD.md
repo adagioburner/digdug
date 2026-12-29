@@ -14,6 +14,8 @@ Changed on 2026-12-28 at 03:39 UTC, at Andrei's word on playing it: the board is
 
 Changed on 2026-12-28 at 14:52 UTC, at Andrei's word on playing it: the tools the player on turn can still use are shown large, right beside the board (§11.10, Q61). No rule changed.
 
+Changed on 2026-12-29 at 02:13 UTC, at Andrei's word on playing it: every player's tools are shown beside the board, not only those of the player on turn (§11.10, Q61). No rule changed.
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
@@ -558,7 +560,9 @@ Andrei's answers of 2026-12-26 at 14:11 UTC on the first game screens, quoted in
 
 [SOURCE chat, 2026-12-28, Q60] The board can be scrolled and zoomed. [INFERRED Q60] One finger scrolls it in every direction, and what is above and below it scrolls up and down with it but not sideways. Two fingers zoom it, out to where its whole width is on the screen, and in to twice the size it opens at. It opens on its middle with 10 hexes across the screen of a phone, the size Andrei found right for tapping (Q13).
 
-[SOURCE chat, 2026-12-28, Q61] The tools the player on turn can still use are close to the board and easy to see: "When one plays their turn, they need to first of all see the remaining tools they can use. Can we put them closer to the board and more visible?". [INFERRED Q61] They are the player's own tools not used yet this turn, each as a large hex with its name, in a band of the player's colour right above the board and again right below it. A tool leaves the band once it is used. The band scrolls with everything else (Q56). The other players' tools, which cost a coin, are on their cards.
+[SOURCE chat, 2026-12-28, Q61] The tools the player on turn can still use are close to the board and easy to see: "When one plays their turn, they need to first of all see the remaining tools they can use. Can we put them closer to the board and more visible?". [INFERRED Q61] They are in a band of the player's colour right above the board and again right below it, the player's own as large hexes with their names. A tool leaves the band once it is used this turn. The band scrolls with everything else (Q56).
+
+[SOURCE chat, 2026-12-29, Q61] The other players' tools are in the band too: "we need to see all tools close to the digging area, not only the current player's. After all they can use all of them, the difference is only price". [INFERRED Q61] They are under the player's own, smaller, beside a picture of their owner's excavator, with one line that says what a dig with them costs. Their owners stand in turn order from the player on turn, which is the order in which a dig takes a tool (§4). An owner whose tools are all used keeps their place, so the board does not move in the middle of a turn. The others' tools are grey while the player has too few coins to pay for one.
 
 [SOURCE chat, 2026-12-27, Q51] A tap on a hex that can be dug digs it at once: "The dig button is not needed if one can always restart their turn". [INFERRED Q51] A tap on any other hex does nothing.
 
