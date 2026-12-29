@@ -83,7 +83,7 @@ A hex touches the hexes two lines above and below it, and the four beside it on 
 
 **What is allowed** is in one place, `whyIllegal(state, action)` (`legal.ts`), which gives the reason or nothing. `legalActions(state)` lists everything the player on turn may do, and is exactly the actions `whyIllegal` has nothing against. A test tries every action there is, allowed or not, against `applyAction`.
 
-**No player chooses the tool for a dig.** `toolForDig(state, hex)` gives the tool the rules take, whose it is and what it costs: the player's own if one can still dig that rock this turn, otherwise that of the next player in turn order who has one (GDD §4).
+**No player chooses the tool for a dig.** `toolForDig(state, hex)` gives the tool the rules take, whose it is and what it costs: the player's own if one can still dig that rock this turn, otherwise that of the next player in turn order who has one (GDD §4). `toolsAtHand(state)` gives everyone's tools that can still dig this turn, in that same order and with what each costs, for the band beside the board (Q61).
 
 **One place a turn** is kept dig by dig: after a turn's first dig, each one must touch a hex emptied earlier in the same turn. This and the other points where the GDD's words had to be read one way are in the GDD, marked `[INFERRED]`.
 
@@ -159,7 +159,7 @@ pnpm game:batch 100 --depths=30,60       # turns on boards of these depths, each
 | `kept.ts` | The game as the browser keeps it: its start, with its own rules and board, and every action since. It is played again on opening the page. |
 | `journal.ts`, `words.ts` | The turn log, and everything else a page of the game says. |
 
-**`setup/`** is New game: `local.ts` has the seats and what may be done with them, `start.ts` makes a game of them, and `SetupScreen.tsx` shows them. **`play/`** is the play screen and its parts. Nothing on it stays in place while the page scrolls (Q56). A tap digs or buys at once, since the turn can be started over (Q51), and `BoardView` outlines the hexes it is given by what each costs (Q55).
+**`setup/`** is New game: `local.ts` has the seats and what may be done with them, `start.ts` makes a game of them, and `SetupScreen.tsx` shows them. **`play/`** is the play screen and its parts. Nothing on it stays in place while the page scrolls (Q56). A tap digs or buys at once, since the turn can be started over (Q51), and `BoardView` outlines the hexes it is given by what each costs (Q55). `ToolsLeft`, right above the board and right below it, has everyone's tools that are left for the turn (Q61). It is as tall at the end of a turn as at its start, so that the board stays where it is while someone digs. A test holds that the outlines and the band say the same.
 
 **The board scrolls and zooms** (Q60, `Zoomable.tsx`). The whole play screen is one element that scrolls both ways, so one finger can take the board in any direction with the browser's own scrolling, and everything but the board is held in place sideways by CSS alone. Two fingers are the page's own work, since a browser's zoom would take the buttons with it: while they move, the board is only stretched, and when they let go it is drawn at its new size and scrolled so that what was between the fingers still is. The arithmetic is in `zoom.ts`, apart from the page. How far it zooms is in the config, under `game_page`.
 

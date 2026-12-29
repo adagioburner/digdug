@@ -4,7 +4,7 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28; Q62 on 2026-12-29, with Q11 changed by it. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28, with Q61 changed on 2026-12-29; Q62 on 2026-12-29, with Q11 changed by it. **Withdrawn:** Q41, Q42.
 
 **Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
@@ -873,16 +873,24 @@ What else follows, marked `[INFERRED]` in the GDD for Andrei to strike:
 - How scrolling and zooming work (§11.10): one finger scrolls, two zoom, and a game opens with 10 hexes across the screen.
 
 <a id="q61"></a>
-### Q61. ~~Where does a player see the tools left for their turn?~~ **Answered 2026-12-28: large, right beside the board**
+### Q61. ~~Where does a player see the tools left for their turn?~~ **Changed 2026-12-29: right beside the board, everyone's tools and not only their own (on 2026-12-28: large, right beside the board, which stands)**
 
 GDD §11.10. This came from Andrei and not from a question here, 2026-12-28 at 14:52 UTC, on playing it: *"one last change here. Ehen one plays their turn, they need to first of all see the remaining tools they can use. Can we put them closer to the board and more visible?"*. Until then they were only on the player's card, small, above the buttons and the market.
 
 What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
 
-- The band has the player's own tools that are not used yet, and a used one leaves it. The other players' tools can be used too, for a coin each. They stay on their cards.
+- The band has the player's own tools that are not used yet, and a used one leaves it. The other players' tools can be used too, for a coin each. They stayed on their cards only, which Andrei changed the next day, below.
 - It is there twice, above the board and below it, as the buttons that end a turn are, so the next player sees their tools wherever the turn before was ended.
 - It scrolls away with the rest, since everything does ([Q56](#q56)).
 - To make room, the market moved up, and whose turn it is now shares a line with the buttons.
+
+**Changed 2026-12-29.** Andrei at 02:13 UTC, on playing it: *"we need to see all tools close to the digging area, not only the current player's. After all they can use all of them, the difference is only price"*. So the band has everyone's tools that are left for the turn. What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
+
+- The player's own come first and stay large, with their names. The others' are under them, smaller and without names, since with 6 players there can be 25 of them. The line above them says what each costs.
+- Their owners stand in turn order from the player on turn. A dig takes the first tool in that order that clears the rock (GDD §4), so the band also shows who would be paid.
+- An owner whose tools are all used keeps their place, so the band is as tall at the end of a turn as at its start and the board does not move under the finger.
+- The others' tools are grey while the player has too few coins to pay for one, as a market tool is.
+- The cards at the top of the page still have everyone's tools as well, beside their money.
 
 ---
 

@@ -128,11 +128,17 @@ test('two players set up a game, play it to its end on one phone, and start anot
     await expect(page.getByRole('status')).toHaveText('Ann’s turn');
     expect(await money(page)).toEqual([50, 50]);
     const left = page.locator('.tools-left').first().locator('.tool');
+    const bens = page.locator('.tools-left').first().locator('.others [data-seat="1"] ul li');
     await expect(left).toHaveText(['clay', 'sand']);
+    await expect(bens).toHaveText(['clay', 'sand']);
     await dig(page, 20, 1);
     await expect(left).toHaveCount(1);
+    await expect(bens).toHaveCount(2);
     expect(await money(page)).toEqual([50, 50]);
+    // The next one takes Ben's tool, for a coin.
     await dig(page, 20, 2);
+    await expect(left).toHaveCount(1);
+    await expect(bens).toHaveCount(1);
     expect(await money(page)).toEqual([49, 51]);
     await dig(page, 20, 3);
     expect(await money(page)).toEqual([54, 51]);
@@ -186,8 +192,10 @@ test('two players set up a game, play it to its end on one phone, and start anot
   const done = { digs: 0, purchases: 0, passes: 0 };
   await test.step('they play on to the end', async () => {
     const result = page.getByRole('dialog').getByRole('heading', { name: /win/ });
+    const heights = new Set<number>();
     // Far more than a game of two takes, so that a game that never ends fails here.
     for (let taps = 0; taps < 1000 && !(await result.isVisible()); taps++) {
+      heights.add(await page.locator('.tools-left').first().evaluate((band) => band.getBoundingClientRect().height));
       const hex = await hexToDig(page);
       if (hex !== null) {
         await page.locator(`[data-hex="${hex}"]`).tap();
@@ -206,6 +214,8 @@ test('two players set up a game, play it to its end on one phone, and start anot
     // The game went through everything a turn is made of.
     expect(done.digs).toBeGreaterThan(50);
     expect(done.purchases).toBeGreaterThan(0);
+    // The tools beside the board take the same room all along, so that no dig moves the board (Q61).
+    expect([...heights]).toHaveLength(1);
   });
 
   await test.step('the end card says what the rules engine says of the same game', async () => {
@@ -340,8 +350,9 @@ test('two fingers zoom the board and never the page, wherever they come down', a
   });
 
   await test.step('one on the market and one on the board: the board', async () => {
+    const apart = before.y - market.y;
     await move([[200, market.y + 60], [200, before.y + 60]], [[200, market.y + 30], [200, before.y + 90]]);
-    await expect.poll(async () => (await lie(board)).width / before.width).toBeGreaterThan(1.2);
+    await expect.poll(async () => (await lie(board)).width / before.width).toBeCloseTo((apart + 60) / apart, 2);
     expect(await pageZoom(page)).toBe(1);
   });
   await expect(page.locator('[data-cell="empty"]')).toHaveCount(0);

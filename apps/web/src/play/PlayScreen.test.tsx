@@ -1,11 +1,12 @@
 import { DEFAULT_CONFIG } from '@digdug/config';
-import { hexCount } from '@digdug/core';
+import { type GameState, hexCount, toolsAtHand } from '@digdug/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import type { HotseatGame } from '../game/hotseat.ts';
 import { gameFrom, gameOnBoard, playAtRandom } from '../game/testing.ts';
 import { digsNow } from '../game/view.ts';
+import { coins } from '../game/words.ts';
 import { PlayScreen } from './PlayScreen.tsx';
 
 /** The screen's markup, without the marks React leaves between two pieces of text. */
@@ -21,9 +22,22 @@ function cards(drawn: string): { money: number; tools: string[] }[] {
   }));
 }
 
-/** The tools shown beside the board, once for each place they are shown in. */
-const besideTheBoard = (drawn: string): string[][] =>
-  all(drawn, /<div class="tools-left"[^>]*>(.*?)<\/div>/g).map((band) => all(band, /<span>([^<]*)<\/span>/g));
+/** The tools shown beside the board, once for each place they are shown in: the player on turn's own, and everyone else's by seat. */
+const besideTheBoard = (drawn: string) =>
+  all(drawn, /<div class="tools-left"[^>]*>(.*?)<\/div>/g).map((band) => ({
+    own: all(band, /<li class="tool">.*?<span>([^<]*)<\/span>/g),
+    others: [...band.matchAll(/<li([^>]*) data-seat="(\d+)">(.*?)<\/ul>/g)].map(([, attributes, seat, theirs]) => ({
+      seat: Number(seat),
+      canPay: !attributes?.includes('cannot-pay'),
+      tools: all(theirs as string, /<span class="unseen">([^<]*)</g),
+    })),
+  }));
+
+/** The same, as the rules have it. */
+function leftInTheTurn(state: GameState): ReturnType<typeof besideTheBoard>[number] {
+  const [own, ...others] = toolsAtHand(state).map(({ owner, canPay, tools }) => ({ seat: owner, canPay, tools: tools.map(({ rock }) => rock as string) }));
+  return { own: own?.tools ?? [], others };
+}
 
 /** Below and beside the first hex are basalt, which nobody has a tool for, and sand. */
 const BOARD = `
@@ -43,7 +57,7 @@ describe('PlayScreen', () => {
         expect(cards(drawn)).toEqual(
           state.players.map(({ money, tools }) => ({ money, tools: tools.map(({ rock, used }) => (used ? `${rock}, used this turn` : rock)) })),
         );
-        const left = state.players[state.onTurn]?.tools.filter(({ used }) => !used).map(({ rock }) => rock);
+        const left = leftInTheTurn(state);
         expect(besideTheBoard(drawn)).toEqual(state.result === null ? [left, left] : []);
         expect(all(drawn, /<li class="card on-turn"[^>]*data-seat="(\d+)"/g)).toEqual(state.result === null ? [String(state.onTurn)] : []);
         expect(all(drawn, /class="price">(\d+)</g).map(Number)).toEqual(state.market.flatMap((offer) => offer?.price ?? []));
@@ -80,14 +94,33 @@ describe('PlayScreen', () => {
     expect([outlined(screen(game), 'free'), outlined(screen(game), 'paid')]).toEqual([0, 1]);
   });
 
-  it('has the tools left for the turn right above the board and right below it, and takes a used one away (Q61)', () => {
-    const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'clay']]);
+  it("has everyone's tools left for the turn right above the board and right below it, and takes a used one away (Q61)", () => {
+    const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'clay'], ['ice', 'ice']]);
+    const both = (own: string[], bens: string[]) => {
+      const band = { own, others: [{ seat: 1, canPay: true, tools: bens }, { seat: 2, canPay: true, tools: ['ice', 'ice'] }] };
+      return [band, band];
+    };
     expect(screen(game)).toMatch(/<div class="tools-left"((?!<\/div>).)*<\/div><div class="play-board"/);
-    expect(besideTheBoard(screen(game))).toEqual([['sand', 'clay'], ['sand', 'clay']]);
+    expect(screen(game)).toMatch(/<\/svg><\/div><div class="tools-left"/);
+    expect(besideTheBoard(screen(game))).toEqual(both(['sand', 'clay'], ['sand', 'clay']));
     game.act({ type: 'dig', hex: 0 });
-    expect(besideTheBoard(screen(game))).toEqual([['clay'], ['clay']]);
+    expect(besideTheBoard(screen(game))).toEqual(both(['clay'], ['sand', 'clay']));
+    // The sand beside it takes Ben's tool.
+    game.act({ type: 'dig', hex: 1 });
+    expect(besideTheBoard(screen(game))).toEqual(both(['clay'], ['clay']));
     game.startOver();
-    expect(besideTheBoard(screen(game))).toEqual([['sand', 'clay'], ['sand', 'clay']]);
+    expect(besideTheBoard(screen(game))).toEqual(both(['sand', 'clay'], ['sand', 'clay']));
+  });
+
+  it("says what the others' tools cost, and greys them for a player who has too few coins (Q61)", () => {
+    const game = gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'clay']]);
+    const greyed = (): boolean[] => besideTheBoard(screen(game)).flatMap(({ others }) => others.map(({ canPay }) => !canPay));
+    expect(all(screen(game), /<p class="price">([^<]*)</g)).toEqual(new Array(2).fill(`Others’ tools, ${coins(DEFAULT_CONFIG.game.excavator_fee)} each`));
+    expect(greyed()).toEqual([false, false]);
+    // All five tools of the market, at 10 each, take the 50 coins. The first three fill the excavator.
+    for (let spot = 0; spot < 5; spot++) game.act({ type: 'buy', spot, discard: spot < 3 ? null : 0 });
+    expect(game.view().state.players[0]?.money).toBe(0);
+    expect(greyed()).toEqual([true, true]);
   });
 
   it('offers Start over once something was done in the turn, above the board and below it (Q51)', () => {
