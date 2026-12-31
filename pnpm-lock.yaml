@@ -19,7 +19,26 @@ importers:
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2))
 
   apps/server:
+    dependencies:
+      '@digdug/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@digdug/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@digdug/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@digdug/session':
+        specifier: workspace:*
+        version: link:../../packages/session
     devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
+      '@digdug/boardgen':
+        specifier: workspace:*
+        version: link:../../packages/boardgen
       wrangler:
         specifier: 4.177.0
         version: 4.177.0(@types/node@22.20.8)(vitest@5.1.2(@types/node@22.20.8)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)))
@@ -38,6 +57,9 @@ importers:
       '@digdug/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@digdug/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -88,9 +110,30 @@ importers:
         specifier: workspace:*
         version: link:../config
 
-  packages/protocol: {}
+  packages/protocol:
+    dependencies:
+      '@digdug/config':
+        specifier: workspace:*
+        version: link:../config
+      '@digdug/core':
+        specifier: workspace:*
+        version: link:../core
 
-  packages/session: {}
+  packages/session:
+    dependencies:
+      '@digdug/config':
+        specifier: workspace:*
+        version: link:../config
+      '@digdug/core':
+        specifier: workspace:*
+        version: link:../core
+      '@digdug/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+    devDependencies:
+      '@digdug/boardgen':
+        specifier: workspace:*
+        version: link:../boardgen
 
   tools/harness:
     dependencies:

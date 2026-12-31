@@ -1,14 +1,21 @@
 import { TextureDefinitions } from './board/textures.tsx';
+import { OnlinePage } from './online/OnlinePage.tsx';
 import { BoardPage } from './pages/BoardPage.tsx';
 import { GamePage } from './pages/GamePage.tsx';
-import { asksForBoardPage } from './pages/settings.ts';
+import { asksForBoardPage, onlineRouteFrom } from './pages/settings.ts';
 
-/** The page the address asks for: the game, unless it names the board page. */
+/** The page the address asks for: the game on this device, unless it names another (Q64). */
 export function App() {
   return (
     <>
       <TextureDefinitions />
-      {asksForBoardPage(window.location.search) ? <BoardPage /> : <GamePage />}
+      <Page />
     </>
   );
+}
+
+function Page() {
+  const { search } = window.location;
+  if (asksForBoardPage(search)) return <BoardPage />;
+  return onlineRouteFrom(search) === null ? <GamePage /> : <OnlinePage />;
 }

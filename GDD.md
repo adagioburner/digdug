@@ -20,6 +20,8 @@ Changed on 2026-12-29 at 02:25 UTC, at Andrei's word, to see how it feels: the m
 
 Changed on 2026-12-31 at 08:45 UTC, at Andrei's word on the computer players built to a proposal: "the computer players are strong enough for now, let us finish that pr and keep moving forward. We can work on improving them later". How the computer chooses its move and its starting tools, and how fast its turn plays out, are decided as proposed (§9, §11.7, Q33, Q63). No rule of the game changed.
 
+Added on 2026-12-31, with the first online pages (phase 5): how the points of setting up a game online that §11 did not spell out were read, each marked `[INFERRED]` for Andrei to strike (§11.2 to §11.4), and three questions, Q64 to Q66, that are built as recommended until he answers. No rule of the game changed.
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
@@ -391,6 +393,10 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q51] With "Play online" on, the game is stored and listed at once and has a name. Seat 1 is the game master's. Every other Human seat is kept for someone who asks to join, and a request can be accepted only while one is free. The creator types the game's name, filled in as "<username>'s game" (AG Q48).
 
+[INFERRED Q16] A new online game opens with 2 seats: the game master's, and one free for a person. The seats last set on one device are not carried into it. The game master's seat is always a person's.
+
+[INFERRED Q16] Turning "Play online" on for a game that is being set up on one device keeps seat 1 for the game master, with its picture and its tools, and the name typed for it, or the username if none was. Computer seats stay as they are. Every other Human seat becomes free. Turning it off brings back the game master's seat and the computers, and every other seat is a Human one with no name and no tools.
+
 [SOURCE chat, 2026-12-25, Q16; AG Q51] Turning the switch off before the start removes the game. If anyone has asked to join or taken a seat, the game master is asked first, and those people are told it was cancelled.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q51] Two people cannot yet share one device in an online game.
@@ -415,6 +421,14 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q35] Each player's starting tools are set on this screen too (§3).
 
+[INFERRED Q35] Online, each person chooses their own, once they have a seat. Nobody chooses another person's, and everyone sees what is chosen.
+
+[OPEN Q65] What the game master can do about someone who was accepted and has not chosen their tools. As built: take them out of their seat.
+
+[OPEN Q66] Whether chosen tools are kept when the game master changes the board or the number of players. As built: they are cleared.
+
+[INFERRED Q16] From Start until the last computer has its tools, the game can be cancelled, and nothing else about it can be changed.
+
 [SOURCE chat, 2026-12-26, Q53] No starting tool is chosen when the screen opens, and the game can start only once every seat has its two.
 
 [INFERRED Q16] The screen opens with 2 players, the fewest. A seat with no name typed is "Player 1", "Player 2" and so on, by its place.
@@ -431,7 +445,13 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG Q48] The game list has two parts. "Your games" is every game you are in, waiting or started, and a finished one for 7 days. "Open games" is the games still waiting for players, each with its name, its game master, how many seats are filled, and a button to ask to join.
 
+[INFERRED Q16] "Open games" leaves out the games you are in and those with no free seat for a person, except where you wait for an answer. Anyone who is logged in can open a game before it starts and look at its seats and its board.
+
+[INFERRED Q16] The letters of a username can be of any alphabet. It is shown as it was typed.
+
 [SOURCE chat, 2026-12-25, Q16; AG Q48, AG Q51] The game list has one New game button, which opens the setup screen with "Play online" on. The login page has "Play on one device", which opens it without the switch and needs no account.
+
+[OPEN Q64] What the site's address opens while online games cannot be played yet. As built: the game on one device, as before, with the online pages at `?page=online`.
 
 [SOURCE chat, 2026-12-25, Q16; AG §6.1] The game list page has a message board, for players to arrange games. Only logged-in players read and post. Every post is checked before anyone sees it, by two checks: Meta's Llama Guard, and a general model asked about slurs and insults. A post either one flags is not put on the board, and while a check cannot run every post is refused. Swearing in passing and friendly teasing about the game are let through; an insult to a person or a group is not. An account can be marked as a moderator's, and Andrei's is. A moderator can delete a post and can stop its writer from posting. A post is up to 500 characters, cannot be edited, and goes 14 days after it was posted.
 
@@ -464,6 +484,8 @@ Three things were kept to in carrying them over:
 [SOURCE chat, 2026-12-25, Q16; AG Q55] [INFERRED Q16: money for its gold] When the time runs out during a game, the game ends and the player with the most money wins, a tie shared. A game whose time runs out before it starts is cancelled.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q55] A finished or cancelled game stays in "Your games" for 7 days and is then deleted from the server.
+
+[INFERRED Q16] That is a finished one. A game that was cancelled before it started, or whose time ran out before then, goes off every list at once, as §11.2 says of cancelling, and is deleted from the server after the same 7 days.
 
 [SOURCE chat, 2026-12-25, Q16; AG §7.3, AG Q56] A person may resign at any time, and is asked first. The computer then plays that seat so the game goes on, thinking 10 seconds a move, and the person can still watch and post. Only the game master can hand the seat back to a person.
 

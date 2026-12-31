@@ -4,7 +4,7 @@
  * GDD §3 to §7: the state of a game, what the player on turn may do, and what
  * it does. docs/ARCHITECTURE.md says how they fit together.
  */
-export { createRng, type Rng, type Seed } from './rng.ts';
+export { createRng, type Rng, rngOver, type Seed } from './rng.ts';
 export * from './hex.ts';
 export * from './board.ts';
 export * from './state.ts';

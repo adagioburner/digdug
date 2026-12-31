@@ -22,6 +22,8 @@ To update, once it is known to be the second:
 pnpm run test:update-golden
 ```
 
+When a file in `boards/` moves because boards are made another way, raise `boardgen.version` in `packages/config/src/engineering.ts` too. It tells the server and a page that was loaded before the change that they no longer make the same board.
+
 Then read what changed before committing it. The Test check never rewrites a file; it fails.
 
 ## What is here

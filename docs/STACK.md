@@ -41,12 +41,13 @@ The packages need no library at run time. Fewer libraries means fewer places whe
 
 ## The type check
 
-`pnpm run typecheck` runs four programs, so that code sees only what it will have where it runs:
+`pnpm run typecheck` runs five programs, so that code sees only what it will have where it runs:
 
 | Program | Covers | Has |
 |---|---|---|
 | `tsconfig.json` | `packages/`, without the tests | Neither the browser nor Node |
 | `apps/web/tsconfig.json` | The pages, without their tests | The browser |
+| `apps/server/tsconfig.json` | The server, without its tests | Cloudflare's runtime, and neither the browser nor Node |
 | `tools/tsconfig.json` | `tools/` | Node |
 | `tsconfig.tests.json` | The tests of the packages and the apps | Both |
 
@@ -57,16 +58,17 @@ There is no build step for the packages: Vite and Vitest read the TypeScript as 
 ## The tests
 
 - `pnpm test` runs all of them once but the one below. Each sits beside the code it covers, as `*.test.ts`.
-- `pnpm run test:e2e` builds the pages and plays whole games on them by taps, at the size of a small phone (`apps/web/e2e/`): between two people, between a person and a computer, and between two computers. It takes about two minutes. The browser has to be there: `pnpm --filter @digdug/web exec playwright install chromium` fetches it. The Test check runs it last.
+- The tests of the whole server are in `apps/server/test`. They start the Worker with its Durable Objects in Cloudflare's own runtime on this machine, through Wrangler, with nothing stored, and talk to it over requests and sockets. They run with the rest.
+- `pnpm run test:e2e` builds the pages, serves them with that same Worker, and plays on them by taps, at the size of a small phone (`apps/web/e2e/`): whole games between two people, between a person and a computer, and between computers, and an online game set up and started by two people with a browser each. It takes about three minutes. The browser has to be there: `pnpm --filter @digdug/web exec playwright install chromium` fetches it. The Test check runs it last.
 - Reference files are in [`golden/`](../golden/README.md), which says when updating one is legitimate.
 - Tests that read the repository's own files, and those that play whole games between stand-ins, are in `tools/harness`. Only `tools/` may use Node.
 
 ## Hosting
 
-The site is one Cloudflare Worker named `digdug`, set up in `apps/server/wrangler.jsonc`. For now it only serves the built pages. The server's code joins it in phase 5.
+The site is one Cloudflare Worker named `digdug`, set up in `apps/server/wrangler.jsonc`. It serves the built pages, and answers what is under `/api/` itself: the accounts, the game list and the games, which are kept in Durable Objects with SQLite storage, the only kind the free plan runs. `pnpm run site` runs all of it on this machine.
 
-- **Pull requests** each get a preview at an address of their own, `pr-<number>-digdug.<account>.workers.dev`, through Cloudflare's [Worker Previews](https://developers.cloudflare.com/workers/previews/). Once there is a server, each preview also has its own accounts and games. It is deleted when the pull request closes. Wrangler still calls the feature an open beta; if it fails us, the fallback is AdventureGame's one preview site shared by all pull requests.
+- **Pull requests** each get a preview at an address of their own, `pr-<number>-digdug.<account>.workers.dev`, through Cloudflare's [Worker Previews](https://developers.cloudflare.com/workers/previews/). Each has its own accounts and games, which is why the bindings stand twice in the settings: a preview does not get those at the top. It is deleted when the pull request closes. Wrangler still calls the feature an open beta; if it fails us, the fallback is AdventureGame's one preview site shared by all pull requests.
 - **Main** is the live site, at `digdug.<account>.workers.dev`, updated by every merge.
-- **Every deploy is checked.** The page carries the commit it was built from. After deploying, the workflow opens the address and looks for that commit, and only then posts the link.
+- **Every deploy is checked.** The page carries the commit it was built from. After deploying, the workflow opens the address and looks for that commit, asks `/api/health` whether the server can store something and read it back, and only then posts the link.
 
 The two secrets it needs, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, are set on the repository. The token must be allowed to edit Workers Scripts. A pull request from a fork never sees them, so it is checked but not deployed.

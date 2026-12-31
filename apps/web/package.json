@@ -14,6 +14,7 @@
     "@digdug/boardgen": "workspace:*",
     "@digdug/config": "workspace:*",
     "@digdug/core": "workspace:*",
+    "@digdug/protocol": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

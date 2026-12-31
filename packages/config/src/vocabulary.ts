@@ -16,3 +16,8 @@ export type RockType = (typeof ROCK_TYPES)[number];
 export const LOWER_COLUMNS = ['even', 'odd'] as const;
 
 export type LowerColumns = (typeof LOWER_COLUMNS)[number];
+
+/** The excavator pictures a player chooses from, by their colours (Q30, Q43). The pages draw them. */
+export const PICTURES = ['orange', 'blue', 'green', 'yellow', 'red', 'sky', 'pink', 'grey'] as const;
+
+export type PictureId = (typeof PICTURES)[number];

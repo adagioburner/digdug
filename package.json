@@ -7,7 +7,7 @@
     "node": ">=22.19"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json && tsc -p tools/tsconfig.json && tsc -p tsconfig.tests.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json && tsc -p apps/server/tsconfig.json && tsc -p tools/tsconfig.json && tsc -p tsconfig.tests.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:update-golden": "vitest run -u",
@@ -19,6 +19,7 @@
     "computer": "node tools/harness/src/cli.ts computer",
     "computer:batch": "node tools/harness/src/cli.ts computers",
     "dev": "pnpm --filter @digdug/web dev",
+    "site": "pnpm build && node apps/server/test/serve.ts",
     "build": "pnpm --filter @digdug/web build"
   },
   "devDependencies": {

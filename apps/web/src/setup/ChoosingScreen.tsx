@@ -1,29 +1,44 @@
+import type { RockType } from '@digdug/config';
+import type { Board } from '@digdug/core';
+import type { ReactNode } from 'react';
+
 import { Excavator } from '../art/excavators.tsx';
 import { BoardView } from '../board/BoardView.tsx';
 import { BoardKey, Swatch } from '../board/Swatch.tsx';
+import type { SeatInfo } from '../game/source.ts';
 import { nameOf } from '../game/words.ts';
 import { ThinkingBar } from '../play/ThinkingBar.tsx';
-import { seatChoosing, type UnfinishedStart } from './choosing.ts';
 
 interface Props {
-  readonly start: UnfinishedStart;
-  /** Back to New game, with everything as it was set. */
-  readonly onBack: () => void;
+  readonly seats: readonly SeatInfo[];
+  /** What each seat has chosen, null for one that has not. */
+  readonly tools: readonly (readonly RockType[] | null)[];
+  readonly board: Board;
+  /** The seat that chooses now, or -1 before the first does. */
+  readonly choosing: number;
+  /** The way out of it, for whoever has one. */
+  readonly way: { readonly words: string; readonly onTap: () => void } | null;
+  readonly children?: ReactNode;
 }
 
 /** Between Start and the first turn: the computers choose their tools, one after another, for everyone to see (Q33, Q35). */
-export function ChoosingScreen({ start, onBack }: Props) {
-  const { seats, tools, board } = start;
-  const choosing = seatChoosing(start);
+export function ChoosingScreen({ seats, tools, board, choosing, way, children }: Props) {
   return (
     <main className="setup">
       <header className="bar-head">
         <h1>Dig It Up</h1>
-        <button type="button" onClick={onBack}>
-          Back
-        </button>
+        {way !== null && (
+          <button type="button" onClick={way.onTap}>
+            {way.words}
+          </button>
+        )}
       </header>
-      <ThinkingBar key={choosing} words={`${nameOf(seats, choosing)} is choosing its tools…`} seconds={seats[choosing]?.thinkingSeconds ?? 0} />
+      {children}
+      {choosing < 0 ? (
+        <p>The game is starting…</p>
+      ) : (
+        <ThinkingBar key={choosing} words={`${nameOf(seats, choosing)} is choosing its tools…`} seconds={seats[choosing]?.thinkingSeconds ?? 0} />
+      )}
       <ol className="seats chosen-tools">
         {seats.map(({ name, picture }, seat) => (
           <li key={seat} className="seat chosen">

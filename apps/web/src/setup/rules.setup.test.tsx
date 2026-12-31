@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { hotseatGame, type HotseatStart } from '../game/hotseat.ts';
 import { finished } from './choosing.ts';
 import { limitsOf, type LocalSetup, newLocalSetup, nameInSetup, withCount, withTool } from './local.ts';
-import { SetupScreen } from './SetupScreen.tsx';
+import { DeviceSetup } from './DeviceSetup.tsx';
 import { startOf } from './start.ts';
 
 /** The one statement of GDD §3 to §7 that is about a page. The others are tested in packages/core. */
@@ -15,7 +15,7 @@ import { startOf } from './start.ts';
 const LIMITS = limitsOf(DEFAULT_CONFIG);
 const PLAYERS = 3;
 
-const screen = (setup: LocalSetup): string => renderToStaticMarkup(<SetupScreen setup={setup} onChange={() => {}} onStart={() => {}} />);
+const screen = (setup: LocalSetup): string => renderToStaticMarkup(<DeviceSetup setup={setup} onChange={() => {}} onStart={() => {}} />);
 
 /** Every seat's tools as the screen shows them, seat by seat. */
 function toolsOn(drawn: string): string[] {

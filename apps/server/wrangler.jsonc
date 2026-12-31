@@ -1,17 +1,36 @@
 {
-  // The site's one Worker on Cloudflare (docs/STACK.md). For now it serves the
-  // built pages and has no code of its own; the server joins it in phase 5.
+  // The site's one Worker on Cloudflare (docs/STACK.md): the built pages, the
+  // accounts, the game list and the games.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "digdug",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   // The live address, and one address for each preview.
   "workers_dev": true,
   "preview_urls": true,
   "assets": {
-    "directory": "../web/dist"
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    // The pages are served without waking the Worker.
+    "run_worker_first": ["/api/*"]
   },
-  // Each pull request gets a preview of its own (.github/workflows/deploy.yml).
-  // A preview takes none of the settings above but the pages; whatever the
-  // server needs there is listed here once it exists.
-  "previews": {}
+  "durable_objects": {
+    "bindings": [
+      { "name": "LOBBY", "class_name": "Lobby" },
+      { "name": "GAMES", "class_name": "GameRoom" }
+    ]
+  },
+  // The free plan runs only Durable Objects that keep their data in SQLite.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby", "GameRoom"] }],
+  // Each pull request gets a preview of its own (.github/workflows/deploy.yml),
+  // with objects of its own, so its accounts and games are its own too. The
+  // bindings above do not reach a preview unless they are here as well.
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        { "name": "LOBBY", "class_name": "Lobby" },
+        { "name": "GAMES", "class_name": "GameRoom" }
+      ]
+    }
+  }
 }

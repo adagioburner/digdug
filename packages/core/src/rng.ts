@@ -65,6 +65,14 @@ export function createRng(seed: Seed): Rng {
     return word >>> 0;
   };
 
+  return rngOver(nextUint32, (label) => createRng(`${seed}::${label}`));
+}
+
+/**
+ * The same draws over another source of 32-bit words. Online the server hands in
+ * its secure one, which has no seed for a player to work out (GDD §11.4).
+ */
+export function rngOver(nextUint32: () => number, fork: (label: string) => Rng): Rng {
   const nextFloat = (): number => nextUint32() / 2 ** 32;
 
   const nextInt = (maxExclusive: number): number => {
@@ -123,6 +131,6 @@ export function createRng(seed: Seed): Rng {
       return shuffled;
     },
 
-    fork: (label) => createRng(`${seed}::${label}`),
+    fork,
   };
 }

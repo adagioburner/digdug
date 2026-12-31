@@ -6,10 +6,11 @@ When a question is answered, its heading is struck through and gains the answer 
 
 **Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28, with Q61 changed on 2026-12-29; Q62 on 2026-12-29, with Q11 changed by it; Q33 and Q63 on 2026-12-31. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 1.** Q44, from the answer to Q31. When it is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 4.** Q44, from the answer to Q31, and Q64 to Q66, the details of setting up a game online, put to Andrei on 2026-12-31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
+| Online play goes live (phase 6); phase 5 is built to the recommendations | [Q64](#q64), [Q65](#q65), [Q66](#q66) |
 | Online play (phase 6) | [Q44](#q44) |
 
 **A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.
@@ -981,3 +982,41 @@ Recommended: A.
 
 **Answered:** A, as built on the preview site, in the words quoted under [Q33](#q33). It is in GDD §11.7, and the half second in §9.
 
+---
+
+## N. The details of setting up a game online
+
+[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) §2: a phase that builds screens opens with a details page. This is phase 5's, put to Andrei on 2026-12-31. AdventureGame's page for the same screens had 29 points (its Q48, Q49 and Q51). Andrei's answers to them are already Digdug's, in GDD §11.1 to §11.3, and are not asked again. These three come from what Digdug has and that game did not: a game on one device that already works at the site's address, and starting tools chosen on the setup screen for the board in view ([Q35](#q35), [Q53](#q53)).
+
+"Recommended" marks what Claude would build if asked to choose; it is not a decision. The detailed plan, [`plans/PHASE_5.md`](./plans/PHASE_5.md), is written to the recommendations and says what changes with another answer. Its §4 lists the points read as AdventureGame built them, which go into the GDD marked `[INFERRED]` for Andrei to strike.
+
+<a id="q64"></a>
+### Q64. What does the site's address open once accounts and the game list are merged?
+
+GDD §11.3: the login page has "Play on one device", and the game list has New game. Today the address opens the game on one device at once. After phase 5 an online game can be set up and started, and it can be played only after phase 6.
+
+- A: The login page, or the game list for someone logged in, as the finished site will. The game on one device is one tap further, behind "Play on one device". An online game can be set up and started on the live site, and says that playing it comes next.
+- B: Nothing changes at the address until online games can be played. It keeps opening the game on one device, and the login page, the game list and the online setup are at `?page=online`, on the live site and on every preview. Phase 6 then makes them the front page.
+
+Recommended: B. A first page that asks for a login to set up games nobody can play yet is a step back for the one thing that works today.
+
+<a id="q65"></a>
+### Q65. Someone was accepted and has not chosen their tools: what can the game master do?
+
+GDD §11.2: the game can start only once every seat has its two tools ([Q53](#q53)), and anyone can leave before the start. Nothing lets the game master take a person out of a seat. So one person who is accepted and walks away stops the start for everyone.
+
+- A: Start says who is still choosing, and the game master can take an accepted person out of their seat before the start. They are told, the seat is free again, and they may ask again.
+- B: The game master can only wait, or cancel the game, which is what the GDD gives today.
+- C: The game master may start anyway, and the computer chooses the tools of whoever has not, as it does for a computer's seat.
+
+Recommended: A. During play the game master can already move a player on or resign them (GDD §11.5); this is the same before the start. C gives a person tools they did not choose.
+
+<a id="q66"></a>
+### Q66. The game master changes the board after people have chosen their tools: what happens to the tools?
+
+GDD §3: tools are chosen "with the board in view" ([Q35](#q35)). The board changes with its seed, and also with the number of players, since the depth depends on it and the same seed then gives another board. On one device the tools stay chosen, and everyone there sees the change. Online the board is the game master's alone to change.
+
+- A: Everyone's chosen tools are cleared, since they were chosen for another board. Everyone is told, and Start waits until they have chosen again.
+- B: The tools stay chosen, as on one device. Everyone sees the board change and can change their tools until the start.
+
+Recommended: A. Under B the game master could change the board and start before anyone has looked. The cost of A is that adding a seat late makes everyone choose again, so the screen says so before the number of players is changed.

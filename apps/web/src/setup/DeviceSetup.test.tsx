@@ -3,12 +3,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { limitsOf, type LocalSetup, newLocalSetup, withComputer, withThinking } from './local.ts';
-import { SetupScreen } from './SetupScreen.tsx';
+import { DeviceSetup } from './DeviceSetup.tsx';
 
 const LIMITS = limitsOf(DEFAULT_CONFIG);
 
 const screen = (setup: LocalSetup): string =>
-  renderToStaticMarkup(<SetupScreen setup={setup} onChange={() => {}} onStart={() => {}} />).replaceAll('<!-- -->', '');
+  renderToStaticMarkup(<DeviceSetup setup={setup} onChange={() => {}} onStart={() => {}} />).replaceAll('<!-- -->', '');
 
 /** Each seat as it is drawn. */
 const seats = (setup: LocalSetup): string[] => screen(setup).split('<li class="seat">').slice(1).map((seat) => seat.split('</li>')[0] ?? '');

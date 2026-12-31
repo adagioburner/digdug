@@ -3,6 +3,7 @@ import type { Config, Range, RockType } from '@digdug/config';
 import { type PictureId, PICTURES } from '../art/excavators.tsx';
 import { attempt, type Store } from '../game/kept.ts';
 import type { Draw } from '../random.ts';
+import type { SetupView } from './view.ts';
 
 /** A seat as it is being set up (GDD §11.2). */
 export interface LocalSeat {
@@ -117,10 +118,14 @@ export function stillChoosing({ seats }: LocalSetup): LocalSeat[] {
   return seats.filter(({ computer, tools }) => !computer && tools.includes(null));
 }
 
-/** The seconds typed for a seat, or null if they are not a whole number within the limits. */
-export function thinkingSeconds({ thinking }: LocalSeat, { thinking_seconds: { min, max } }: SetupLimits): number | null {
-  const seconds = /^\d+$/.test(thinking) ? Number(thinking) : NaN;
+/** The seconds typed for a computer, or null if they are not a whole number within the limits. */
+export function secondsIn(typed: string, { thinking_seconds: { min, max } }: SetupLimits): number | null {
+  const seconds = /^\d+$/.test(typed) ? Number(typed) : NaN;
   return seconds >= min && seconds <= max ? seconds : null;
+}
+
+export function thinkingSeconds({ thinking }: LocalSeat, limits: SetupLimits): number | null {
+  return secondsIn(thinking, limits);
 }
 
 /** The computers with no thinking time they can keep to. The game can start once there are none. */
@@ -137,6 +142,31 @@ export function startingOrder({ seats, shuffleSeats }: LocalSetup, draw: Draw): 
     [order[last], order[other]] = [order[other] as LocalSeat, order[last] as LocalSeat];
   }
   return order;
+}
+
+/** The setup as the setup screen shows it: everything can be changed, by whoever holds the device. */
+export function localView(setup: LocalSetup, { players }: SetupLimits): SetupView {
+  const { seed, shuffleSeats, seats } = setup;
+  return {
+    seed,
+    shuffleSeats,
+    board: null,
+    fewestPlayers: players.min,
+    mayChangeGame: true,
+    request: null,
+    seats: seats.map(({ id, name, picture, tools, computer, thinking }) => ({
+      id: String(id),
+      holder: computer ? 'computer' : 'person',
+      called: nameInSetup(setup, id),
+      typed: name,
+      tag: null,
+      picture,
+      tools: computer ? [] : tools,
+      thinking,
+      may: { control: true, person: true, tools: !computer, thinking: computer, remove: false },
+      taken: new Map(seats.filter((other) => other.id !== id).map((other) => [other.picture, nameInSetup(setup, other.id)])),
+    })),
+  };
 }
 
 /** What the next New game opens with: the seats as they were set for this one, not as they were drawn. */

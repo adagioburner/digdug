@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Puts the built pages on Cloudflare, and proves that the address shows the
-# commit they were built from. The Deploy workflow runs it:
+# Puts the site on Cloudflare, and proves that the address shows the commit it
+# was built from and that its server can store something. The Deploy workflow runs it:
 #
 #   deploy.sh preview <name>   creates or updates the preview of that name
 #   deploy.sh live             updates the live site
@@ -48,6 +48,14 @@ for attempt in {1..24}; do
   page="$(curl --fail --silent --location --max-time 10 "$url" || true)"
   if [[ "$page" == *"content=\"$COMMIT\""* ]]; then
     echo "$url shows commit $COMMIT (attempt $attempt)"
+    # The pages do not need the server, so it is asked by itself: it writes to
+    # its storage and reads it back. A preview that has none fails here.
+    health="$(curl --silent --max-time 20 --retry 5 --retry-all-errors --fail "${url%/}/api/health" || true)"
+    if [[ "$health" != *'"stored":'* ]]; then
+      echo "::error::$url shows the right pages, but its server cannot store anything."
+      exit 1
+    fi
+    echo "Its server stores what it is given: $health"
     echo "url=$url" >> "${GITHUB_OUTPUT:-/dev/null}"
     echo "$url shows commit \`${COMMIT:0:7}\`." >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
     exit
