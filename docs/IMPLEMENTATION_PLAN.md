@@ -263,6 +263,8 @@ Where it differs from the detailed plan, or adds to it:
 
 GDD §11.2, §11.3 and §11.8.
 
+Its detailed plan is [`plans/PHASE_5.md`](./plans/PHASE_5.md), written on 2026-12-31. Its details page is three questions, [Q64](./OPEN_QUESTIONS.md#q64) to [Q66](./OPEN_QUESTIONS.md#q66), put to Andrei the same day; it is built to the recommendations until he answers. One thing moves here from phase 6: a game that has not started is cancelled when its time runs out, and deleted 7 days later, so that abandoned setups do not stay on the lists.
+
 1. **`protocol` and `session`:** the messages, and setting up a game as pure functions: the number of players, asking to join, accepting and declining, names, Human and Computer seats, the lifetime, renaming, cancelling, and every race detected and told (GDD §11.2).
 2. **The server:** one Worker serving the pages and the account endpoints; one Durable Object for the accounts and the game list; one for each game.
 3. **Accounts:** username and password behind one port, so stronger security can replace it (GDD §11.3).
@@ -331,7 +333,9 @@ The plan was agreed on 2026-12-25 by merging its pull request. The stack (Q36), 
 
 **What the games between computers show** ([§3g of the phase 4 plan](./plans/PHASE_4.md#3g-what-the-harness-measured)): they are shorter than the aim of [Q49](./OPEN_QUESTIONS.md#q49), the last seats win less often, and a few in a hundred end by everyone passing. Andrei has had the numbers since 2026-12-29. Nothing changes unless he wants it to, and making the computer stronger is for later, at his word.
 
-The one question that is open waits for its phase: the details of moving a player on (Q44), in phase 6.
+**Three details of setting up a game online** ([Q64](./OPEN_QUESTIONS.md#q64) to [Q66](./OPEN_QUESTIONS.md#q66)), put on 2026-12-31 with a recommendation each: what the site's address opens while online games cannot yet be played, what the game master can do about someone who was accepted and has not chosen their tools, and what happens to chosen tools when the game master changes the board.
+
+One more question waits for its phase: the details of moving a player on (Q44), in phase 6.
 
 ---
 
