@@ -4,7 +4,8 @@ import { hexCount } from '@digdug/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { hotseatGame } from '../game/hotseat.ts';
+import { hotseatGame, type HotseatStart } from '../game/hotseat.ts';
+import { finished } from './choosing.ts';
 import { limitsOf, type LocalSetup, newLocalSetup, nameInSetup, withCount, withTool } from './local.ts';
 import { SetupScreen } from './SetupScreen.tsx';
 import { startOf } from './start.ts';
@@ -50,7 +51,7 @@ describe(GDD_RULES.startingToolsOnSetupScreen, () => {
     const seat = before.seats[1]?.id ?? 0;
     const after = withTool(withTool(before, seat, 0, 'basalt'), seat, 0, 'granite');
     expect(toolsOn(screen(after))[2]).toBe('Player 2’s first tool: granite');
-    const { state } = hotseatGame(startOf(after, DEFAULT_CONFIG, () => 0)).view();
+    const { state } = hotseatGame(finished(startOf(after, DEFAULT_CONFIG, () => 0)) as HotseatStart).view();
     expect(state.players.map(({ tools }) => tools.map(({ rock }) => rock))).toEqual(after.seats.map(({ tools }) => tools));
   });
 

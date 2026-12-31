@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 to 3 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and changed both on 2026-12-28 on playing it: 20 across, and half as deep ([Q60](./OPEN_QUESTIONS.md#q60)). The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
+Status: **agreed on 2026-12-25.** Andrei merged it and wrote at 20:02 UTC: "alright, merged. we can start working on it according to the plan". Phases 0 to 4 are built. Andrei settled `board_width` and `board_height` on 2026-12-26 from the board page and from measured games, and changed both on 2026-12-28 on playing it: 20 across, and half as deep ([Q60](./OPEN_QUESTIONS.md#q60)). The tech stack of §3 is agreed (Q36), and the rules questions phases 1 and 2 waited for are answered (Q17, Q25, Q37 to Q40), as are most of those for the later phases (Q18, Q19, Q30 to Q32, Q34, Q35).
 
 The design of record is [`GDD.md`](../GDD.md), and every open point is in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md). This plan decides no rule and no number. Where it needs something the GDD does not say, it names the question and the phase that waits for the answer.
 
@@ -16,7 +16,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 | [1](#phase-1-the-board) | The hex board and its generator, reproducible from a seed | A page that draws the board for any seed, and the numbers behind it | Nothing: built |
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Nothing: built |
 | [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Nothing: built |
-| [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Q33, as a proposal |
+| [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Nothing: built |
 | [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
 | [6](#phase-6-playing-online) | Online play from start to end, with the game master's controls | A full online game between two devices | Q44, phase 4 |
 | [7](#phase-7-the-rest-of-the-setup) | What is left of GDD §11 | The same site, finished | Phase 6 |
@@ -234,7 +234,7 @@ Where it differs from the detailed plan, or adds to it:
 
 ## Phase 4: computer players
 
-It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search weighs on a turn, how it plays out the games it imagines, how it scores them, and who chooses a computer seat's starting tools. Andrei rules on it before it is built.
+It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search weighs on a turn, how it plays out the games it imagines, how it scores them, and who chooses a computer seat's starting tools. The proposal was put to Andrei on 2026-12-29, with one question on the screens, [Q63](./OPEN_QUESTIONS.md#q63), and he took both as built on 2026-12-31. It is §3 of the phase's detailed plan, [`plans/PHASE_4.md`](./plans/PHASE_4.md), with everything that was measured for it.
 
 1. **The search** in `ai`: MCTS with the standard defaults, thinking for a number of seconds (GDD §11.7). The three parts Q33 settles are separate named pieces, so one can be changed without touching the others.
 2. **Computer seats on the setup screen:** Human and Computer on every seat, and a thinking time of 1 to 60 seconds for each computer (GDD §11.2, §11.7).
@@ -245,6 +245,18 @@ It opens with the proposal for [Q33](./OPEN_QUESTIONS.md#q33): what the search w
 **Tests:** with a fake clock, the search stops within its time and returns a legal action; games it plays against itself always end.
 
 **Done when:** a person can play against one to five computers on the preview site, and a batch of games between computers all end.
+
+### What actually landed
+
+All five items, by the detailed plan, [`plans/PHASE_4.md`](./plans/PHASE_4.md), on pull request 11. They were built to the proposal for [Q33](./OPEN_QUESTIONS.md#q33) and [Q63](./OPEN_QUESTIONS.md#q63) so that Andrei could play against the computer before ruling. He did on 2026-12-31: "the computer players are strong enough for now, let us finish that pr and keep moving forward. We can work on improving them later". The proposal is now GDD §11.7, and its numbers are in GDD §9 and the config. [`ARCHITECTURE.md`](./ARCHITECTURE.md#ai-the-computer-player) says how the computer is put together. The numbers on balance are in [§3g of the detailed plan](./plans/PHASE_4.md#3g-what-the-harness-measured).
+
+Where it differs from the detailed plan, or adds to it:
+
+- **A shared win counts as its share** in the games a computer imagines, a third among three, and not always as a half. It makes no clear difference to how they play.
+- **The computers choose their tools on a page of their own,** between Start and the first turn, with a Back button to New game.
+- **A turn cut in two by a reload is started over** and thought out again. The plan had the computer go on from where it stood.
+- **The "+5" over a nugget stays its full time** when the next step comes before it has faded, for a person too.
+- **The report gives the imagined games of the first turn apart from the average.** Imagined games get shorter as the board empties, and the average hid how few a computer gets when it has most to think about.
 
 ---
 
@@ -320,9 +332,9 @@ And one thing is his to do when he likes: make the Typecheck and Test checks req
 
 The plan was agreed on 2026-12-25 by merging its pull request. The stack (Q36), the way the hexes point (Q17) and the five rules points of phase 2 (Q25, Q37 to Q40) were answered on 2026-12-25, and the two Cloudflare secrets were added the same day (§5).
 
-The other questions that are open each wait for their phase: how the computer chooses its move (Q33), and the details of moving a player on (Q44).
+**What the games between computers show** ([§3g of the phase 4 plan](./plans/PHASE_4.md#3g-what-the-harness-measured)): they are shorter than the aim of [Q49](./OPEN_QUESTIONS.md#q49), the last seats win less often, and a few in a hundred end by everyone passing. Andrei has had the numbers since 2026-12-29. Nothing changes unless he wants it to, and making the computer stronger is for later, at his word.
 
-The register's first table says which phase needs which.
+The one question that is open waits for its phase: the details of moving a player on (Q44), in phase 6.
 
 ---
 

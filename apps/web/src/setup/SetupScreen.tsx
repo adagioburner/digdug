@@ -17,14 +17,19 @@ import {
   type LocalSetup,
   nameInSetup,
   stillChoosing,
+  thinkingSeconds,
+  withComputer,
   withCount,
   withName,
+  withoutThinkingTime,
   withPicture,
+  withThinking,
   withTool,
 } from './local.ts';
 
 const LIMITS = limitsOf(DEFAULT_CONFIG);
 const { min, max } = LIMITS.players;
+const THINKING = LIMITS.thinking_seconds;
 const COUNTS = Array.from({ length: max - min + 1 }, (_, i) => min + i);
 const { name_max_characters, seed_max_characters } = DEFAULT_CONFIG.engineering.game_page;
 const PLACES = ['first', 'second', 'third', 'fourth', 'fifth'];
@@ -60,7 +65,7 @@ export function SetupScreen({ setup, onChange, onStart }: Props) {
       <header>
         <h1>Dig It Up</h1>
         <p>
-          {min} to {max} players on one device, passed from player to player.
+          {min} to {max} players on one device, people or computers.
         </p>
       </header>
 
@@ -75,6 +80,11 @@ export function SetupScreen({ setup, onChange, onStart }: Props) {
               name={nameInSetup(setup, each.id)}
               choosing={choosing?.id === each.id ? choosing : null}
               onName={(name) => onChange(withName(setup, each.id, name))}
+              onComputer={(computer) => {
+                onChange(withComputer(setup, each.id, computer));
+                setChoosing(null);
+              }}
+              onThinking={(thinking) => onChange(withThinking(setup, each.id, thinking))}
               onChoose={setChoosing}
             />
           ))}
@@ -155,13 +165,26 @@ interface SeatRowProps {
   readonly name: string;
   readonly choosing: Choosing | null;
   readonly onName: (name: string) => void;
+  readonly onComputer: (computer: boolean) => void;
+  readonly onThinking: (seconds: string) => void;
   readonly onChoose: (choosing: Choosing) => void;
 }
 
-/** One seat: its picture, its name and its starting tools, for everyone to see (Q35). */
-function SeatRow({ seat: { id, name: typed, picture, tools }, name, choosing, onName, onChoose }: SeatRowProps) {
+/**
+ * One seat: who plays it, its picture and its name, and then a person's starting
+ * tools, for everyone to see (Q35), or how long a computer thinks (GDD §11.7).
+ */
+function SeatRow({ seat, name, choosing, onName, onComputer, onThinking, onChoose }: SeatRowProps) {
+  const { id, name: typed, picture, tools, computer } = seat;
   return (
     <li className="seat">
+      <Choice
+        legend={`${name} is played by a`}
+        offered={['person', 'computer']}
+        words={['Human', 'Computer']}
+        chosen={computer ? 'computer' : 'person'}
+        onChoose={(player) => onComputer(player === 'computer')}
+      />
       <button
         type="button"
         className="picture"
@@ -180,30 +203,59 @@ function SeatRow({ seat: { id, name: typed, picture, tools }, name, choosing, on
         autoComplete="off"
         spellCheck={false}
       />
-      {tools.map((rock, place) => (
-        <button
-          key={place}
-          type="button"
-          className="tool"
-          aria-label={`${name}’s ${PLACES[place]} tool: ${rock ?? 'not chosen'}`}
-          aria-pressed={choosing?.what === 'tool' && choosing.place === place}
-          onClick={() => onChoose({ id, what: 'tool', place })}
-        >
-          {rock === null ? <span className="no-tool">?</span> : <Swatch cell={rock} />}
-          <span>{rock ?? 'tool'}</span>
-        </button>
-      ))}
+      {!computer &&
+        tools.map((rock, place) => (
+          <button
+            key={place}
+            type="button"
+            className="tool"
+            aria-label={`${name}’s ${PLACES[place]} tool: ${rock ?? 'not chosen'}`}
+            aria-pressed={choosing?.what === 'tool' && choosing.place === place}
+            onClick={() => onChoose({ id, what: 'tool', place })}
+          >
+            {rock === null ? <span className="no-tool">?</span> : <Swatch cell={rock} />}
+            <span>{rock ?? 'tool'}</span>
+          </button>
+        ))}
+      {computer && (
+        <div className="computer">
+          <label>
+            Thinking time
+            <input
+              type="number"
+              inputMode="numeric"
+              min={THINKING.min}
+              max={THINKING.max}
+              value={seat.thinking}
+              aria-label={`Thinking time of ${name}, in seconds`}
+              aria-invalid={thinkingSeconds(seat, LIMITS) === null}
+              onChange={({ target }) => onThinking(target.value)}
+            />
+            seconds
+          </label>
+          <span className="note">
+            {THINKING.min} to {THINKING.max}
+          </span>
+          <p className="note">Chooses its own tools when the game starts.</p>
+        </div>
+      )}
     </li>
   );
 }
 
-/** The bar as it is most of the time: who still has to choose, and Start (Q53). */
+/** The bar as it is most of the time: what Start still waits for, and Start (Q53). */
 function StartBar({ setup, onStart }: { readonly setup: LocalSetup; readonly onStart: () => void }) {
-  const waiting = stillChoosing(setup).map(({ id }) => nameInSetup(setup, id));
+  const names = (seats: readonly LocalSeat[]): string => listed(seats.map(({ id }) => nameInSetup(setup, id)));
+  const choosing = names(stillChoosing(setup));
+  const timeless = names(withoutThinkingTime(setup, LIMITS));
+  const waits = [
+    ...(choosing ? [`Still to choose tools: ${choosing}.`] : []),
+    ...(timeless ? [`Thinking time from ${THINKING.min} to ${THINKING.max} seconds: ${timeless}.`] : []),
+  ];
   return (
     <div className="start">
-      <p aria-live="polite">{waiting.length === 0 ? 'Everyone is ready.' : `Still to choose tools: ${listed(waiting)}.`}</p>
-      <button type="button" className="main" disabled={waiting.length > 0} onClick={onStart}>
+      <p aria-live="polite">{waits.join(' ') || 'Everyone is ready.'}</p>
+      <button type="button" className="main" disabled={waits.length > 0} onClick={onStart}>
         Start
       </button>
     </div>

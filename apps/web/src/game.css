@@ -63,11 +63,32 @@ button.main:disabled {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) 58px 58px;
   gap: 0.4rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.seat .choice {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* Said to those who do not see the seat, and plain to those who do. */
+.seat legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.seat .offered {
+  margin: 0;
 }
 
 .seat .tool,
 .seat .picture,
-.seat input {
+.seat > input {
   height: 52px;
 }
 
@@ -79,7 +100,13 @@ button.main:disabled {
   background: #f3ead9;
 }
 
-.seat input {
+/* With no tools beside it, a computer's name has the rest of the row. */
+.seat > input:has(+ .computer) {
+  grid-column: 2 / -1;
+}
+
+.seat > input,
+.computer input {
   box-sizing: border-box;
   min-width: 0;
   padding: 0 0.6rem;
@@ -91,9 +118,65 @@ button.main:disabled {
   background: var(--raised);
 }
 
-.seat input:focus-visible {
+.seat > input:focus-visible,
+.computer input:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: -2px;
+}
+
+.computer {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+}
+
+.computer label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.computer input {
+  width: 4.2rem;
+  height: 44px;
+}
+
+.computer [aria-invalid='true'] {
+  border: 2px solid var(--bad);
+}
+
+.computer .note {
+  margin: 0;
+}
+
+.computer p {
+  flex-basis: 100%;
+}
+
+/* While the computers choose their tools, the seats are only looked at. */
+.seat.chosen {
+  align-items: center;
+  min-height: 52px;
+  border: 0;
+  padding: 0;
+}
+
+.chosen-tools {
+  margin-bottom: 1rem;
+}
+
+.seat.chosen .picture {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.seat.chosen .name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
 }
 
 .no-tool {
@@ -342,10 +425,12 @@ main.play[data-page-zoomed] {
   opacity: 0.25;
 }
 
+/* As tall while a computer is on turn as with its buttons: the board must not move between turns. */
 .turn-bar {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
 }
 
 .turn-bar p {
@@ -360,6 +445,31 @@ main.play[data-page-zoomed] {
 
 .turn-bar button {
   flex: none;
+}
+
+.time {
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.time::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: 0 0;
+  animation: fill linear both;
+  animation-duration: inherit;
+}
+
+@keyframes fill {
+  0% {
+    transform: scaleX(0);
+  }
 }
 
 /* Every tool left for the turn: what a player looks for first, so nothing but the board is as large as their own. */
@@ -493,10 +603,14 @@ main.play[data-page-zoomed] {
 }
 
 .market button:disabled {
+  cursor: default;
+}
+
+.market .cannot-buy {
   background: none;
 }
 
-.market button:disabled > * {
+.market .cannot-buy > * {
   opacity: 0.45;
 }
 
@@ -577,6 +691,7 @@ main.play[data-page-zoomed] {
   }
 
   100% {
+    visibility: hidden;
     opacity: 0;
     transform: translateY(-34px);
   }
@@ -722,6 +837,7 @@ dialog p {
 
   @keyframes rise {
     100% {
+      visibility: hidden;
       opacity: 0;
     }
   }

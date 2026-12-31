@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { hotseatGame } from './hotseat.ts';
 import { browserStore, forget, keepAsItGoes, resume } from './kept.ts';
-import { FORBIDDEN, gameFrom, memoryStore, playAtRandom } from './testing.ts';
+import { FORBIDDEN, gameFrom, memoryStore, playAtRandom, withComputers } from './testing.ts';
 
 describe('a game kept in the browser', () => {
   it('is there after a reload as it was, and goes on to the same end', () => {
@@ -41,6 +41,16 @@ describe('a game kept in the browser', () => {
     back?.startOver();
     expect(resume(store)?.view()).toEqual(game.view());
     expect(back?.view()).toEqual(game.view());
+  });
+
+  it('has the same computers after a reload, and one from before there were any is played by people alone', () => {
+    const store = memoryStore();
+    const before = gameFrom('kept', 3);
+    keepAsItGoes(store, before);
+    expect([...(resume(store)?.localSeats ?? [])]).toEqual([0, 1, 2]);
+    keepAsItGoes(store, withComputers(before, [null, 1, 60]));
+    expect(resume(store)?.seats.map(({ thinkingSeconds }) => thinkingSeconds)).toEqual([undefined, 1, 60]);
+    expect([...(resume(store)?.localSeats ?? [])]).toEqual([0]);
   });
 
   it('from before the market had only different rocks goes on with the market it had (Q62)', () => {

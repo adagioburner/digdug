@@ -2,7 +2,7 @@
 
 Dig It Up is the game's name as it stands (Q18). Digdug was the working title, and is still the name of the repository.
 
-Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, as he changed it between 12:32 and 13:08 on seeing how long games last (Q48 to Q50), and the rule of 13:12 on which tool a dig takes (§4). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, and can be played by 2 to 6 people passing one device round (§11.6). The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
+Status: first draft of the rules, from Andrei's first statement of them on 2026-12-25 and his answers to Q1 to Q12, Q13 to Q15, Q20 to Q24 and Q26 to Q29 the same day, with the one-place rule of §4 he added at 17:58 UTC. §11 adds who plays and how (online, on one device, and computer players), carried over from AdventureGame at his word of 18:57 UTC, which answers Q16. His answers of 19:27 UTC to Q17, Q25 and Q36 to Q40 are in, with Q17 as he settled it at 19:48 after changing it and changing it back, and so are his answers of 19:56 to Q19, Q30 to Q32, Q34 and Q35, and the name he gave at 20:00 (Q18). What he said on 2026-12-26 at 00:22 and 00:23 UTC, on seeing the first boards on his phone, is in too (Q13, Q27, Q29, Q41, Q45 to Q47), and so is the board's depth, as he changed it between 12:32 and 13:08 on seeing how long games last (Q48 to Q50), and the rule of 13:12 on which tool a dig takes (§4). The board of §2 is built and can be looked at on the site. The rules of §3 to §7 are built and tested, and can be played by 2 to 6 players on one device: people passing it round (§11.6), and computers in any seat (§11.7). The numbers of §9 are in the code's config. The tech stack is agreed (Q36), and so is the build plan in [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md), which Andrei merged on 2026-12-25 with the words "we can start working on it according to the plan" (20:02 UTC).
 
 Changed on 2026-12-26 at 05:55 UTC, at Andrei's word: a player starts with 2 tools, not 1, and `n_tools_max` is 5, not 3 (§3, §9, Q13).
 
@@ -17,6 +17,8 @@ Changed on 2026-12-28 at 14:52 UTC, at Andrei's word on playing it: the tools th
 Changed on 2026-12-29 at 02:13 UTC, at Andrei's word on playing it: every player's tools are shown beside the board, not only those of the player on turn (§11.10, Q61). No rule changed.
 
 Changed on 2026-12-29 at 02:25 UTC, at Andrei's word, to see how it feels: the market never has two tools for the same rock (§6, §9, Q62). In his trial games he "would end up blocked with no way to dig farther, and no tools on the market that would help".
+
+Changed on 2026-12-31 at 08:45 UTC, at Andrei's word on the computer players built to a proposal: "the computer players are strong enough for now, let us finish that pr and keep moving forward. We can work on improving them later". How the computer chooses its move and its starting tools, and how fast its turn plays out, are decided as proposed (§9, §11.7, Q33, Q63). No rule of the game changed.
 
 Changed on 2026-12-31 at 08:46 UTC, at Andrei's word, to see how the game changes: every rock is equally likely at every depth of the board, and the change of rocks with depth is set aside (§2, §9, Q64).
 
@@ -316,13 +318,18 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Width a rock cluster typically blocks | 3 to 5 columns, which is a quarter to half of a board 10 across | Q15, Q60 |
 | Hexes in the largest rock cluster | 11 | Q46 |
 
-The numbers of §11, carried over from AdventureGame (Q16) except the last. None of them has a name from Andrei.
+The numbers of §11. Those with Q16 are carried over from AdventureGame. None of them has a name from Andrei.
 
 | Parameter | Value | Source |
 |---|---|---|
 | Seconds a computer player thinks for a move | 10 to start with; set for each computer seat, 1 to 60 | Q16; AG §9, AG Q41 |
 | Seconds the computer thinks for a seat someone resigned | 10 | Q16; AG Q56 |
 | Exploration constant of the computer player's search | √2 | Q16; AG §12 |
+| Nuggets the computer player weighs at each point of its turn | 10, the cheapest to collect | Q33 |
+| Most digs in a run to a nugget the computer player thinks of | 4 | Q33 |
+| Nuggets a player in the games it imagines picks among | 3, the cheapest that pay for themselves | Q33 |
+| Rounds it imagines ahead | 4 | Q33 |
+| Seconds between two steps of a computer player's turn as it plays out | 0.5 | Q63 |
 | Days an online game lasts | 1, 3, 7 or 14, chosen when it is created; 3 to start with | Q16; AG Q55 |
 | Longest an online game can be extended to | 14 days from its creation, a day at a time | Q16; AG Q55 |
 | Days a finished or cancelled game is kept | 7 | Q16; AG Q55 |
@@ -523,7 +530,15 @@ Three things were kept to in carrying them over:
 
 [SOURCE chat, 2026-12-25, Q16; AG §12] "For everything else please use sensible defaults that are recommended for standard MCTS implementations": the search picks what to look at next by UCT with an exploration constant of √2, and the move played is the one it looked at most.
 
-[OPEN Q33] What the search weighs on a turn, how the games it imagines are played out, and how it scores them. In AdventureGame all three are built on that game's map, and nothing of them carries over. Also open under Q33: whether a computer seat's starting tools (Q35) are chosen by the computer or by whoever sets up the game.
+How it does so is Claude's proposal of 2026-12-29, which Andrei took as it was built, for now: "We can work on improving them later" (Q33). The next four statements are that proposal, and its numbers are in §9.
+
+[SOURCE chat, 2026-12-31, Q33] **What it weighs.** At every point of its turn: collecting one of the 10 nuggets that are cheapest to collect from there, or ending the turn. Each nugget is collected by its cheapest run of at most 4 digs: with its own tools first, then other players' at the fee, buying from the market what the run still lacks. When no nugget pays for itself, it also weighs one dig with a tool of its own, the one that brings it nearest to a nugget. It never buys a tool it will not dig with that turn. [INFERRED Q33] When it buys with a full excavator, the tool that goes is one the run does not dig with: one already used this turn if there is one, and otherwise the one with the least of its rock left on the board.
+
+[SOURCE chat, 2026-12-31, Q33] **How the games it imagines are played.** Every player in them plays by one rule. A player who has more money than anyone else, and whose pass would end the game, passes. Otherwise the player collects nuggets while one pays for itself, each time one of the 3 cheapest, picked at random. With none that pays, the player with more money than anyone else ends the turn, and any other player who has collected nothing yet this turn takes the cheapest nugget in reach, even at a loss. The market's new tools are drawn from the computer's own dice, so it does not know what the real market will bring. A game is imagined 4 rounds ahead, not to its end.
+
+[SOURCE chat, 2026-12-31, Q33] **How it scores them.** An imagined game that ended counts 1 for a win, its share of 1 for a shared win (a half between two winners, a third among three) and 0 for a loss. One that was cut short counts `(lead / (|lead| + 1) + 1) / 2`, the lead being the computer's money less the richest other player's.
+
+[SOURCE chat, 2026-12-31, Q33] **Its starting tools.** The computer chooses its own, the way it chooses a move. When the game starts, the computer seats choose in turn order, after the people. Each imagines games with every pair it could take, given the tools already chosen in the other seats, and takes the pair it looked at most. It thinks about it as long as about a move, and the game reads "<name> is choosing its tools…".
 
 [SOURCE chat, 2026-12-25, Q16; AG §9, AG Q21] The computer thinks for a set time per move, 10 seconds to start with, counted in seconds and not in games imagined. Andrei there: "Let's stick to the seconds budget for AI, the purpose of this game is fun, not the strongest and most consistent AI." Its strength therefore depends on the machine it thinks on.
 
@@ -532,6 +547,8 @@ Three things were kept to in carrying them over:
 [SOURCE chat, 2026-12-25, Q16; AG Q41] [INFERRED Q30: the excavator picture for its figure] A computer seat's name and picture are chosen as a person's are, and nothing in the game marks it as a computer except its thinking.
 
 [SOURCE chat, 2026-12-25, Q16; AG Q42] While it thinks, the game reads "<name> is thinking…" over a bar that fills across its thinking time, and the turn's buttons are hidden. Its move then plays out as a person's does.
+
+[SOURCE chat, 2026-12-31, Q63] It plays out one step at a time, half a second apart: each purchase and each dig, with the same "+5" over a nugget as for a person, and then the end of the turn. The page does not scroll by itself to where the computer digs.
 
 [INFERRED Q16] Computer players follow the same rules as people. That includes choosing starting tools (§3).
 
@@ -549,14 +566,14 @@ Three things were kept to in carrying them over:
 
 ### 11.9 Not carried over
 
-Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug as they stand. None of them was adapted; four have since been answered by Andrei.
+Decisions of AdventureGame's that touch who plays and how, and do not fit Digdug as they stand. None of them was adapted; five have since been answered by Andrei.
 
 | In AdventureGame | Why it does not carry over | Here |
 |---|---|---|
 | Each player picks one of six figures, their piece on the map and their picture on screen, and no two players share one. Rules settle who gets a figure two players want. | Digdug has no pieces on the board (§3, Q3) and no such art. | Answered (Q30, Q43): an excavator picture each, of eight, and AdventureGame's rules for clashes (§11.2). |
 | The game master's "move on" plays the move the player had planned, or a rest if none. | Digdug has no planned move and no rest. | Answered (Q31): the computer makes the move. Details are [OPEN Q44]. |
 | Online, a player may plan their next move while others play; it is kept on the server and played in one click on their turn. | A Digdug turn is several digs and purchases, and the board and market change with every turn before it. | Answered (Q32): no planning out of turn. |
-| The computer's search weighs the 10 closest sites or a rest, imagines games in which each player heads for one of their closest sites, and scores them by the lead in gold. | All three are built on that game's map and stats. | [OPEN Q33] |
+| The computer's search weighs the 10 closest sites or a rest, imagines games in which each player heads for one of their closest sites, and scores them by the lead in gold. | All three are built on that game's map and stats. | Answered (Q33): Digdug has its own (§11.7). |
 | There is no hidden information, so the server sends every player the whole game. | Digdug said the board is open (Q4) and said nothing about money and tools. | Answered (Q34): everything is open, so this carries over (§11.4). |
 | Later seats start with more stamina. | A rule of that game. Every Digdug player starts alike (§3, ¶4), and nothing else is decided. | Not a question. Andrei can say if later seats should get something. |
 | Games of 4 and 5 players get a larger map. | A rule of that game's map. Digdug's board has its own aims (Q13). | Not a question yet: whether one depth suits every number of players is asked when depths are measured. |

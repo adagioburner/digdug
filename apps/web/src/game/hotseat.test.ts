@@ -2,7 +2,7 @@ import { IllegalAction, replay } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
 
 import { hotseatGame } from './hotseat.ts';
-import { gameFrom, gameOnBoard, playAtRandom } from './testing.ts';
+import { gameFrom, gameOnBoard, playAtRandom, withComputers } from './testing.ts';
 
 const BOARD = `
 sa    cl    sa
@@ -87,9 +87,10 @@ describe('hotseatGame', () => {
     expect(seen).toEqual([1, 2]);
   });
 
-  it('plays for every seat, and names both seeds', () => {
+  it('plays for every person and for no computer, and names both seeds', () => {
     const game = gameFrom('digdug', 3);
     expect([...game.localSeats]).toEqual([0, 1, 2]);
+    expect([...withComputers(game, [null, 10, null]).localSeats]).toEqual([0, 2]);
     expect(game).toMatchObject({ seed: 'board', marketSeed: 'digdug' });
   });
 });

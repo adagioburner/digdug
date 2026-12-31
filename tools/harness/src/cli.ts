@@ -2,6 +2,9 @@ import { formatBoardReport, generateBatch, generateBoardWithAttempts, reportOnBa
 import { type Config, DEFAULT_CONFIG, withGameValues } from '@digdug/config';
 import { boardToText, nuggets } from '@digdug/core';
 
+import { isPlayer, type ThinkingTime } from './computer.ts';
+import { computerGameToText } from './computer-text.ts';
+import { type Batch, formatComputersReport, playBatch } from './computers-report.ts';
 import { gameToText } from './game-text.ts';
 import { formatDepthsReport, formatGamesReport } from './games-report.ts';
 import { playStandInGame } from './play-game.ts';
@@ -15,6 +18,8 @@ const USAGE = `\
   pnpm board:batch [<n>]     the report on n boards (docs/ARCHITECTURE.md)
   pnpm game [<seed>]         one game between stand-in players, turn by turn
   pnpm game:batch [<n>]      how long n such games last at each number of players
+  pnpm computer [<seed>]     one game between computers, turn by turn, with what each weighed
+  pnpm computer:batch [<n>]  what games between computers show, on n boards
 
 For the first three:
   --players=<n>              how many players; 2 if not given
@@ -22,6 +27,17 @@ For the first three:
 
 For game:batch:
   --depths[=<n>,<n>...]      compares boards of these depths, each at every number of players (Q50)
+
+For the last two:
+  --players=<n>              how many players; 2 if not given
+  --imagined=<n>             how many games a computer imagines for a turn, the same on every machine
+  --seconds=<s>              or how long it thinks, as in the game
+
+For computer:batch:
+  --who=<player>             who plays: computer if not given, or one of those below
+  --against=<player>         one seat of the first against all others of this one, from every seat:
+                             standins, computer, or the computer with other numbers of its own,
+                             such as nuggetsWeighed=5,roundsAhead=6
 `;
 
 /** What was asked for, or a mistake in how it was asked. */
@@ -33,11 +49,13 @@ const OPTIONS = {
   batch: ['players', 'height'],
   game: ['players', 'height'],
   games: ['depths'],
+  computer: ['players', 'imagined', 'seconds'],
+  computers: ['players', 'imagined', 'seconds', 'who', 'against'],
 } as const satisfies Record<string, readonly string[]>;
 
 type Command = keyof typeof OPTIONS;
 
-function main([command, ...args]: readonly string[]): void {
+async function main([command, ...args]: readonly string[]): Promise<void> {
   if (command === undefined || !(command in OPTIONS)) throw new UsageError(`there is no command “${command ?? ''}”`);
   const options = readOptions(command as Command, args);
   const [given] = args.filter((arg) => !arg.startsWith('--'));
@@ -63,6 +81,27 @@ function main([command, ...args]: readonly string[]): void {
       if (depths === undefined) return print(formatGamesReport(DEFAULT_CONFIG, games));
       const each = depths === '' ? engineering.game_report.depths : depths.split(',').map(wholeNumber);
       return print(formatDepthsReport(DEFAULT_CONFIG, games, each));
+    }
+    case 'computer': {
+      const { players, config } = playersAndDepth(options);
+      return print(computerGameToText(given ?? 'digdug', players, thinkingTime(options), config));
+    }
+    case 'computers': {
+      const { players, config } = playersAndDepth(options);
+      const against = options.get('against');
+      const who = options.get('who') ?? 'computer';
+      for (const name of [who, against ?? who]) if (!isPlayer(name)) throw new UsageError(`there is no player “${name}”`);
+      const batch: Batch = {
+        boards: wholeNumber(given ?? String(engineering.computer_report.boards)),
+        players,
+        time: thinkingTime(options),
+        names: against === undefined ? [who] : [who, against],
+      };
+      const results = await playBatch(batch, config, (done, of) => {
+        if (process.stderr.isTTY) process.stderr.write(`\r${done} of ${of} games`);
+      });
+      if (process.stderr.isTTY) process.stderr.write('\r');
+      return print(formatComputersReport(batch, results, config));
     }
   }
 }
@@ -97,6 +136,14 @@ function playersAndDepth(options: ReadonlyMap<string, string>): { players: numbe
   return { players, config: withGameValues(DEFAULT_CONFIG, { board_height: { [players]: wholeNumber(height) } }) };
 }
 
+function thinkingTime(options: ReadonlyMap<string, string>): ThinkingTime {
+  const seconds = options.get('seconds');
+  if (seconds === undefined) return { imagined: wholeNumber(options.get('imagined') ?? String(DEFAULT_CONFIG.engineering.computer_report.imagined)) };
+  if (options.has('imagined')) throw new UsageError('a computer thinks for --seconds or for --imagined games, not both');
+  if (!(Number(seconds) > 0)) throw new UsageError(`“${seconds}” is not a number of seconds above 0`);
+  return { seconds: Number(seconds) };
+}
+
 function wholeNumber(text: string): number {
   if (!/^\d+$/.test(text) || Number(text) === 0) throw new UsageError(`“${text}” is not a whole number above 0`);
   return Number(text);
@@ -107,7 +154,7 @@ function print(text: string): void {
 }
 
 try {
-  main(process.argv.slice(2));
+  await main(process.argv.slice(2));
 } catch (error) {
   // A mistake in the asking: say it in a line, without a stack trace.
   if (!(error instanceof UsageError)) throw error;

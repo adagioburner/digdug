@@ -6,6 +6,8 @@ import type { PictureId } from '../art/excavators.tsx';
 export interface SeatInfo {
   readonly name: string;
   readonly picture: PictureId;
+  /** How long the computer in this seat thinks for a move. A person's seat has none. */
+  readonly thinkingSeconds?: number;
 }
 
 /** An action that was played, what happened in it, and the game after it. */
@@ -35,7 +37,7 @@ export interface PlaySource {
   readonly marketSeed: Seed | null;
   /** In turn order. */
   readonly seats: readonly SeatInfo[];
-  /** The seats this page plays for. */
+  /** The seats of the people at this page. While another is on turn, the screen only shows the game. */
   readonly localSeats: ReadonlySet<Seat>;
   /** The game so far: the same object until something is played. */
   readonly view: () => GameView;

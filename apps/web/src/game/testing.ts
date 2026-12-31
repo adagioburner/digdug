@@ -4,6 +4,7 @@ import { type Action, type Board, boardFromText, createRng, type GameState, lega
 
 import { PICTURES } from '../art/excavators.tsx';
 import { hotseatGame, type HotseatGame, type HotseatStart } from './hotseat.ts';
+import type { PageClock } from './clock.ts';
 import type { Store } from './kept.ts';
 import type { SeatInfo } from './source.ts';
 
@@ -46,6 +47,34 @@ export function playAtRandom(game: HotseatGame, seed: string, { actions = Infini
     const from: readonly Action[] = digs.length > 0 && rng.nextInt(4) > 0 ? digs : legalActions(state);
     game.act(rng.pick(from));
   }
+}
+
+/** The same game from its start, with a computer in some seats: how many seconds each thinks, or null for a person. */
+export function withComputers({ start }: HotseatGame, thinking: readonly (number | null)[]): HotseatGame {
+  const seats = start.seats.map((seat, i) => ({ ...seat, ...(thinking[i] != null && { thinkingSeconds: thinking[i] }) }));
+  return hotseatGame({ ...start, seats });
+}
+
+/** A page's clock that a test moves on. Every look at it takes 5 ms, so that thinking takes time, and so does drawing the page. */
+export function clockByHand(): PageClock & {
+  /** Goes on to whatever waits, and does it. False if nothing does. */
+  readonly goOn: () => boolean;
+} {
+  let now = 0;
+  const waiting: { readonly at: number; readonly next: () => void }[] = [];
+  const wait = (ms: number, next: () => void): void => void waiting.push({ at: now + ms, next });
+  return {
+    now: () => (now += 5),
+    afterDrawing: (next) => wait(5, next),
+    afterSeconds: (seconds, next) => wait(seconds * 1000, next),
+    goOn: () => {
+      const first = waiting.sort((a, b) => a.at - b.at).shift();
+      if (first === undefined) return false;
+      now = Math.max(now, first.at);
+      first.next();
+      return true;
+    },
+  };
 }
 
 /** A browser's store. */

@@ -1,74 +1,12 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { resume } from '../src/game/kept.ts';
+import { button, chooseTools, dig, money, playOn, turnButton, watched } from './hands.ts';
 
 /**
  * A whole game played by taps on the built pages, as two people with one phone
  * would play it. What to tap is read from the page and from nothing else.
  */
-
-/** Everything the page draws at random comes from here, so that every run is the same game. */
-function sameRandomNumbersEveryTime(): void {
-  let state = 1;
-  crypto.getRandomValues = <T extends ArrayBufferView | null>(array: T): T => {
-    if (array instanceof Uint32Array) {
-      for (let i = 0; i < array.length; i++) {
-        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-        array[i] = state;
-      }
-    }
-    return array;
-  };
-}
-
-const button = (page: Page, name: string): Locator => page.getByRole('button', { name, exact: true });
-
-/** A button of the turn. It is there twice, above the board and below it: this is the one above. */
-const turnButton = (page: Page, name: string): Locator => page.locator('.turn-bar').first().getByRole('button', { name, exact: true });
-
-async function chooseTools(page: Page, seat: number, rocks: readonly string[]): Promise<void> {
-  await page.locator('.seat').nth(seat).locator('.tool').first().tap();
-  for (const rock of rocks) await page.locator('.rocks-to-choose').getByRole('button', { name: rock }).tap();
-}
-
-/** Every player's money, as their cards show it. */
-async function money(page: Page): Promise<number[]> {
-  return (await page.locator('.card .money').allInnerTexts()).map(Number);
-}
-
-/** Digs a hex, which is one tap. The reference game counts columns and rows from 1. */
-async function dig(page: Page, column: number, row: number): Promise<void> {
-  await page.locator(`[data-col="${column - 1}"][data-row="${row - 1}"]`).tap();
-}
-
-/** A hex the page says can be dug now: one beside a nugget if there is one, or else the first. */
-function hexToDig(page: Page): Promise<string | null> {
-  return page.locator('.play-board').evaluate((board) => {
-    const middle = (hex: Element): readonly [number, number] => {
-      const { x, y, width, height } = (hex as SVGGraphicsElement).getBBox();
-      return [x + width / 2, y + height / 2];
-    };
-    const nuggets = [...board.querySelectorAll('[data-cell="nugget"]')].map(middle);
-    const hexes = [...board.querySelectorAll('[data-dig]')];
-    const besideGold = hexes.find((hex) => {
-      const [x, y] = middle(hex);
-      const across = (hex as SVGGraphicsElement).getBBox().height;
-      return nuggets.some(([goldX, goldY]) => Math.hypot(goldX - x, goldY - y) < 1.1 * across);
-    });
-    return (besideGold ?? hexes[0])?.getAttribute('data-hex') ?? null;
-  });
-}
-
-/** Buys the cheapest tool of the market that can be bought. False if none can. */
-async function buyCheapest(page: Page): Promise<boolean> {
-  const offers = page.locator('.market button:enabled');
-  const prices = (await offers.locator('.price').allInnerTexts()).map(Number);
-  if (prices.length === 0) return false;
-  await offers.nth(prices.indexOf(Math.min(...prices))).tap();
-  const toGo = page.locator('.to-go button');
-  if ((await toGo.count()) > 0) await toGo.first().tap();
-  return true;
-}
 
 type Places = readonly (readonly [number, number])[];
 
@@ -98,13 +36,7 @@ async function handOn(page: Page): Promise<(from: Places, to: Places) => Promise
 /** How far in the browser itself has zoomed the page. */
 const pageZoom = (page: Page): Promise<number> => page.evaluate(() => window.visualViewport?.scale ?? 1);
 
-test.beforeEach(async ({ page }) => {
-  // Nothing may go wrong quietly.
-  page.on('pageerror', (error) => {
-    throw error;
-  });
-  await page.addInitScript(sameRandomNumbersEveryTime);
-});
+test.beforeEach(({ page }) => watched(page));
 
 test('two players set up a game, play it to its end on one phone, and start another', async ({ page }) => {
   test.setTimeout(120_000);
@@ -189,26 +121,14 @@ test('two players set up a game, play it to its end on one phone, and start anot
     expect(await money(page)).toEqual([54, 51]);
   });
 
-  const done = { digs: 0, purchases: 0, passes: 0 };
+  const done = { digs: 0, purchases: 0, passes: 0, ends: 0 };
   await test.step('they play on to the end', async () => {
     const result = page.getByRole('dialog').getByRole('heading', { name: /win/ });
     const heights = new Set<number>();
     // Far more than a game of two takes, so that a game that never ends fails here.
     for (let taps = 0; taps < 1000 && !(await result.isVisible()); taps++) {
       heights.add(await page.locator('.tools-left').first().evaluate((band) => band.getBoundingClientRect().height));
-      const hex = await hexToDig(page);
-      if (hex !== null) {
-        await page.locator(`[data-hex="${hex}"]`).tap();
-        done.digs++;
-      } else if (await turnButton(page, 'End turn').isVisible()) {
-        await turnButton(page, 'End turn').tap();
-      } else if (await buyCheapest(page)) {
-        done.purchases++;
-      } else {
-        await turnButton(page, 'Pass').tap();
-        await page.getByRole('dialog').getByRole('button', { name: 'Pass', exact: true }).tap();
-        done.passes++;
-      }
+      done[await playOn(page)]++;
     }
     await expect(result).toBeVisible();
     // The game went through everything a turn is made of.

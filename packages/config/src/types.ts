@@ -83,6 +83,16 @@ export interface PlayConfig {
   readonly resigned_seat_thinking_seconds: number;
   /** The exploration constant of the computer player's search. */
   readonly search_exploration_constant: number;
+  /** Nuggets the computer weighs at a point of its turn, the cheapest to collect (Q33). */
+  readonly computer_nuggets_weighed: number;
+  /** The most digs in a run to a nugget the computer thinks of (Q33). */
+  readonly computer_run_digs_max: number;
+  /** Nuggets a player in a game the computer imagines picks among, the cheapest that pay (Q33). */
+  readonly computer_imagined_choices: number;
+  /** Rounds the computer imagines ahead before it cuts a game short (Q33). */
+  readonly computer_rounds_ahead: number;
+  /** Seconds between two steps of a computer's turn as it plays out (Q63). */
+  readonly computer_step_seconds: number;
   /** Days an online game lasts: the choices, and the one to start with. */
   readonly online_game_days: { readonly choices: readonly number[]; readonly start: number };
   /** How far the game master can extend an online game, and in what steps. */
@@ -163,6 +173,14 @@ export interface GameReport {
   readonly depths: readonly number[];
 }
 
+/** The batch of games between computers. */
+export interface ComputerReport {
+  /** Boards in a batch, when no number is given. */
+  readonly boards: number;
+  /** Games a computer imagines for a turn, when no thinking time is given. */
+  readonly imagined: number;
+}
+
 /** The pages a game is set up and played on. */
 export interface GamePage {
   /** Characters in the longest name, so that a player's card keeps its width. */
@@ -181,6 +199,12 @@ export interface GamePage {
   readonly zoom_of_wheel: number;
 }
 
+/** The computer players of a page. How long each thinks and how fast its turn plays out are in `play`. */
+export interface ComputerPage {
+  /** Milliseconds a computer thinks at a time, between two drawings of the page. */
+  readonly slice_ms: number;
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
  * that what Andrei decided and what the code added cannot be confused.
@@ -190,8 +214,10 @@ export interface EngineeringConfig {
   readonly board_checks: BoardChecks;
   readonly board_page: BoardPage;
   readonly game_page: GamePage;
+  readonly computer_page: ComputerPage;
   readonly standin: StandInKnobs;
   readonly game_report: GameReport;
+  readonly computer_report: ComputerReport;
 }
 
 export interface Config {

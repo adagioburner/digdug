@@ -38,11 +38,20 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     finger_rest_seconds: 0.5,
     zoom_of_wheel: 0.002,
   },
+  computer_page: {
+    // A frame of a screen that draws 60 a second is under 17 ms, and drawing it takes some of them.
+    slice_ms: 12,
+  },
   standin: {
     run_digs_max: 4,
   },
   game_report: {
     games: 100,
     depths: [15, 20, 25, 30, 35],
+  },
+  computer_report: {
+    boards: 20,
+    // A computer that imagines more plays no better (docs/plans/PHASE_4.md §3e).
+    imagined: 2000,
   },
 };

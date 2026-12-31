@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import type { HotseatGame } from '../game/hotseat.ts';
-import { gameFrom, gameOnBoard, playAtRandom } from '../game/testing.ts';
+import { gameFrom, gameOnBoard, playAtRandom, withComputers } from '../game/testing.ts';
 import { digsNow } from '../game/view.ts';
 import { coins } from '../game/words.ts';
 import { PlayScreen } from './PlayScreen.tsx';
@@ -131,6 +131,31 @@ describe('PlayScreen', () => {
     expect(buttons(screen(game))).toEqual([false, false]);
     game.startOver();
     expect(buttons(screen(game))).toEqual([true, true]);
+  });
+
+  it('only shows the game while a computer is on turn: its thoughts, and then its turn playing out (GDD §11.7)', () => {
+    const game = withComputers(gameOnBoard(BOARD, [['sand', 'clay'], ['sand', 'clay']]), [25, null]);
+    const words = (drawn: string): string[] => all(drawn, /<div class="turn-bar"><p[^>]*>([^<]*)</g);
+    const buttons = (drawn: string): string[] => all(drawn.replace(/<div class="market".*?<\/div>/, ''), /<button[^>]*>([^<]*)</g);
+    const taps = (drawn: string): number => all(drawn, /(data-dig=|<path class="(?:free|paid)" d="M)/g).length + all(drawn, /<div class="market"(.*?)<\/div>/g).join().split('<button').slice(1).filter((offer) => !offer.includes('disabled')).length;
+
+    const thinking = screen(game);
+    expect(words(thinking)).toEqual(['Ann is thinking…', 'Ann is thinking…']);
+    expect(all(thinking, /class="time" style="animation-duration:([^"]*)"/g)).toEqual(['25s', '25s']);
+    expect(buttons(thinking)).toEqual(['Menu']);
+    expect(taps(thinking)).toBe(0);
+    // A tool looks as dear as it is, though nobody can tap it.
+    expect(thinking).not.toContain('cannot-buy');
+
+    game.act({ type: 'dig', hex: 0 });
+    const playing = screen(game);
+    expect(words(playing)).toEqual(['Ann’s turn', 'Ann’s turn']);
+    expect(buttons(playing)).toEqual(['Menu']);
+    expect(taps(playing)).toBe(0);
+
+    game.act({ type: 'endTurn' });
+    expect(buttons(screen(game))).toEqual(['Menu', 'Start over', 'Pass', 'Start over', 'Pass']);
+    expect(taps(screen(game))).toBeGreaterThan(0);
   });
 
   it('opens on the end card when the game is over, the most money first', () => {
