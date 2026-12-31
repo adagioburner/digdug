@@ -118,19 +118,19 @@ test('two players set up a game, play it to its end on one phone, and start anot
     await expect(page.getByRole('button', { name: /taken by Ann/ })).toBeDisabled();
     await page.locator('.pictures-to-choose button').last().tap();
     await expect(button(page, 'Start')).toBeDisabled();
-    await chooseTools(page, 0, ['clay', 'sand']);
+    await chooseTools(page, 0, ['clay', 'ice']);
     await expect(page.getByText('Still to choose tools: Ben.')).toBeVisible();
-    await chooseTools(page, 1, ['clay', 'sand']);
+    await chooseTools(page, 1, ['clay', 'ice']);
     await button(page, 'Start').tap();
   });
 
-  await test.step("Ann's first turn is the reference game's (golden/games/digdug-2-players.txt)", async () => {
+  await test.step("Ann digs with their own tool, then with Ben's for a coin, and collects a nugget", async () => {
     await expect(page.getByRole('status')).toHaveText('Ann’s turn');
     expect(await money(page)).toEqual([50, 50]);
     const left = page.locator('.tools-left').first().locator('.tool');
     const bens = page.locator('.tools-left').first().locator('.others [data-seat="1"] ul li');
-    await expect(left).toHaveText(['clay', 'sand']);
-    await expect(bens).toHaveText(['clay', 'sand']);
+    await expect(left).toHaveText(['clay', 'ice']);
+    await expect(bens).toHaveText(['clay', 'ice']);
     await dig(page, 20, 1);
     await expect(left).toHaveCount(1);
     await expect(bens).toHaveCount(2);

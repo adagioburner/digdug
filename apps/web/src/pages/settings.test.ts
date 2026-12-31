@@ -2,7 +2,7 @@ import { gridOf } from '@digdug/boardgen';
 import { DEFAULT_CONFIG } from '@digdug/config';
 import { describe, expect, it } from 'vitest';
 
-import { addressOf, asksForBoardPage, configOf, OFFERED, type Settings, settingsFrom, START } from './settings.ts';
+import { addressOf, asksForBoardPage, configOf, NO_LAYERS, OFFERED, type Settings, settingsFrom, START } from './settings.ts';
 
 const OTHER: Settings = { seed: 'Ко мне & co', players: 5, nuggets: 3.5, layers: 0.16 };
 
@@ -39,9 +39,14 @@ describe('configOf', () => {
     const config = configOf(OTHER);
     for (const players of OFFERED.players) expect(gridOf(players, config).width).toBe(DEFAULT_CONFIG.game.board_width);
     expect(config.engineering.boardgen).toMatchObject({ nugget_spacing: 3.5, layer_spread: 0.16 });
+    expect(config.game.rocks_by_depth).toBe(true);
+  });
+
+  it('makes every rock equally likely at every depth when there are no layers (Q64)', () => {
+    expect(configOf({ ...OTHER, layers: NO_LAYERS }).game.rocks_by_depth).toBe(false);
   });
 
   it('starts from the generator as the config has it', () => {
-    expect(configOf(START).engineering).toEqual(DEFAULT_CONFIG.engineering);
+    expect(configOf(START)).toEqual(DEFAULT_CONFIG);
   });
 });

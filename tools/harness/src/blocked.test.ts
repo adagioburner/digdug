@@ -82,8 +82,9 @@ gr    cl    gr
   });
 
   it('is in a whole game until a tool for another rock comes onto the market', () => {
-    // As the market was when Andrei raised it (Q62), with several tools for one rock.
-    const { steps } = playStandInGame('game-3', 2, withGameValues(DEFAULT_CONFIG, { market_rocks_differ: false }));
+    // As the game was when Andrei raised it (Q62), with several tools for one rock on the market, and rocks in layers.
+    const before = withGameValues(DEFAULT_CONFIG, { market_rocks_differ: false, rocks_by_depth: true });
+    const { steps } = playStandInGame('game-3', 2, before);
     const turns = steps.filter(({ action }) => action.type === 'endTurn').map(({ state }) => state);
     const blocked = turns.filter(isBlocked).map(({ turn }) => turn.number);
     expect(blocked).toEqual([16, 17]);

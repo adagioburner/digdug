@@ -54,6 +54,13 @@ export const GDD_ROWS: readonly GddRow[] = [
     source: '¶1, Q13, Q26, Q29',
     keys: ['n_rock_types', 'rock_types'],
   },
+  {
+    part: 'game',
+    parameter: 'How likely each rock is on the board',
+    value: 'equal at every depth, to try',
+    source: "Q64, in place of Q15's change with depth",
+    keys: ['rocks_by_depth'],
+  },
   { part: 'game', parameter: '`n_tools_max`', value: '5', source: '¶2, Q13', keys: ['n_tools_max'] },
   { part: 'game', parameter: '`starting_money`', value: '50', source: '¶4, Q28', keys: ['starting_money'] },
   { part: 'game', parameter: '`market_size`', value: '5', source: '¶5, Q13', keys: ['market_size'] },

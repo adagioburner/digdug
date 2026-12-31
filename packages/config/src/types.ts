@@ -28,6 +28,12 @@ export interface GameConfig {
   readonly n_rock_types: number;
   /** The rock types themselves, from the top of the board down. */
   readonly rock_types: readonly RockType[];
+  /**
+   * Whether the rocks change with depth, from the first of `rock_types` at the
+   * top to the last at the bottom (Q15). If not, each is equally likely at
+   * every depth (Q64).
+   */
+  readonly rocks_by_depth: boolean;
   /** The most tools an excavator can hold. */
   readonly n_tools_max: number;
   /** Coins each player starts with. */
@@ -110,7 +116,10 @@ export interface BoardgenKnobs {
   readonly nugget_spacing: number;
   /** The same for the hexes that clusters start from: the closer, the smaller clusters are. */
   readonly cluster_spacing: number;
-  /** How far a rock strays from its home depth, as a share of the board's depth. */
+  /**
+   * How far a rock strays from its home depth, as a share of the board's depth.
+   * It does nothing while `rocks_by_depth` is off.
+   */
   readonly layer_spread: number;
   /** Boards thrown away before giving up. */
   readonly max_attempts: number;
@@ -124,6 +133,8 @@ export interface BoardChecks {
   readonly top_rocks: number;
   /** How many rocks, from the last, the board "goes down to" (Q15). */
   readonly bottom_rocks: number;
+  /** With no rock at home at any depth, how far from an equal share a rock's may lie (Q64). */
+  readonly equal_within: number;
   /** "Mostly" is more than this share. */
   readonly mostly_share: number;
   /** "Typically" is at least this share. */

@@ -60,6 +60,8 @@ export function reportOnBatch({ players, boards, attempts }: Batch, config: Conf
   const band = Math.max(1, Math.round(checks.depth_band_share * height));
   const top = addRocks(rocksByRow.slice(0, band));
   const bottom = addRocks(rocksByRow.slice(-band));
+  const theTop = `the top ${percent(checks.depth_band_share)} of the rows`;
+  const theBottom = `the bottom ${percent(checks.depth_band_share)} of the rows`;
   const topRocks = rockTypes.slice(0, checks.top_rocks);
   const bottomRocks = rockTypes.slice(-checks.bottom_rocks);
 
@@ -74,19 +76,21 @@ export function reportOnBatch({ players, boards, attempts }: Batch, config: Conf
     boards: boards.length,
     shape: `${width} wide and ${height} deep, with the ${lowerColumns} columns half a hex lower`,
     checks: [
-      share(`${list(topRocks)} in the top ${percent(checks.depth_band_share)} of the rows`, top, topRocks, checks.mostly_share),
-      share(
-        `${list(bottomRocks)} in the bottom ${percent(checks.depth_band_share)} of the rows`,
-        bottom,
-        bottomRocks,
-        checks.mostly_share,
-      ),
-      {
-        name: 'Rocks in their order from the top down',
-        aim: 'each deeper on average than the one before',
-        measured: rockTypes.map((rock, i) => `${rock} ${(averageDepth[i] as number).toFixed(2)}`).join(', '),
-        holds: averageDepth.every((depth, i) => i === 0 || depth > (averageDepth[i - 1] as number)),
-      },
+      ...(game.rocks_by_depth
+        ? [
+            share(`${list(topRocks)} in ${theTop}`, top, topRocks, checks.mostly_share),
+            share(`${list(bottomRocks)} in ${theBottom}`, bottom, bottomRocks, checks.mostly_share),
+            {
+              name: 'Rocks in their order from the top down',
+              aim: 'each deeper on average than the one before',
+              measured: rockTypes.map((rock, i) => `${rock} ${(averageDepth[i] as number).toFixed(2)}`).join(', '),
+              holds: averageDepth.every((depth, i) => i === 0 || depth > (averageDepth[i - 1] as number)),
+            },
+          ]
+        : [
+            equal(`Each rock's share of the rock in ${theTop}`, top, rockTypes, checks.equal_within),
+            equal(`Each rock's share of the rock in ${theBottom}`, bottom, rockTypes, checks.equal_within),
+          ]),
       {
         name: `Rock in clusters that stand in ${columns.min} to ${columns.max} columns`,
         aim: `at least ${percent(checks.typical_share)}`,
@@ -157,6 +161,24 @@ export function formatBoardReport(report: BoardReport): string {
 function share(name: string, counts: Readonly<Record<RockType, number>>, rocks: readonly RockType[], least: number): Check {
   const part = sum(rocks.map((rock) => counts[rock])) / sum(Object.values(counts));
   return { name, aim: `more than ${percent(least)} of the rock there`, measured: percent(part), holds: part > least };
+}
+
+/** A check that every rock has about the same share of the rock counted (Q64). */
+function equal(
+  name: string,
+  counts: Readonly<Record<RockType, number>>,
+  rocks: readonly RockType[],
+  within: number,
+): Check {
+  const all = sum(Object.values(counts));
+  const shares = rocks.map((rock) => counts[rock] / all);
+  const even = 1 / rocks.length;
+  return {
+    name,
+    aim: `${percent(even)} each, give or take ${percent(within)}`,
+    measured: `${percent(Math.min(...shares))} to ${percent(Math.max(...shares))}`,
+    holds: shares.every((part) => Math.abs(part - even) <= within),
+  };
 }
 
 /** A check that something never happens. */

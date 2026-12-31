@@ -32,6 +32,7 @@ describe('the rules a game carries', () => {
     'nugget_free_rows',
     'cluster_columns',
     'cluster_size_max',
+    'rocks_by_depth',
   ];
 
   it('are every number of the game but those about the board', () => {

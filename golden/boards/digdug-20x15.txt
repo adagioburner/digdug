@@ -2,33 +2,33 @@
 # 28 nuggets, 46 clusters, made in 1 attempt.
 # How to read it: docs/ARCHITECTURE.md.
 
-sa    sa    cl    cl    sa    sa    ic    sa    sa    cl
-   sa    sa    cl    sa    sa    ic    ic    sa    cl    cl
-sa    sa    cl    cl    sa    sa    ic    li    cl    cl
-   sa    ic    cl    sa    sa    ic    ic    li    sa    cl
-sa    sa    cl    cl    sa    cl    ic    li    li    sa
-   sa    ic    cl    ic    sa    cl    ic    li    sa    sa
-sa    Au    ic    li    sa    cl    Au    li    li    sa
-   li    ic    Au    li    Au    cl    sa    li    sa    Au
-li    li    cl    li    li    cl    sa    sa    Au    ic
-   li    cl    cl    li    li    sa    sa    cl    cl    ic
-li    li    cl    cl    li    sl    sa    sa    cl    ic
-   li    cl    cl    Au    sl    sl    sa    cl    cl    li
-li    Au    sl    ic    li    sl    Au    cl    cl    Au
-   li    sl    sl    ic    sl    sl    li    li    cl    li
-gr    gr    sl    ic    gr    sl    sl    li    li    li
-   gr    li    li    gr    Au    sl    li    li    cl    li
-gr    sl    sl    Au    gr    ic    li    li    Au    li
-   Au    li    li    gr    ic    ic    Au    li    gr    li
-gr    sl    li    gr    gr    ic    ic    li    gr    gr
-   ba    ba    li    gr    ic    ic    sl    gr    gr    Au
-gr    ba    Au    sl    gr    Au    ic    ba    gr    gr
-   ba    ba    sl    Au    sl    gr    ba    Au    gr    ba
-Au    ba    sl    sl    sl    gr    ba    ba    gr    gr
-   ba    ba    sl    gr    sl    gr    ba    sl    sl    ba
-sl    ba    sl    gr    ba    ba    Au    ba    sl    gr
-   ba    gr    Au    gr    ba    gr    ba    sl    sl    li
-sl    gr    ba    gr    gr    ba    li    li    sl    Au
-   Au    gr    ba    gr    ba    ba    li    li    sl    li
-sl    sl    ba    gr    ba    Au    li    li    sl    li
-   sl    ba    ba    Au    gr    gr    li    Au    li    ba
+sa    sa    sl    sl    gr    gr    ba    sl    sl    cl
+   sa    sa    sl    gr    gr    ba    ba    sl    cl    cl
+sa    sa    sl    sl    gr    gr    ba    sa    cl    cl
+   sa    li    sl    gr    gr    ba    ba    sa    ic    cl
+sa    sa    sl    sl    gr    ic    ba    sa    sa    ic
+   sa    li    sl    ba    gr    ic    ba    sa    ic    ic
+sa    Au    li    li    gr    ic    Au    sa    sa    ic
+   ba    li    Au    li    Au    ic    sl    sa    ic    Au
+ba    ba    gr    li    li    ic    sl    sl    Au    sl
+   ba    gr    gr    li    li    sl    sl    cl    cl    sl
+ba    ba    gr    gr    li    ba    sl    sl    cl    sl
+   ba    gr    gr    Au    ba    ba    sl    cl    cl    ic
+ba    Au    ba    ic    li    ba    Au    cl    cl    Au
+   ba    ba    ba    ic    ba    ba    ic    ic    cl    ic
+sl    sl    ba    ic    gr    ba    ba    ic    ic    ic
+   sl    sa    sa    gr    Au    ba    ic    ic    cl    ic
+sl    li    ba    Au    gr    li    ic    ic    Au    ic
+   Au    sa    sa    gr    li    li    Au    ic    gr    ic
+sl    li    sa    gr    gr    li    li    ic    gr    gr
+   gr    gr    sa    gr    li    li    sa    gr    gr    Au
+sl    gr    Au    ba    gr    Au    li    ba    gr    gr
+   gr    gr    ba    Au    cl    sl    ba    Au    gr    sl
+Au    gr    ba    ba    cl    sl    ba    ba    gr    gr
+   gr    gr    ba    sa    cl    sl    ba    sa    sa    sl
+cl    gr    ba    sa    ba    ba    Au    ba    sa    gr
+   gr    ic    Au    sa    ba    sl    ba    sa    sa    ba
+cl    ic    gr    sa    sa    ba    gr    gr    sa    Au
+   Au    ic    gr    sa    ba    ba    gr    gr    sa    ba
+cl    cl    gr    sa    ba    Au    gr    gr    sa    ba
+   cl    gr    gr    Au    li    sa    gr    Au    ba    ic

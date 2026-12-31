@@ -224,6 +224,7 @@ Where it differs from the detailed plan, or adds to it:
 - **The board is wider, and scrolls and zooms** ([Q60](./OPEN_QUESTIONS.md#q60)), which Andrei asked for on 2026-12-28 on playing it. It is 20 across and half as deep, so it has as many hexes as before, and games between stand-ins last 24.5 turns with 2 players, up to 36.9 with 6. One finger scrolls the whole screen both ways, and two zoom the board. Tests on the built pages do both with fingers, and with a finger that is no longer there.
 - **The tools left for the turn stand beside the board** ([Q61](./OPEN_QUESTIONS.md#q61)), large and in the player's colour, which Andrei asked for on 2026-12-28 on playing it. The plan had them only on the player's card. Since 2026-12-29 everyone else's are there too, under the player's own, with what they cost.
 - **The market never has two tools for the same rock** ([Q62](./OPEN_QUESTIONS.md#q62)), since 2026-12-29. Andrei's trial games came to a point where no tool there was would help. The game report now counts how often games between stand-ins do: 26% of those for 2 players before the change, and 5% since. They last about as long as before.
+- **Every rock is equally likely at every depth** ([Q64](./OPEN_QUESTIONS.md#q64)), since 2026-12-31, to see how the game changes. Games between stand-ins have more turns with three or more nuggets than before, and are shorter than the turns Andrei aims for.
 - **What is kept is the start and the actions,** without the first market: the market's seed gives it.
 - **The scripted game also starts a turn over,** and tries the questions before a pass and before New game.
 - **The browser of the Test check is fetched on every run,** and not cached.
@@ -310,6 +311,8 @@ Named so the plan is not read as having forgotten them. None is part of the game
 ## 7. What Andrei is asked now
 
 **How the market feels, now that it never has two tools for the same rock** ([Q62](./OPEN_QUESTIONS.md#q62)). Andrei took it on 2026-12-29 to try, and wondered whether it leaves the market too little luck.
+
+**How the game feels with every rock equally likely at every depth** ([Q64](./OPEN_QUESTIONS.md#q64)). It is a trial since 2026-12-31. If it stays, the board's depth has to be looked at again, since games are shorter.
 
 **What Andrei makes of the first playable game,** on a phone: the eight excavators, which are first drafts (Q43), how long a real game lasts, and anything in the way of playing it. And whether the changed boards look right, the redrawn textures included.
 

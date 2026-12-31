@@ -12,6 +12,8 @@ export const GAME_CONFIG: GameConfig = {
   lower_columns: 'even',
   n_rock_types: 7,
   rock_types: ROCK_TYPES,
+  // Off to see how the game changes (Q64). `true` brings back the layers of Q15.
+  rocks_by_depth: false,
   n_tools_max: 5,
   starting_money: 50,
   market_size: 5,

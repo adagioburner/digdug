@@ -1,7 +1,10 @@
-import { type Config, DEFAULT_CONFIG, withBoardgenKnobs } from '@digdug/config';
+import { type Config, DEFAULT_CONFIG, withBoardgenKnobs, withGameValues } from '@digdug/config';
 
 const { engineering, game } = DEFAULT_CONFIG;
 const { board_page, boardgen } = engineering;
+
+/** The setting for rocks that do not lie in layers, each equally likely at every depth (Q64). */
+export const NO_LAYERS = 0;
 
 /** What the board page is showing. None of it decides anything about the game. */
 export interface Settings {
@@ -10,7 +13,7 @@ export interface Settings {
   readonly players: number;
   /** Steps nuggets keep apart, one of the generator's knobs. */
   readonly nuggets: number;
-  /** How far rocks stray from their layer, another. */
+  /** How far rocks stray from their layer, another, or `NO_LAYERS`. */
   readonly layers: number;
 }
 
@@ -19,14 +22,14 @@ export const START: Settings = {
   seed: 'digdug',
   players: game.players.min,
   nuggets: boardgen.nugget_spacing,
-  layers: boardgen.layer_spread,
+  layers: game.rocks_by_depth ? boardgen.layer_spread : NO_LAYERS,
 };
 
 /** The values the page offers for each setting that is a number. */
 export const OFFERED = {
   players: Object.keys(game.board_height).map(Number),
   nuggets: board_page.nugget_spacing_candidates,
-  layers: board_page.layer_spread_candidates,
+  layers: [NO_LAYERS, ...board_page.layer_spread_candidates],
 } as const;
 
 /** The settings an address asks for. What it leaves out, or asks for and is not offered, starts as `START`. */
@@ -63,5 +66,8 @@ export function addressOf(settings: Settings): string {
 
 /** The config with these settings. */
 export function configOf({ nuggets, layers }: Pick<Settings, 'nuggets' | 'layers'>): Config {
-  return withBoardgenKnobs(DEFAULT_CONFIG, { nugget_spacing: nuggets, layer_spread: layers });
+  const spaced = withBoardgenKnobs(DEFAULT_CONFIG, { nugget_spacing: nuggets });
+  return layers === NO_LAYERS
+    ? withGameValues(spaced, { rocks_by_depth: false })
+    : withGameValues(withBoardgenKnobs(spaced, { layer_spread: layers }), { rocks_by_depth: true });
 }

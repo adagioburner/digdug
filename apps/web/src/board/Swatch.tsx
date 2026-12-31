@@ -18,12 +18,12 @@ export function Swatch({ cell }: { readonly cell: Cell }) {
   );
 }
 
-/** Which texture is which, from the top of the board down. */
-export function BoardKey() {
+/** Which texture is which. Where the rocks lie in layers, it says that this is their order. */
+export function BoardKey({ byDepth }: { readonly byDepth: boolean }) {
   return (
     <section>
       <h2>What is what</h2>
-      <p className="note">The rocks in their order, from the top of the board down.</p>
+      {byDepth && <p className="note">The rocks in their order, from the top of the board down.</p>}
       <ul className="key">
         {[...ROCK_TYPES, NUGGET].map((cell) => (
           <li key={cell}>
