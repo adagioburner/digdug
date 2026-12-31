@@ -1,3 +1,5 @@
+import type { GameId } from '@digdug/protocol';
+
 import type { Lobby } from './lobby.ts';
 import type { GameRoom } from './room.ts';
 
@@ -11,6 +13,10 @@ export interface Env {
   readonly ASSETS: Fetcher;
 }
 
-export function lobbyOf(env: Env): DurableObjectStub<Lobby> {
-  return env.LOBBY.get(env.LOBBY.idFromName('lobby'));
+export function lobbyOf({ LOBBY }: Env): DurableObjectStub<Lobby> {
+  return LOBBY.get(LOBBY.idFromName('lobby'));
+}
+
+export function roomOf({ GAMES }: Env, id: GameId): DurableObjectStub<GameRoom> {
+  return GAMES.get(GAMES.idFromName(id));
 }
