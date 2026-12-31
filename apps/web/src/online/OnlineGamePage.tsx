@@ -112,6 +112,8 @@ export function OnlineGamePage({ id, user, onGames, onDevice, onRefused }: Props
           onNo={() => setCancelling(false)}
           onYes={() => {
             setCancelling(false);
+            // Cancelled for good, even if "Play online" was turned off before and that did not get through.
+            setLeaving(null);
             send({ type: 'setup.cancel' });
           }}
         >

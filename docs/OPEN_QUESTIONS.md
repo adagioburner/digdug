@@ -10,7 +10,7 @@ When a question is answered, its heading is struck through and gains the answer 
 
 | Needed before | Questions |
 |---|---|
-| The online setup is finished (phase 5); it is being built to the recommendations | [Q64](#q64), [Q65](#q65), [Q66](#q66) |
+| Online play goes live (phase 6); phase 5 is built to the recommendations | [Q64](#q64), [Q65](#q65), [Q66](#q66) |
 | Online play (phase 6) | [Q44](#q44) |
 
 **A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.

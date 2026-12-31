@@ -20,7 +20,7 @@ tools/
 golden/       Committed reference outputs.
 ```
 
-After phase 4, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `ai` has the computer player, `web` has the game on one device, with people and computers, and the board page, `server` its settings, and `harness` the commands that print boards and games and play batches of them, the stand-in players, and the tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
+After phase 5, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `ai` has the computer player, `web` has the game on one device, with people and computers, the online pages up to the start of a game, and the board page, `protocol`, `session` and `server` have accounts, the game list and setting up a game online, and `harness` the commands that print boards and games and play batches of them, the stand-in players, and the tests of the repository.
 
 ## The five rules
 
@@ -40,7 +40,7 @@ Each comes from the project's rules.
 |---|---|
 | `game` | The first table of GDD §9: the game itself |
 | `play` | The second table of GDD §9: who plays and how |
-| `engineering` | Numbers the code needs for itself, in eight groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `game_page`, the longest name and seed, and how long a notice stays; `computer_page`, how long a computer thinks between two drawings of the page; `standin`, how far a stand-in player looks; `game_report` and `computer_report`, how many games a batch plays and on which depths |
+| `engineering` | Numbers the code needs for itself, in nine groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `game_page`, the longest name and seed, and how long a notice stays; `computer_page`, how long a computer thinks between two drawings of the page; `online`, the sizes of what is stored, how passwords are hashed, and how a page sends and reconnects; `standin`, how far a stand-in player looks; `game_report` and `computer_report`, how many games a batch plays and on which depths |
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
@@ -178,9 +178,32 @@ pnpm computer:batch 40 --against=standins                            # or agains
 
 Nothing of these is in `golden/`: a change to the search changes every game, and none of them is wrong.
 
+## Online: the messages, the rules of setting up, and the server
+
+**`protocol`** is what a page and the server say to each other, as plain data: `messages.ts` lists every message, and `setup.ts` and `lobby.ts` what is in them. `stampOf(config)` is a short mark of everything that decides how a board comes out and what a game is played by. A page's stamp and the server's have to be the same for the page's board to be taken (GDD §11.8). So `boardgen.version` in the config is raised whenever the generator would give another board for a seed.
+
+**`session`** has who may do what, and no network, storage or clock (rule 4). `applyMessage(state, by, message, around)` in `setup.ts` takes a game being set up and gives the next one, or throws a `Refusal` with a sentence for whoever asked. Each rule of GDD §11.1 and §11.2 is a branch there. Of two messages that cross, the first counts and the other is refused with what happened: a seat is named for who holds it and not for its place, and tools come with the board they are for. `GameSession` runs one game on top of it: it loads, applies, stores, and tells everyone, through the ports in `ports.ts`.
+
+**`apps/server`** is the one Worker (`worker.ts`), which checks who is asking and passes sockets on, and two Durable Objects: `Lobby`, one for the site, with the accounts and the game list, and `GameRoom`, one for each game, which gives a `GameSession` its storage, its sockets and an alarm for when its time runs out. Sockets outlast the object's sleep, so a game nobody touches costs nothing. The accounts are behind `AuthProvider` (`auth/`), so that something stronger can replace passwords (GDD §11.3). A password is stored only as a salted PBKDF2 hash, and a login only as a hash of its token. The login is a cookie that no script can read, and requests from another site's page are refused.
+
+**A start takes three steps,** since an object may sleep between two messages. Start fills the free seats with computers, draws the seats if they are shuffled, and moves the game to `starting`. The game master's page then sends the board, and after it each computer's tools, in turn order. With the last of them the server draws the first market from its own source and makes the game with `createGame`. If the game master's page is closed on the way, it goes on from there once it is open again.
+
+**The pages** are in `apps/web/src/online/`, at `?page=online` (Q64):
+
+| File | What it is |
+|---|---|
+| `OnlinePage.tsx` | Who is logged in, and which page shows: `LoginScreen`, `GameListScreen`, `OnlineGamePage`, or New game on this device with the "Play online" switch. |
+| `socket.ts` | A socket that comes back by itself. Everything is sent again each time it opens. |
+| `gameState.ts` | What a page knows of a game: the server's last word, with what this page has sent and not seen come back on top of it. |
+| `view.ts` | The game as the setup screen shows it to the person looking, and the way of a setup to the server and back to this device. |
+| `starting.ts` | What the game master's page does for a game that starts: the board, and the computers' tools. |
+| `words.ts` | What the pages say of games and of what others did. |
+
+**There is one setup screen** (`setup/SetupScreen.tsx`) for a game on one device and a game online. It draws a `SetupView` (`setup/view.ts`), which `local.ts` gives of a setup in the page and `online/view.ts` of one on the server, and passes on what is changed.
+
 ## `web`: the game on one device
 
-**Two pages** (`App.tsx`). The address opens the game: the one this browser has kept, or New game when there is none. `?page=board` opens the board page.
+**The pages** (`App.tsx`). The address opens the game on this device: the one this browser has kept, or New game when there is none. `?page=board` opens the board page, and `?page=online` the online pages above.
 
 **`game/` is the game behind the screens,** with no component in it:
 
@@ -194,7 +217,7 @@ Nothing of these is in `golden/`: a change to the search changes every game, and
 | `kept.ts` | The game as the browser keeps it: its start, with its own rules and board, and every action since. It is played again on opening the page. |
 | `journal.ts`, `words.ts` | The turn log, and everything else a page of the game says. |
 
-**`setup/`** is New game: `local.ts` has the seats and what may be done with them, `start.ts` makes a start of them, and `SetupScreen.tsx` shows them. Between Start and the first turn the computers choose their tools one after another (`choosing.ts`, `ChoosingScreen.tsx`), and only then is there a game to keep. **`play/`** is the play screen and its parts. Nothing on it stays in place while the page scrolls (Q56). A tap digs or buys at once, since the turn can be started over (Q51), and `BoardView` outlines the hexes it is given by what each costs (Q55). `ToolsLeft`, right above the board and right below it, has everyone's tools that are left for the turn (Q61). It is as tall at the end of a turn as at its start, so that the board stays where it is while someone digs. A test holds that the outlines and the band say the same.
+**`setup/`** is New game: `local.ts` has the seats and what may be done with them, `start.ts` makes a start of them, and `DeviceSetup.tsx` shows them on the setup screen. Between Start and the first turn the computers choose their tools one after another (`choosing.ts`, `ChoosingScreen.tsx`), and only then is there a game to keep. **`play/`** is the play screen and its parts. Nothing on it stays in place while the page scrolls (Q56). A tap digs or buys at once, since the turn can be started over (Q51), and `BoardView` outlines the hexes it is given by what each costs (Q55). `ToolsLeft`, right above the board and right below it, has everyone's tools that are left for the turn (Q61). It is as tall at the end of a turn as at its start, so that the board stays where it is while someone digs. A test holds that the outlines and the band say the same.
 
 **The board scrolls and zooms** (Q60, `Zoomable.tsx`). The whole play screen is one element that scrolls both ways, so one finger can take the board in any direction with the browser's own scrolling, and everything but the board is held in place sideways by CSS alone. Two fingers are the page's own work, since a browser's zoom would take the buttons with it: while they move, the board is only stretched, and when they let go it is drawn at its new size and scrolled so that what was between the fingers still is. The arithmetic is in `zoom.ts`, apart from the page. How far it zooms is in the config, under `game_page`.
 
@@ -204,7 +227,7 @@ Which fingers count is in `hand.ts`. A browser's list of touches may hold a fing
 
 **Randomness is passed in here too** (`random.ts`): whatever draws takes a `Draw`, and only the pages hand it the browser's secure source. The scan of `packages/` does not cover the pages.
 
-**The scripted games** (`e2e/`) are played by taps on the built pages, in a browser with no window. What to tap is chosen by what the page says and nothing else (`hands.ts`). In `game.spec.ts` two people play, and at the end the page is compared with the engine playing the kept game again. In `computers.spec.ts` a person plays a computer, and two computers play each other with nobody touching the page. [`STACK.md`](./STACK.md#the-tests) says how it runs.
+**The scripted games** (`e2e/`) are played by taps on the built pages, in a browser with no window. What to tap is chosen by what the page says and nothing else (`hands.ts`). In `game.spec.ts` two people play, and at the end the page is compared with the engine playing the kept game again. In `computers.spec.ts` a person plays a computer, and computers play each other with nobody touching the page. In `online.spec.ts` two people, each with a browser of their own, set up a game online and start it. [`STACK.md`](./STACK.md#the-tests) says how it runs.
 
 ## `web`: the board page
 

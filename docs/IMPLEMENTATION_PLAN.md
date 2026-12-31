@@ -17,7 +17,7 @@ It follows the project's rules, and §9 shows where each one is met. The order o
 | [2](#phase-2-the-rules-engine-with-no-screens) | Every rule of GDD §3 to §7 as tested code, with no screens | A whole game written out turn by turn, readable on GitHub | Nothing: built |
 | [3](#phase-3-the-game-on-one-device) | The first game screens: a full game on one device, people only | The game itself, on his phone | Nothing: built |
 | [4](#phase-4-computer-players) | The computer player, and games it plays against itself | A game against the computer, and the first numbers on balance | Nothing: built |
-| [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Phase 3 |
+| [5](#phase-5-the-server-accounts-the-game-list-and-setting-up-online) | The server, accounts, the game list, and setting up an online game | Two browsers registering, joining and starting a game | Nothing: built, to the recommended answers to Q64 to Q66 |
 | [6](#phase-6-playing-online) | Online play from start to end, with the game master's controls | A full online game between two devices | Q44, phase 4 |
 | [7](#phase-7-the-rest-of-the-setup) | What is left of GDD §11 | The same site, finished | Phase 6 |
 
@@ -276,6 +276,23 @@ Its detailed plan is [`plans/PHASE_5.md`](./plans/PHASE_5.md), written on 2026-1
 
 **Done when:** two browsers can register, see the same list, and one creates a game the other joins and is accepted into, up to the game master starting it. Each pull request's preview has its own accounts and games.
 
+### What actually landed
+
+All six items, by the detailed plan, [`plans/PHASE_5.md`](./plans/PHASE_5.md), on pull request 13. The online pages are at `?page=online` ([Q64](./OPEN_QUESTIONS.md#q64)). [`ARCHITECTURE.md`](./ARCHITECTURE.md#online-the-messages-the-rules-of-setting-up-and-the-server) says how it is put together. The readings of the plan's §4 are in GDD §11, marked `[INFERRED]`.
+
+Where it differs from the detailed plan, or adds to it:
+
+- **A cancelled game leaves every list at once.** GDD §11.4 said in one line that it stays in "Your games" for 7 days, and §11.2 that cancelling takes it off the list. AdventureGame does the second and keeps only the data for 7 days, and so does this.
+- **Messages do not name their game,** since each game has a socket of its own.
+- **Chosen tools carry the board they are for,** its seed and its number of players, so that tools sent as the board changes never land on another one.
+- **The stamp of the rules is a short hash,** and a setup from before an update of the site has its tools chosen again, since its seed may give another board.
+- **What a page has sent shows at once,** before the server's answer, so that two quick taps on tools add up. The server's word replaces it.
+- **What is typed is sent when the typing rests,** after 0.7 seconds, or when the box is left.
+- **The game list also has the games you wait to be let into,** so that a request can be found again.
+- **Only people in a game are sent it once it has started.** Anyone else reads that it started without them.
+- **The account rules are tested on Node's own SQLite,** beside the test of the whole Worker.
+- **The browser tests are served by the Worker itself,** in Cloudflare's local runtime.
+
 ---
 
 ## Phase 6: playing online
@@ -333,7 +350,7 @@ The plan was agreed on 2026-12-25 by merging its pull request. The stack (Q36), 
 
 **What the games between computers show** ([§3g of the phase 4 plan](./plans/PHASE_4.md#3g-what-the-harness-measured)): they are shorter than the aim of [Q49](./OPEN_QUESTIONS.md#q49), the last seats win less often, and a few in a hundred end by everyone passing. Andrei has had the numbers since 2026-12-29. Nothing changes unless he wants it to, and making the computer stronger is for later, at his word.
 
-**Three details of setting up a game online** ([Q64](./OPEN_QUESTIONS.md#q64) to [Q66](./OPEN_QUESTIONS.md#q66)), put on 2026-12-31 with a recommendation each: what the site's address opens while online games cannot yet be played, what the game master can do about someone who was accepted and has not chosen their tools, and what happens to chosen tools when the game master changes the board.
+**Three details of setting up a game online** ([Q64](./OPEN_QUESTIONS.md#q64) to [Q66](./OPEN_QUESTIONS.md#q66)), put on 2026-12-31 with a recommendation each, and built as recommended: what the site's address opens while online games cannot yet be played, what the game master can do about someone who was accepted and has not chosen their tools, and what happens to chosen tools when the game master changes the board.
 
 One more question waits for its phase: the details of moving a player on (Q44), in phase 6.
 
