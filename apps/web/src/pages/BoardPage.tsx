@@ -12,7 +12,7 @@ import { BoardNumbers, ManyBoards } from './BoardNumbers.tsx';
 import { Build, Numbers } from './Numbers.tsx';
 import { addressOf, configOf, OFFERED, type Settings, settingsFrom } from './settings.ts';
 
-const LAYERS = ['Sharp', 'Medium', 'Loose'];
+const LAYERS = ['None', 'Sharp', 'Medium', 'Loose'];
 
 /**
  * The board page: any seed's board, for any number of players, and what about
@@ -86,7 +86,7 @@ export function BoardPage() {
       <section className="board">
         <BoardOnScreen board={board} />
       </section>
-      <BoardKey />
+      <BoardKey byDepth={config.game.rocks_by_depth} />
       <BoardNumbers board={board} players={players} config={config} />
       <ManyBoards key={addressOf({ ...shown, seed: '' })} players={players} config={config} />
       <Numbers />

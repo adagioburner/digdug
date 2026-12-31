@@ -15,7 +15,7 @@ const grown = SEEDS.map((seed) =>
   growClusters(GRID, allHexes(GRID), GAME_CONFIG, cluster_spacing, createRng(seed)),
 );
 
-function chosen(layerSpread: number, rocks: readonly RockType[] = ROCK_TYPES): RockType[][] {
+function chosen(layerSpread: number | null, rocks: readonly RockType[] = ROCK_TYPES): RockType[][] {
   return grown.map((clusters, i) => chooseRocks(GRID, clusters, rocks, layerSpread, createRng(`rocks ${SEEDS[i]}`)));
 }
 
@@ -28,10 +28,25 @@ function touching({ hexes, of }: Clusters): [number, number][] {
 }
 
 describe('chooseRocks', () => {
-  it('never gives touching clusters the same rock', () => {
-    chosen(0.1).forEach((rocks, i) => {
+  it.each([['in layers', 0.1], ['equally likely', null]])('never gives touching clusters the same rock, %s', (_, spread) => {
+    chosen(spread).forEach((rocks, i) => {
       for (const [a, b] of touching(grown[i] as Clusters)) expect(rocks[a]).not.toBe(rocks[b]);
     });
+  });
+
+  it('makes every rock equally likely for a cluster at the top and for one at the bottom, without layers (Q64)', () => {
+    const clusters = grown[0] as Clusters;
+    const depths = clusters.hexes.map((hexes) => depthShare(GRID, hexes[0] as number));
+    const draws = 3500;
+    for (const cluster of [depths.indexOf(Math.min(...depths)), depths.indexOf(Math.max(...depths))]) {
+      const times = new Map<RockType, number>(ROCK_TYPES.map((rock) => [rock, 0]));
+      for (let i = 0; i < draws; i++) {
+        const rock = chooseRocks(GRID, clusters, ROCK_TYPES, null, createRng(`equal ${i}`))[cluster] as RockType;
+        times.set(rock, (times.get(rock) as number) + 1);
+      }
+      // 500 each, with a standard deviation of about 21.
+      for (const [rock, count] of times) expect(Math.abs(count - draws / ROCK_TYPES.length), rock).toBeLessThan(100);
+    }
   });
 
   it('lays the rocks in their order from the top down, clearer the smaller the spread', () => {

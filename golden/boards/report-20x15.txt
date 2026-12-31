@@ -1,8 +1,7 @@
 200 boards for 2 players, 20 wide and 15 deep, with the even columns half a hex lower. The seeds board-1 to board-200.
 
-[ok]   Sand, clay and ice in the top 25% of the rows: 87.1% (aim: more than 50% of the rock there)
-[ok]   Granite and basalt in the bottom 25% of the rows: 57.9% (aim: more than 50% of the rock there)
-[ok]   Rocks in their order from the top down: sand 0.16, clay 0.21, ice 0.33, limestone 0.51, slate 0.64, granite 0.73, basalt 0.80 (aim: each deeper on average than the one before)
+[ok]   Each rock's share of the rock in the top 25% of the rows: 13.4% to 15.5% (aim: 14.3% each, give or take 5%)
+[ok]   Each rock's share of the rock in the bottom 25% of the rows: 13.5% to 15.1% (aim: 14.3% each, give or take 5%)
 [ok]   Rock in clusters that stand in 3 to 5 columns: 84.2% (aim: at least 50%)
 [ok]   Boards with a cluster of more than 11 hexes: 0 (aim: none)
 [ok]   Boards with one rock from side to side: 0 (aim: none)
@@ -15,23 +14,23 @@ Nuggets on a board: 28.9 on average, from 25 to 33, which is 9.6% of the hexes a
 Steps from a nugget to the nearest other: 3 at 97.0%, 4 at 3.0%, 5 at 0.0%
 Hexes in a cluster: 5.8 on average; 1 at 8.5%, 2 at 8.1%, 3 at 8.9%, 4 at 10.4%, 5 at 11.8%, 6 at 12.6%, 7 at 11.5%, 8 at 8.6%, 9 at 5.9%, 10 at 4.6%, 11 at 9.0%
 Columns a cluster stands in, by its share of the rock: 1 at 3.2%, 2 at 12.6%, 3 at 39.9%, 4 at 33.2%, 5 at 11.1%
-Each rock's share of all the rock: sand 9.4%, clay 13.3%, ice 16.0%, limestone 18.8%, slate 17.6%, granite 14.5%, basalt 10.5%
+Each rock's share of all the rock: sand 14.8%, clay 14.3%, ice 14.5%, limestone 14.0%, slate 13.9%, granite 14.0%, basalt 14.4%
 Boards thrown away and made again: 0
 
 Each rock's share of the rock in each row, in percent, from the top row down:
 row       sand       clay        ice  limestone      slate    granite     basalt
-  1       42.8       40.5       15.8        0.9        0.0        0.0        0.0
-  2       28.8       38.1       27.0        5.9        0.3        0.0        0.0
-  3       20.6       26.3       35.7       16.6        0.8        0.0        0.0
-  4       18.5       21.7       30.3       26.5        3.0        0.0        0.0
-  5       13.8       22.7       24.6       30.3        8.4        0.2        0.0
-  6        7.9       20.4       25.4       27.7       17.8        0.8        0.0
-  7        2.5       13.5       23.8       25.8       29.3        5.0        0.0
-  8        0.4        6.9       19.7       26.1       32.0       14.1        0.8
-  9        0.1        2.4       14.5       24.6       28.8       26.0        3.6
- 10        0.0        0.4        8.1       21.9       25.2       33.3       11.0
- 11        0.0        0.1        4.4       16.5       24.9       30.7       23.4
- 12        0.0        0.2        2.6       13.6       24.2       25.7       33.8
- 13        0.0        0.2        2.6       14.8       24.1       25.6       32.8
- 14        0.0        0.0        2.7       16.3       23.6       28.6       28.8
- 15        0.0        0.0        2.5       17.0       24.4       30.3       25.9
+  1       14.0       16.2       14.9       13.5       15.0       12.7       13.8
+  2       13.4       16.0       15.3       13.5       13.7       13.6       14.4
+  3       13.9       15.4       15.6       13.9       13.1       13.6       14.6
+  4       15.2       14.3       13.8       12.7       13.5       15.1       15.4
+  5       16.1       14.8       13.5       13.6       14.6       14.4       12.9
+  6       15.1       14.4       15.1       13.4       14.6       14.6       12.8
+  7       14.6       13.3       14.3       14.9       14.3       14.5       14.2
+  8       14.7       13.1       14.8       14.4       14.3       13.7       15.0
+  9       14.8       13.5       15.0       13.4       12.9       14.4       16.0
+ 10       15.4       15.0       14.3       13.0       13.7       13.4       15.2
+ 11       14.4       14.8       13.3       14.7       14.0       14.2       14.6
+ 12       14.7       13.6       13.5       14.2       14.1       14.4       15.5
+ 13       15.1       13.5       14.4       14.3       13.1       14.4       15.1
+ 14       15.2       13.5       14.8       15.1       13.6       13.9       13.9
+ 15       15.6       13.3       15.5       15.0       14.1       13.6       13.0

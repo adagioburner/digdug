@@ -60,9 +60,10 @@ describe('generateBoard', () => {
     expect(clusters(2.5)).toBeLessThan(clusters(2));
 
     // How far rock lies from the depth its kind is at home at, on average, as a share of the board's.
-    const rocks = DEFAULT_CONFIG.game.rock_types;
+    const layered = withGameValues(DEFAULT_CONFIG, { rocks_by_depth: true });
+    const rocks = layered.game.rock_types;
     const astray = (layer_spread: number): number => {
-      const { boards } = generateBatch(2, withBoardgenKnobs(DEFAULT_CONFIG, { layer_spread }), 40);
+      const { boards } = generateBatch(2, withBoardgenKnobs(layered, { layer_spread }), 40);
       const each = boards.flatMap((board) =>
         board.cells.flatMap((cell, hex) =>
           cell === 'nugget' ? [] : [Math.abs(depthShare(board, hex) - (rocks.indexOf(cell) + 0.5) / rocks.length)],

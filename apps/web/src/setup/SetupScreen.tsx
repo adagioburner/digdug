@@ -118,7 +118,7 @@ export function SetupScreen({ setup, onChange, onStart }: Props) {
       <section className="board">
         <BoardView board={board} />
       </section>
-      <BoardKey />
+      <BoardKey byDepth={DEFAULT_CONFIG.game.rocks_by_depth} />
       <footer>
         <p>
           <a href={`?page=${BOARD_PAGE}`}>The board page</a>, with every number of the game.

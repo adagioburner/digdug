@@ -4,7 +4,7 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28, with Q61 changed on 2026-12-29; Q62 on 2026-12-29, with Q11 changed by it; Q33 and Q63 on 2026-12-31. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28, with Q61 changed on 2026-12-29; Q62 on 2026-12-29, with Q11 changed by it; Q33, Q63 and Q64 on 2026-12-31, with Q15 changed by Q64. **Withdrawn:** Q41, Q42.
 
 **Outstanding: 1.** Q44, from the answer to Q31. When it is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
@@ -209,6 +209,8 @@ Andrei, 2026-12-25 at 17:40 UTC:
 
 > Let us change which rock types are more common with depth; it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt.The clusters should be big enough to typically block a quarter to half width, though it should still be possible to dig around them.
 > There should be enough gold nuggets for everyone to be able to get at least one each turn; more later in the game. So let us change the payout for each one to 5, and make them common enough, about 2-4 hexes apart on average.
+
+Changed on 2026-12-31 by [Q64](#q64), to try: rock types no longer change with depth.
 
 The payout of 5 replaces the 10 of his rules message. Market prices were not mentioned and still start at 10. Follow-ups: [Q26](#q26) and [Q27](#q27). The question as asked:
 
@@ -906,7 +908,7 @@ What follows, marked `[INFERRED]` in the GDD for Andrei to strike:
 
 ---
 
-## L. Raised by playing it: the market
+## L. Raised by playing it: the market and the rocks
 
 <a id="q62"></a>
 ### Q62. ~~How does the market change, so that players do not end up blocked?~~ **Answered 2026-12-29: it never has two tools for the same rock, to see how that feels**
@@ -961,6 +963,32 @@ What follows from it:
 - A tool that comes onto the market is drawn from the rocks that no tool staying there is for, each equally likely, which is how [Q39](#q39) is read now. It is marked `[INFERRED]` in the GDD for Andrei to strike.
 - The rock of a tool that was just sold, or that just reached 0, may come back at once, as [Q24](#q24) has it.
 - A game that was begun before the change, and is kept in a browser, goes on with the market it had.
+
+<a id="q64"></a>
+### Q64. ~~Do the rocks still change with depth?~~ **Answered 2026-12-31, without having been asked: no, each is equally likely at every depth, to see how the game changes**
+
+GDD §2 and §9. Andrei, 2026-12-31 at 08:46 UTC: *"The game feels too predictable and not very interesting. It's all about finding clever ways to dig three or more nuggets at once. Let us comment out the progression of different rock types, and make them all equally probable, and see how the game changes."*
+
+It sets aside the first part of [Q15](#q15). The rest of Q15 stands: the size of clusters, and the nuggets. The layers are not gone from the code: `rocks_by_depth` in the config brings them back, and the board page shows boards of both kinds, under "Layers of rock".
+
+**What was measured.** 300 games between stand-ins ([`ARCHITECTURE.md`](./ARCHITECTURE.md#harness-stand-in-players)) at each number of players, on the same seeds both ways. Stand-ins take the cheapest nugget in reach again and again. They do not look for the best turn, as people do.
+
+| | 2 players | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Turns with 3 or more nuggets, in layers | 2% | 7% | 16% | 21% | 23% |
+| **The same, equally likely** | 10% | 22% | 32% | 37% | 39% |
+| Turns a game, in layers | 23.9 | 27.9 | 31.0 | 33.4 | 36.4 |
+| **The same, equally likely** | 20.3 | 21.9 | 23.6 | 25.1 | 26.4 |
+
+- Turns with three or more nuggets become more common, not rarer. The likely reason: in layers, most of the rock within reach is of two or three kinds, and only the tools for those are of use. With every rock everywhere, nearly every tool in the game is of use in every turn, one's own and the others'.
+- Games are shorter than the 25 to 40 turns Andrei aims for ([Q49](#q49)), most of all with many players. The board would have to be about 20 deep for 2 players and more than 55 for 6 to bring that back. The depth has not been changed.
+- The computer player ([Q33](#q33)), which does look for the best turn, points the same way. With 2 players and 200 imagined games a turn, 17% of its turns have three or more nuggets in layers (29 games) and 25% with every rock equally likely (33 games), and a game lasts 15.9 turns and 13.5. That is few games, so only the direction counts.
+- Blocked turns ([Q62](#q62)) stay as rare as they were: at most 0.5% of the stand-ins' turns, either way. The money at the end hardly moves.
+
+What follows from it:
+
+- "Equally likely" is read as: among the rocks that no touching cluster has. It is marked `[INFERRED]` in the GDD for Andrei to strike.
+- A game that was begun before the change, and is kept in a browser, goes on with the board it has.
 
 ---
 

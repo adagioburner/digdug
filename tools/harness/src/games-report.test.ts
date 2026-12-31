@@ -25,8 +25,8 @@ describe('measureGames', () => {
   });
 
   it('counts the turns that began blocked, and the games with one (Q62)', () => {
-    // As the market was when Andrei raised it, with several tools for one rock.
-    const before = withGameValues(DEFAULT_CONFIG, { market_rocks_differ: false });
+    // As the game was when Andrei raised it, with several tools for one rock on the market, and rocks in layers.
+    const before = withGameValues(DEFAULT_CONFIG, { market_rocks_differ: false, rocks_by_depth: true });
     const measure = measureGames(2, before, 4);
     // No game begins blocked, so every turn that did is what the end of another turn left.
     const each = [1, 2, 3, 4].map((i) => {

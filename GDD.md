@@ -20,6 +20,8 @@ Changed on 2026-12-29 at 02:25 UTC, at Andrei's word, to see how it feels: the m
 
 Changed on 2026-12-31 at 08:45 UTC, at Andrei's word on the computer players built to a proposal: "the computer players are strong enough for now, let us finish that pr and keep moving forward. We can work on improving them later". How the computer chooses its move and its starting tools, and how fast its turn plays out, are decided as proposed (§9, §11.7, Q33, Q63). No rule of the game changed.
 
+Changed on 2026-12-31 at 08:46 UTC, at Andrei's word, to see how the game changes: every rock is equally likely at every depth of the board, and the change of rocks with depth is set aside (§2, §9, Q64).
+
 This file is the single source of truth. If it doesn't say something, it isn't decided. Every statement carries a tag saying where it came from:
 
 | Tag | Meaning |
@@ -78,9 +80,13 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [SOURCE chat, 2026-12-25, Q13] These are starting values: "We will probably change all these numbers but we need to start with something".
 
-[SOURCE chat, 2026-12-25, Q15] Which rock types are more common changes with depth: "it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt."
+[SOURCE chat, 2026-12-31, Q64] All rock types are equally likely, at every depth: "Let us comment out the progression of different rock types, and make them all equally probable, and see how the game changes." It is a trial, and sets aside the two statements that follow without striking them.
 
-[INFERRED Q15, Q26, Q29] "Mostly" is read as more than half: at the top of the board, sand, clay and ice, which took sandstone's place, are together more than half of the rock, and at the bottom granite and basalt are. Each rock lies deeper on average than the one before it in the order below.
+[INFERRED Q64] Each cluster draws its rock from those that no cluster touching it has, and each of those is equally likely. Two clusters of one rock that touched would be one cluster, and could be larger than Q46 allows.
+
+[SOURCE chat, 2026-12-25, Q15] Set aside since 2026-12-31 (Q64): which rock types are more common changes with depth: "it starts with mostly sand, clay, and sandstone, and goes down to granite and basalt."
+
+[INFERRED Q15, Q26, Q29] Set aside with it (Q64): "Mostly" is read as more than half: at the top of the board, sand, clay and ice, which took sandstone's place, are together more than half of the rock, and at the bottom granite and basalt are. Each rock lies deeper on average than the one before it in the order below.
 
 [SOURCE chat, 2026-12-25, Q15] Clusters "should be big enough to typically block a quarter to half width, though it should still be possible to dig around them."
 
@@ -94,7 +100,7 @@ This file is the single source of truth. If it doesn't say something, it isn't d
 
 [INFERRED Q15] The distance is counted in steps from a hex to one it touches, so two nuggets that touched would be 1 apart. It is measured from each nugget to the nearest other one, and the average of those is what lies between 2 and 4.
 
-[SOURCE chat, 2026-12-25, Q26] The seven rock types, from the top down: sand, clay, ice, limestone, slate, granite, basalt. Sand, clay, granite and basalt are Andrei's. Limestone and slate, and their place in the order, were chosen by Claude at his request ("Please improvise") and are his to change.
+[SOURCE chat, 2026-12-25, Q26] The seven rock types, from the top down: sand, clay, ice, limestone, slate, granite, basalt. Sand, clay, granite and basalt are Andrei's. Limestone and slate, and their place in the order, were chosen by Claude at his request ("Please improvise") and are his to change. [INFERRED Q64] While every rock is equally likely at every depth, their order means nothing in the game.
 
 [SOURCE chat, 2026-12-25, Q29] Ice takes the place of sandstone, which Andrei named in Q15 and is no longer a rock type.
 
@@ -292,6 +298,7 @@ Every number lives in the config, never inline in the code. Names in `code` are 
 | Turns a game should last, all players together | about 25 with 2 players, up to about 40 with 6 | Q49 |
 | Columns that sit half a hex lower | every other one; which makes no difference while `board_width` is even | Q17, Q41 |
 | `n_rock_types` | 7: sand, clay, ice, limestone, slate, granite, basalt | ¶1, Q13, Q26, Q29 |
+| How likely each rock is on the board | equal at every depth, to try | Q64, in place of Q15's change with depth |
 | `n_tools_max` | 5 | ¶2, Q13 |
 | `starting_money` | 50 | ¶4, Q28 |
 | `market_size` | 5 | ¶5, Q13 |

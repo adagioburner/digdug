@@ -19,6 +19,7 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     top_rocks: 3,
     // "Goes down to granite and basalt."
     bottom_rocks: 2,
+    equal_within: 0.05,
     mostly_share: 0.5,
     typical_share: 0.5,
     report_boards: 200,

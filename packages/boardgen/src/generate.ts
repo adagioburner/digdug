@@ -79,7 +79,8 @@ function makeBoard(grid: Grid, config: Config, rng: Rng): Board {
   const gold = new Set(scatter(grid, deepEnough, nugget_spacing, rng.fork('nuggets')));
   const rocks = hexes.filter((hex) => !gold.has(hex));
   const clusters = growClusters(grid, rocks, game, cluster_spacing, rng.fork('clusters'));
-  const chosen = chooseRocks(grid, clusters, game.rock_types, layer_spread, rng.fork('rocks'));
+  const layers = game.rocks_by_depth ? layer_spread : null;
+  const chosen = chooseRocks(grid, clusters, game.rock_types, layers, rng.fork('rocks'));
 
   const cells = hexes.map((hex): Cell => {
     const cluster = clusters.of[hex];

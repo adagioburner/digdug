@@ -4,14 +4,19 @@ import { depthShare, type Grid, type HexId, neighbours, type Rng } from '@digdug
 import type { Clusters } from './clusters.ts';
 
 /**
- * A rock for each cluster (GDD §2, Q15, Q26).
+ * A rock for each cluster (GDD §2, Q15, Q26, Q64).
  *
- * Each rock has a home depth, spread evenly down the board in the order of
- * `rocks`, and a cluster draws its rock by a bell curve on how far each home
- * is from its own middle. `layerSpread` is the curve's width: the smaller, the
- * clearer the layers. A cluster never takes the rock of a cluster it touches,
- * so clusters do not merge into wider ones; if every rock is taken around it,
- * it draws from all of them, and the hard rules judge the board (generate.ts).
+ * With `layerSpread` null there are no layers: every rock is equally likely for
+ * every cluster, wherever it lies (Q64).
+ *
+ * Otherwise each rock has a home depth, spread evenly down the board in the
+ * order of `rocks`, and a cluster draws its rock by a bell curve on how far each
+ * home is from its own middle (Q15). `layerSpread` is the curve's width: the
+ * smaller, the clearer the layers.
+ *
+ * Either way a cluster never takes the rock of a cluster it touches, so
+ * clusters do not merge into wider ones; if every rock is taken around it, it
+ * draws from all of them, and the hard rules judge the board (generate.ts).
  *
  * Clusters choose from the top down. Chosen in random order, a cluster near
  * the top that came late could find every rock of the top taken around it, and
@@ -21,7 +26,7 @@ export function chooseRocks(
   grid: Grid,
   clusters: Clusters,
   rocks: readonly RockType[],
-  layerSpread: number,
+  layerSpread: number | null,
   rng: Rng,
 ): RockType[] {
   const homes = rocks.map((_, i) => (i + 0.5) / rocks.length);
@@ -36,6 +41,10 @@ export function chooseRocks(
     const around = new Set([...(touching[cluster] as Set<number>)].map((other) => chosen[other]));
     const free = rocks.filter((rock) => !around.has(rock));
     const choices = free.length > 0 ? free : rocks;
+    if (layerSpread === null) {
+      chosen[cluster] = rng.pick(choices);
+      continue;
+    }
     const offset = (rock: RockType): number =>
       (middles[cluster] as number) - (homes[rocks.indexOf(rock)] as number);
     const weights = choices.map((rock) => Math.exp(-(offset(rock) ** 2) / (2 * layerSpread ** 2)));

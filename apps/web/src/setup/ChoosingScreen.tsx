@@ -1,3 +1,5 @@
+import { DEFAULT_CONFIG } from '@digdug/config';
+
 import { Excavator } from '../art/excavators.tsx';
 import { BoardView } from '../board/BoardView.tsx';
 import { BoardKey, Swatch } from '../board/Swatch.tsx';
@@ -43,7 +45,7 @@ export function ChoosingScreen({ start, onBack }: Props) {
       <section className="board">
         <BoardView board={board} />
       </section>
-      <BoardKey />
+      <BoardKey byDepth={DEFAULT_CONFIG.game.rocks_by_depth} />
     </main>
   );
 }
