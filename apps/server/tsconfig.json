@@ -1,0 +1,11 @@
+{
+  // The server runs on Cloudflare's runtime, so it gets that runtime's types
+  // and neither the browser's nor Node's. Its tests are in tsconfig.tests.json
+  // at the root.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["./src/**/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}
