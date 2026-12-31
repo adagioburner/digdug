@@ -13,8 +13,8 @@ export interface Site {
   readonly stop: () => Promise<void>;
 }
 
-/** Starts the Worker with its Durable Objects and nothing stored. */
-export async function startSite(): Promise<Site> {
+/** Starts the Worker with its Durable Objects and nothing stored, on any free port or on the one named. */
+export async function startSite(port = 0): Promise<Site> {
   // The Worker serves the built pages. Where they have not been built, one page stands in for them.
   if (!existsSync(resolve(pages, 'index.html'))) {
     mkdirSync(pages, { recursive: true });
@@ -22,7 +22,7 @@ export async function startSite(): Promise<Site> {
   }
   const worker = await unstable_startWorker({
     config: resolve(here, '../wrangler.jsonc'),
-    dev: { server: { port: 0 }, inspector: false, persist: false, remote: false, logLevel: 'error' },
+    dev: { server: { port }, inspector: false, persist: false, remote: false, logLevel: 'error' },
   });
   return { url: await worker.url, stop: () => worker.dispose() };
 }

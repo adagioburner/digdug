@@ -19,6 +19,7 @@
     "computer": "node tools/harness/src/cli.ts computer",
     "computer:batch": "node tools/harness/src/cli.ts computers",
     "dev": "pnpm --filter @digdug/web dev",
+    "site": "pnpm build && node apps/server/test/serve.ts",
     "build": "pnpm --filter @digdug/web build"
   },
   "devDependencies": {

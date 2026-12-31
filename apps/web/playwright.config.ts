@@ -4,7 +4,7 @@ const PORT = 4174;
 
 /**
  * The scripted game (docs/STACK.md): the pages as they are built, in a browser
- * with no window, at the size of a phone. `pnpm run test:e2e` builds them first.
+ * with no window, at the size of a phone, served by the site's own Worker. `pnpm run test:e2e` builds them first.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -22,8 +22,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: `pnpm exec vite preview --port ${PORT} --strictPort`,
-    port: PORT,
+    // The whole site, accounts and games included, with nothing stored yet.
+    command: `node ../server/test/serve.ts ${PORT}`,
+    url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: false,
   },
 });

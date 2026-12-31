@@ -52,6 +52,26 @@ export function asksForBoardPage(search: string): boolean {
   return new URLSearchParams(search).get('page') === BOARD_PAGE;
 }
 
+/** A page of the online part of the site: the game list, one game, or New game on this device for someone who came from there. */
+export type OnlineRoute = { readonly at: 'games' } | { readonly at: 'game'; readonly id: string } | { readonly at: 'device' };
+
+const ONLINE_PAGE = 'online';
+
+/** What an address asks for of the online part, or null if it asks for something else (Q64). */
+export function onlineRouteFrom(search: string): OnlineRoute | null {
+  const asked = new URLSearchParams(search);
+  if (asked.get('page') !== ONLINE_PAGE) return null;
+  const id = asked.get('game') ?? '';
+  // What cannot be a game's id leads to the list.
+  if (/^[a-z0-9]+$/.test(id)) return { at: 'game', id };
+  return { at: asked.has('device') ? 'device' : 'games' };
+}
+
+export function addressOfRoute(route: OnlineRoute): string {
+  const more = route.at === 'game' ? [['game', route.id]] : route.at === 'device' ? [['device', '1']] : [];
+  return `?${new URLSearchParams([['page', ONLINE_PAGE], ...more])}`;
+}
+
 /**
  * The address that shows these settings. It names every one, so a link keeps
  * showing the same board when what the page starts with changes.

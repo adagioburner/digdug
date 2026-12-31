@@ -1,5 +1,6 @@
-import { computerDice, startChoosingTools, versionOf } from '@digdug/ai';
+import { type BeforeTheGame, computerDice, startChoosingTools, versionOf } from '@digdug/ai';
 import { type Config, DEFAULT_CONFIG, type RockType } from '@digdug/config';
+import type { Seed } from '@digdug/core';
 
 import type { PageClock } from '../game/clock.ts';
 import { thinkInSlices } from '../game/computer.ts';
@@ -21,24 +22,35 @@ export function seatChoosing({ tools }: UnfinishedStart): number {
 }
 
 /**
- * Has the computer on whom the game waits choose its tools, thinking as long as
- * for a move, and gives the start with them in it (GDD §11.7, Q33). It returns the way to stop.
+ * Has the computer on whom the game waits choose its tools, and gives the start
+ * with them in it (GDD §11.7, Q33). It returns the way to stop.
  */
-export function chooseNext(
-  start: UnfinishedStart,
-  clock: PageClock,
-  onChosen: (start: UnfinishedStart) => void,
-  { play, engineering }: Config = DEFAULT_CONFIG,
-): () => void {
+export function chooseNext(start: UnfinishedStart, clock: PageClock, onChosen: (start: UnfinishedStart) => void, config: Config = DEFAULT_CONFIG): () => void {
   const { rules, board, tools, seats, marketSeed } = start;
   const seat = seatChoosing(start);
-  const choosing = startChoosingTools({ rules, board, seat, chosen: tools }, versionOf(play), {
-    thinkingMs: (seats[seat]?.thinkingSeconds ?? 0) * 1000,
+  const thinkingSeconds = seats[seat]?.thinkingSeconds ?? 0;
+  return chooseTools({ rules, board, seat, chosen: tools, thinkingSeconds, diceSeed: marketSeed }, clock, config, (chosen) =>
+    onChosen({ ...start, tools: tools.map((each, other) => (other === seat ? chosen : each)) }),
+  );
+}
+
+interface Chooser extends BeforeTheGame {
+  readonly thinkingSeconds: number;
+  readonly diceSeed: Seed;
+}
+
+/** One computer choosing its tools, thinking as long as for a move. It returns the way to stop. */
+export function chooseTools(
+  { thinkingSeconds, diceSeed, ...before }: Chooser,
+  clock: PageClock,
+  { play, engineering }: Config,
+  onChosen: (tools: readonly RockType[]) => void,
+): () => void {
+  const choosing = startChoosingTools(before, versionOf(play), {
+    thinkingMs: thinkingSeconds * 1000,
     now: clock.now,
-    rng: computerDice(marketSeed, 'tools', seat),
+    rng: computerDice(diceSeed, 'tools', before.seat),
     exploration: play.search_exploration_constant,
   });
-  return thinkInSlices(choosing, clock, engineering.computer_page.slice_ms, () =>
-    onChosen({ ...start, tools: tools.map((each, other) => (other === seat ? choosing.tools() : each)) }),
-  );
+  return thinkInSlices(choosing, clock, engineering.computer_page.slice_ms, () => onChosen(choosing.tools()));
 }

@@ -2,7 +2,7 @@ import { gridOf } from '@digdug/boardgen';
 import { DEFAULT_CONFIG } from '@digdug/config';
 import { describe, expect, it } from 'vitest';
 
-import { addressOf, asksForBoardPage, configOf, OFFERED, type Settings, settingsFrom, START } from './settings.ts';
+import { addressOf, addressOfRoute, asksForBoardPage, configOf, OFFERED, type OnlineRoute, onlineRouteFrom, type Settings, settingsFrom, START } from './settings.ts';
 
 const OTHER: Settings = { seed: 'Ко мне & co', players: 5, nuggets: 3.5, layers: 0.16 };
 
@@ -31,6 +31,19 @@ describe('the settings in the address', () => {
 
   it('offers what each starts at', () => {
     for (const name of Object.keys(OFFERED) as (keyof typeof OFFERED)[]) expect(OFFERED[name]).toContain(START[name]);
+  });
+});
+
+describe('the addresses of the online pages (Q64)', () => {
+  it('come back as they were made', () => {
+    for (const route of [{ at: 'games' }, { at: 'device' }, { at: 'game', id: 'abc234' }] satisfies OnlineRoute[]) {
+      expect(onlineRouteFrom(addressOfRoute(route))).toEqual(route);
+    }
+  });
+
+  it('are not the one the site opens at, and lead to the list where no game can be', () => {
+    for (const search of ['', '?game=abc', '?page=board']) expect(onlineRouteFrom(search)).toBeNull();
+    expect(onlineRouteFrom('?page=online&game=../x')).toEqual({ at: 'games' });
   });
 });
 
