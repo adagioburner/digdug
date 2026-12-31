@@ -49,6 +49,7 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     password_hash_rounds: 100_000,
     game_id_characters: 10,
     reconnect_seconds: { first: 1, most: 20 },
+    typing_settles_ms: 700,
   },
   standin: {
     run_digs_max: 4,

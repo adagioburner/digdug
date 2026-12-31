@@ -211,6 +211,8 @@ export interface OnlineKnobs {
   readonly game_id_characters: number;
   /** Seconds before a page that lost the server tries again: after the first try, and at most. */
   readonly reconnect_seconds: { readonly first: number; readonly most: number };
+  /** Milliseconds without a keystroke after which what was typed is sent. */
+  readonly typing_settles_ms: number;
 }
 
 /**

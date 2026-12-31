@@ -10,7 +10,7 @@ import { anotherSeed, secureDraw } from '../random.ts';
 import { chooseNext, finished, type UnfinishedStart } from '../setup/choosing.ts';
 import { ChoosingScreen } from '../setup/ChoosingScreen.tsx';
 import { keepSeats, limitsOf, type LocalSetup, newLocalSetup, readSeats } from '../setup/local.ts';
-import { SetupScreen } from '../setup/SetupScreen.tsx';
+import { DeviceSetup } from '../setup/DeviceSetup.tsx';
 import { startOf } from '../setup/start.ts';
 
 const store = browserStore();
@@ -48,5 +48,5 @@ export function GamePage() {
 
   if (game !== null) return <PlayScreen source={game} onNewGame={newGame} />;
   if (starting !== null) return <ChoosingScreen start={starting} onBack={() => setStarting(null)} />;
-  return <SetupScreen setup={setup} onChange={setSetup} onStart={start} />;
+  return <DeviceSetup setup={setup} onChange={setSetup} onStart={start} />;
 }
