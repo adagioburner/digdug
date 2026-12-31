@@ -1,4 +1,4 @@
-import { computerDice, PROPOSED, startChoosingTools } from '@digdug/ai';
+import { computerDice, startChoosingTools, versionOf } from '@digdug/ai';
 import { type Config, DEFAULT_CONFIG, type RockType } from '@digdug/config';
 
 import type { PageClock } from '../game/clock.ts';
@@ -32,7 +32,7 @@ export function chooseNext(
 ): () => void {
   const { rules, board, tools, seats, marketSeed } = start;
   const seat = seatChoosing(start);
-  const choosing = startChoosingTools({ rules, board, seat, chosen: tools }, PROPOSED, {
+  const choosing = startChoosingTools({ rules, board, seat, chosen: tools }, versionOf(play), {
     thinkingMs: (seats[seat]?.thinkingSeconds ?? 0) * 1000,
     now: clock.now,
     rng: computerDice(marketSeed, 'tools', seat),

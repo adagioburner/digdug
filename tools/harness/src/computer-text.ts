@@ -1,4 +1,4 @@
-import { type Place, PROPOSED } from '@digdug/ai';
+import { type Place, versionOf } from '@digdug/ai';
 import type { Config } from '@digdug/config';
 import type { Seed } from '@digdug/core';
 
@@ -15,7 +15,7 @@ import { playGame, type SeatPlayer } from './play-game.ts';
 export function computerGameToText(seed: Seed, players: number, time: ThinkingTime, config: Config): string {
   const roots = new Map<number, Place>();
   const tally: Tally = { imagined: [], onTurn: (turn, root) => roots.set(turn, root) };
-  const seat: SeatPlayer = computer(PROPOSED, time, seed, config, tally);
+  const seat: SeatPlayer = computer(versionOf(config.play), time, seed, config, tally);
   const game = playGame(seed, new Array<SeatPlayer>(players).fill(seat), config);
   const { board } = game.setup;
   const notes = new Map(Array.from(roots, ([turn, root]) => [turn, `weighs ${root.next.map((place) => weighed(place, (hex) => placeOf(board, hex))).join(', ')}`]));

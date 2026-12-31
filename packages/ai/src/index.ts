@@ -5,4 +5,4 @@
 export { lookedAtMost, type Place, type SearchOptions } from './search.ts';
 export { type BeforeTheGame, type ChoosingTools, startChoosingTools } from './tools.ts';
 export { computerDice, startThinking, type Thinking } from './turn.ts';
-export { type Numbers, PROPOSED, type Version } from './versions.ts';
+export { type Numbers, type Version, versionOf } from './versions.ts';

@@ -6,7 +6,8 @@ import type { HotseatGame } from './hotseat.ts';
 import { keepAsItGoes, resume } from './kept.ts';
 import { clockByHand, gameFrom, gameOnBoard, memoryStore, withComputers } from './testing.ts';
 
-const { slice_ms, step_seconds } = DEFAULT_CONFIG.engineering.computer_page;
+const { slice_ms } = DEFAULT_CONFIG.engineering.computer_page;
+const { computer_step_seconds } = DEFAULT_CONFIG.play;
 
 /** Two nuggets, each under one sand and one clay. */
 const BOARD = `
@@ -60,8 +61,8 @@ describe('playComputers', () => {
     expect(played(game)).toEqual(['endTurn', 'dig', 'dig', 'endTurn']);
     expect(game.view().state.players[1]?.money).toBe(55);
     for (const [i, moment] of at.slice(1).entries()) {
-      expect(moment - (at[i] ?? 0)).toBeGreaterThanOrEqual(step_seconds * 1000);
-      expect(moment - (at[i] ?? 0)).toBeLessThan(step_seconds * 1000 + 50);
+      expect(moment - (at[i] ?? 0)).toBeGreaterThanOrEqual(computer_step_seconds * 1000);
+      expect(moment - (at[i] ?? 0)).toBeLessThan(computer_step_seconds * 1000 + 50);
     }
     expect(game.localSeats).toContain(game.view().state.onTurn);
   });

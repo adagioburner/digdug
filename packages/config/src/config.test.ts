@@ -115,10 +115,9 @@ describe('the numbers the code adds', () => {
     expect(game_page.zoom_of_wheel).toBeLessThan(0.01);
   });
 
-  it('lets the page draw between two slices of thought, and its reader see one step before the next', () => {
+  it('lets the page draw between two slices of thought', () => {
     expect(computer_page.slice_ms).toBeGreaterThan(0);
     expect(computer_page.slice_ms).toBeLessThan(1000 / 60);
-    expect(computer_page.step_seconds).toBeGreaterThanOrEqual(0);
   });
 
   it("compares the game's own depths with each other (Q48)", () => {

@@ -1,4 +1,4 @@
-import { computerDice, PROPOSED, startThinking } from '@digdug/ai';
+import { computerDice, startThinking, versionOf } from '@digdug/ai';
 import { type Config, DEFAULT_CONFIG } from '@digdug/config';
 import { type Action, canStartOver } from '@digdug/core';
 
@@ -36,7 +36,8 @@ export function thinkInSlices({ step }: Thinker, clock: PageClock, sliceMs: numb
  * turn in the kept game. The turn is started over and thought out again.
  */
 export function playComputers(game: HotseatGame, clock: PageClock, { play, engineering }: Config = DEFAULT_CONFIG): () => void {
-  const { slice_ms, step_seconds } = engineering.computer_page;
+  const { slice_ms } = engineering.computer_page;
+  const version = versionOf(play);
   let stopped = false;
   let busy = false;
   let stopThinking = (): void => {};
@@ -47,7 +48,7 @@ export function playComputers(game: HotseatGame, clock: PageClock, { play, engin
     if (busy || seconds === undefined || state.result !== null) return;
     busy = true;
     if (canStartOver(state)) game.startOver();
-    const thinking = startThinking(game.view().state, PROPOSED, {
+    const thinking = startThinking(game.view().state, version, {
       thinkingMs: seconds * 1000,
       now: clock.now,
       rng: computerDice(game.start.marketSeed, 'turn', state.turn.number),
@@ -60,7 +61,7 @@ export function playComputers(game: HotseatGame, clock: PageClock, { play, engin
     if (stopped) return;
     if (action !== undefined) game.act(action);
     if (rest.length > 0) {
-      clock.afterSeconds(step_seconds, () => playOut(rest));
+      clock.afterSeconds(play.computer_step_seconds, () => playOut(rest));
       return;
     }
     busy = false;

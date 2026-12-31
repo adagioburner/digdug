@@ -40,7 +40,7 @@ Each comes from the project's rules.
 |---|---|
 | `game` | The first table of GDD §9: the game itself |
 | `play` | The second table of GDD §9: who plays and how |
-| `engineering` | Numbers the code needs for itself, in eight groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `game_page`, the longest name and seed, and how long a notice stays; `computer_page`, how long a computer thinks between two drawings of the page and how fast its turn plays out; `standin`, how far a stand-in player looks; `game_report` and `computer_report`, how many games a batch plays and on which depths |
+| `engineering` | Numbers the code needs for itself, in eight groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `game_page`, the longest name and seed, and how long a notice stays; `computer_page`, how long a computer thinks between two drawings of the page; `standin`, how far a stand-in player looks; `game_report` and `computer_report`, how many games a batch plays and on which depths |
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
@@ -122,7 +122,7 @@ Without `--players` it is 2. `--height=` tries another depth than the game's.
 
 ## `ai`: the computer player
 
-It is a Monte Carlo tree search (GDD §11.7): it plays many games in its head, looks longest at what does best in them, and plays what it looked at most. How it does so is the proposal for [Q33](./OPEN_QUESTIONS.md#q33), in [`plans/PHASE_4.md`](./plans/PHASE_4.md) §3 with what was measured for it. Every imagined game is played by `applyAction`, so the computer cannot plan what the rules refuse.
+It is a Monte Carlo tree search (GDD §11.7): it plays many games in its head, looks longest at what does best in them, and plays what it looked at most. How it does so is Andrei's answer to [Q33](./OPEN_QUESTIONS.md#q33), and [`plans/PHASE_4.md`](./plans/PHASE_4.md) §3 has what was measured for it. Every imagined game is played by `applyAction`, so the computer cannot plan what the rules refuse.
 
 | File | What it is |
 |---|---|
@@ -142,7 +142,7 @@ It is a Monte Carlo tree search (GDD §11.7): it plays many games in its head, l
 
 ## `harness`: stand-in players
 
-To write out a whole game, and to count how long games last, somebody has to play them. The stand-ins (`standin.ts`) do, by a fixed rule. They are measuring tools: neither people nor the computer player, and nothing in them answers Q33.
+To write out a whole game, and to count how long games last, somebody has to play them. The stand-ins (`standin.ts`) do, by a fixed rule. They are measuring tools: neither people nor the computer player, and nothing in them is part of the answer to Q33.
 
 Every stand-in starts with tools for the two rocks there are most of in the top quarter of the board. On its turn it does the first of these that it can, and asks again after each action:
 

@@ -1,4 +1,4 @@
-import { PROPOSED } from '@digdug/ai';
+import { versionOf } from '@digdug/ai';
 import { DEFAULT_CONFIG } from '@digdug/config';
 import { applyAction, createGame, whyIllegal } from '@digdug/core';
 import { describe, expect, it } from 'vitest';
@@ -19,7 +19,7 @@ function batchOf(change: Partial<Batch>): Batch {
 describe('games between computers', () => {
   it.each([2, 3, 4, 5, 6])('end, with %i players, and every action in them is legal', { timeout: TIMEOUT }, (players) => {
     const tally: Tally = { imagined: [] };
-    const seat = computer(PROPOSED, time, 'ends', DEFAULT_CONFIG, tally);
+    const seat = computer(versionOf(DEFAULT_CONFIG.play), time, 'ends', DEFAULT_CONFIG, tally);
     const { setup, steps, end } = playGame('ends', new Array(players).fill(seat), DEFAULT_CONFIG);
     let state = createGame(setup);
     for (const { action, draws } of steps) {

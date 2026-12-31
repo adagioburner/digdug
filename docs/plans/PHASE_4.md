@@ -2,7 +2,9 @@
 
 Written on 2026-12-29 by Fable 5.2 at extra-high effort, before any code, as the project's rules ask. The coding follows it on Opus 5.6 at extra-high effort. What actually lands is written back into [`IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md) under phase 4, and where the two differ, that file is the true one.
 
-This plan decides no rule and no number of the game, and nothing about how the computer plays that is Andrei's to decide. Those points are the proposal for [Q33](../OPEN_QUESTIONS.md#q33), §3, and one question on the screen, §4. Both were put to him on 2026-12-29, each part with a recommendation. The plan is written to the recommendations so that work can start, and says for each what changes if he rules otherwise. Nothing of the proposal is in the GDD until he has ruled.
+This plan decides no rule and no number of the game, and nothing about how the computer plays that is Andrei's to decide. Those points are the proposal for [Q33](../OPEN_QUESTIONS.md#q33), §3, and one question on the screen, §4. Both were put to him on 2026-12-29, each part with a recommendation. The plan is written to the recommendations so that work can start, and says for each what changes if he rules otherwise. Nothing of the proposal was to be in the GDD until he had ruled.
+
+**He ruled on 2026-12-31,** with the computers on the preview site: "the computer players are strong enough for now, let us finish that pr and keep moving forward. We can work on improving them later". Everything is as proposed, in GDD §11.7 and §9. Below, the plan stands as it was written, with "proposed" and "recommended" where it now says "decided".
 
 ---
 
@@ -229,7 +231,7 @@ Nothing changes. If the build finds something `ai` has to ask that `core` works 
 - `play`, once Andrei has ruled, one row each in GDD §9's second table: `computer_nuggets_weighed` (10), `computer_run_digs_max` (4), `computer_imagined_choices` (3), `computer_rounds_ahead` (4), and whatever Q63 and §3d bring. `computer_thinking_seconds` and `search_exploration_constant` are there already.
 - `engineering`: `computer_page.slice_ms` (12), and for the harness `computer_report`: the boards in a batch, and the games imagined for a turn when no thinking time is given.
 
-Until he rules, the four numbers are not in `play`. A branch that needs them before then reads them from the proposal in one place in `ai`, marked as not ruled on, and that place is gone before the pull request can merge.
+Q63 brought `computer_step_seconds` (0.5). Until he ruled, the four numbers were not in `play` but in one place in `ai`, marked as not ruled on. That place is gone.
 
 ### 7.3 `packages/ai/src`
 
@@ -242,7 +244,7 @@ Until he rules, the four numbers are not in `play`. A branch that needs them bef
 | `search.ts` | The tree and UCT. `startThinking(state, options)` returns `{ step(sliceMs), done(), turn(), imagined() }`. Nothing in it names a nugget or a coin. |
 | `turn.ts` | From the finished tree, the turn to play: the branches looked at most from the root down, as actions, until the turn ends. Where the tree runs out before the turn does, it goes on by §3b's rule without the dice (the cheapest nugget that pays, and then the end of the turn). The last action is always the end of the turn, unless the game ends first. |
 | `tools.ts` | §3d: `startChoosingTools(board, seat, chosen, options)`, stepped in slices like a move. Each pair is one branch, picked by the same UCT, and the pair looked at most is taken. An imagined game starts from a first market drawn with the computer's own dice. |
-| `versions.ts` | Decision 9: `PROPOSED`, the parts and numbers of §3. |
+| `versions.ts` | Decision 9: `versionOf(play)`, the parts of §3 with their numbers from the config. |
 | `index.ts` | What the page and the harness use: `startThinking`, `startChoosingTools`, the versions. |
 
 `ai` depends on `core` and `config` and nothing else.

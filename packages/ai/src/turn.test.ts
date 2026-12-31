@@ -5,14 +5,15 @@ import { describe, expect, it } from 'vitest';
 
 import { at, digAt, END_TURN, gameOn, play, RULES } from '../../core/src/testing.ts';
 import { startThinking, type Thinking } from './turn.ts';
-import { PROPOSED } from './versions.ts';
+import { versionOf } from './versions.ts';
 
 const exploration = DEFAULT_CONFIG.play.search_exploration_constant;
+const version = versionOf(DEFAULT_CONFIG.play);
 
 /** Thinks until it has imagined so many games: its clock is the count of them. */
 function thinkOver(state: GameState, games: number, seed = 'computer'): Thinking {
   let thinking: Thinking | null = null;
-  thinking = startThinking(state, PROPOSED, {
+  thinking = startThinking(state, version, {
     thinkingMs: games,
     now: () => thinking?.imagined() ?? 0,
     rng: createRng(seed),

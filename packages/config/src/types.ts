@@ -77,6 +77,16 @@ export interface PlayConfig {
   readonly resigned_seat_thinking_seconds: number;
   /** The exploration constant of the computer player's search. */
   readonly search_exploration_constant: number;
+  /** Nuggets the computer weighs at a point of its turn, the cheapest to collect (Q33). */
+  readonly computer_nuggets_weighed: number;
+  /** The most digs in a run to a nugget the computer thinks of (Q33). */
+  readonly computer_run_digs_max: number;
+  /** Nuggets a player in a game the computer imagines picks among, the cheapest that pay (Q33). */
+  readonly computer_imagined_choices: number;
+  /** Rounds the computer imagines ahead before it cuts a game short (Q33). */
+  readonly computer_rounds_ahead: number;
+  /** Seconds between two steps of a computer's turn as it plays out (Q63). */
+  readonly computer_step_seconds: number;
   /** Days an online game lasts: the choices, and the one to start with. */
   readonly online_game_days: { readonly choices: readonly number[]; readonly start: number };
   /** How far the game master can extend an online game, and in what steps. */
@@ -178,12 +188,10 @@ export interface GamePage {
   readonly zoom_of_wheel: number;
 }
 
-/** The computer players of a page. How long each thinks is `play.computer_thinking_seconds`. */
+/** The computer players of a page. How long each thinks and how fast its turn plays out are in `play`. */
 export interface ComputerPage {
   /** Milliseconds a computer thinks at a time, between two drawings of the page. */
   readonly slice_ms: number;
-  /** Seconds between two steps of its turn as it plays out. */
-  readonly step_seconds: number;
 }
 
 /**

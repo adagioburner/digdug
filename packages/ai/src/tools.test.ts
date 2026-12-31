@@ -5,13 +5,14 @@ import { describe, expect, it } from 'vitest';
 
 import { RULES } from '../../core/src/testing.ts';
 import { type BeforeTheGame, type ChoosingTools, startChoosingTools } from './tools.ts';
-import { PROPOSED } from './versions.ts';
+import { versionOf } from './versions.ts';
 
 const exploration = DEFAULT_CONFIG.play.search_exploration_constant;
+const version = versionOf(DEFAULT_CONFIG.play);
 
 function chooseOver(before: BeforeTheGame, games: number, seed = 'computer'): ChoosingTools {
   let choosing: ChoosingTools | null = null;
-  choosing = startChoosingTools(before, PROPOSED, {
+  choosing = startChoosingTools(before, version, {
     thinkingMs: games,
     now: () => choosing?.imagined() ?? 0,
     rng: createRng(seed),

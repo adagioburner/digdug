@@ -1,5 +1,5 @@
-import { computerDice, type Place, PROPOSED, type SearchOptions, startChoosingTools, startThinking, type Version } from '@digdug/ai';
-import type { Config } from '@digdug/config';
+import { computerDice, type Place, type SearchOptions, startChoosingTools, startThinking, type Version, versionOf } from '@digdug/ai';
+import { type Config, DEFAULT_CONFIG } from '@digdug/config';
 import type { Seed } from '@digdug/core';
 
 import { type SeatPlayer, standIn } from './play-game.ts';
@@ -59,21 +59,23 @@ function thinkFor<T extends Thinker>(time: ThinkingTime, start: (clock: Pick<Sea
  * is or with other numbers, such as `nuggetsWeighed=5,roundsAhead=6`.
  */
 export function playerNamed(name: string, time: ThinkingTime, seed: Seed, config: Config, tally: Tally): SeatPlayer {
-  return name === 'standins' ? standIn(config) : computer(versionNamed(name), time, seed, config, tally);
+  return name === 'standins' ? standIn(config) : computer(versionNamed(name, config), time, seed, config, tally);
 }
 
-function versionNamed(name: string): Version {
-  if (name === 'computer') return PROPOSED;
+function versionNamed(name: string, { play }: Config): Version {
+  const version = versionOf(play);
+  if (name === 'computer') return version;
   if (!isPlayer(name)) throw new RangeError(`there is no player “${name}”`);
   const changes = name.split(',').map((change) => change.split('=')).map(([number, value]) => [number, Number(value)]);
-  return { ...PROPOSED, numbers: { ...PROPOSED.numbers, ...Object.fromEntries(changes) } };
+  return { ...version, numbers: { ...version.numbers, ...Object.fromEntries(changes) } };
 }
 
 /** Whether a name stands for a player. */
 export function isPlayer(name: string): boolean {
+  const { numbers } = versionOf(DEFAULT_CONFIG.play);
   if (name === 'standins' || name === 'computer') return true;
   return name.split(',').every((change) => {
     const [, number = ''] = /^(\w+)=[1-9]\d*$/.exec(change) ?? [];
-    return Object.hasOwn(PROPOSED.numbers, number);
+    return Object.hasOwn(numbers, number);
   });
 }

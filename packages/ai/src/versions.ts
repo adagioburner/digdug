@@ -1,3 +1,4 @@
+import type { PlayConfig } from '@digdug/config';
 import type { Action, GameState, Rng, Seat } from '@digdug/core';
 
 import { imagine, type ImagineNumbers } from './imagine.ts';
@@ -24,16 +25,17 @@ export interface Version {
   readonly score: (state: GameState, seat: Seat) => number;
 }
 
-/**
- * The computer as it was proposed to Andrei on 2026-12-29 (docs/plans/PHASE_4.md §3).
- *
- * NOT RULED ON: he has yet to answer Q33. Once he has, these numbers move to
- * GDD §9 and the config, where every number of the design belongs, and this
- * comment goes. Nothing with it in goes live.
- */
-export const PROPOSED: Version = {
-  numbers: { nuggetsWeighed: 10, runDigsMax: 4, imaginedChoices: 3, roundsAhead: 4 },
-  weigh,
-  imagine,
-  score,
-};
+/** The computer of the game, as Andrei ruled on Q33, with its numbers from GDD §9. */
+export function versionOf(play: PlayConfig): Version {
+  return {
+    numbers: {
+      nuggetsWeighed: play.computer_nuggets_weighed,
+      runDigsMax: play.computer_run_digs_max,
+      imaginedChoices: play.computer_imagined_choices,
+      roundsAhead: play.computer_rounds_ahead,
+    },
+    weigh,
+    imagine,
+    score,
+  };
+}
