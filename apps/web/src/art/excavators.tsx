@@ -1,15 +1,7 @@
+import { type PictureId, PICTURES } from '@digdug/config';
 import type { ReactNode } from 'react';
 
-/**
- * The pictures a player chooses from (GDD §11.2, Q30): one excavator in eight
- * colours. First drafts by Claude, for Andrei to judge on the site (Q43).
- *
- * The colours stay apart for the common kinds of colour blindness, and each has
- * a marking of its own as well, so that no two pictures differ by colour alone.
- */
-export const PICTURES = ['orange', 'blue', 'green', 'yellow', 'red', 'sky', 'pink', 'grey'] as const;
-
-export type PictureId = (typeof PICTURES)[number];
+export { type PictureId, PICTURES };
 
 interface Livery {
   readonly colour: string;
@@ -19,6 +11,13 @@ interface Livery {
   readonly mark: ReactNode;
 }
 
+/**
+ * The pictures a player chooses from (GDD §11.2, Q30): one excavator in eight
+ * colours. First drafts by Claude, for Andrei to judge on the site (Q43).
+ *
+ * The colours stay apart for the common kinds of colour blindness, and each has
+ * a marking of its own as well, so that no two pictures differ by colour alone.
+ */
 export const LIVERIES: Readonly<Record<PictureId, Livery>> = {
   orange: { colour: '#f08c1a', marking: 'a star', mark: <path d="M0 -5L1.5 -1.7L5 -1.4L2.3 0.9L3.2 4.4L0 2.5L-3.2 4.4L-2.3 0.9L-5 -1.4L-1.5 -1.7Z" /> },
   blue: { colour: '#2f6fc4', marking: 'a ring', mark: <path d="M0 -4.6a4.6 4.6 0 1 0 0.01 0ZM0 -2.1a2.1 2.1 0 1 1 -0.01 0Z" fillRule="evenodd" /> },

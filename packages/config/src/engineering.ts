@@ -12,6 +12,7 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
     cluster_spacing: 2.5,
     layer_spread: 0.1,
     max_attempts: 100,
+    version: 1,
   },
   board_checks: {
     depth_band_share: 0.25,
@@ -40,6 +41,14 @@ export const ENGINEERING_CONFIG: EngineeringConfig = {
   computer_page: {
     // A frame of a screen that draws 60 a second is under 17 ms, and drawing it takes some of them.
     slice_ms: 12,
+  },
+  online: {
+    game_name_max_characters: 40,
+    password_max_characters: 200,
+    // The most Cloudflare's runtime does.
+    password_hash_rounds: 100_000,
+    game_id_characters: 10,
+    reconnect_seconds: { first: 1, most: 20 },
   },
   standin: {
     run_digs_max: 4,

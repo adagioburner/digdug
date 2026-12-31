@@ -124,6 +124,11 @@ export interface BoardgenKnobs {
   readonly layer_spread: number;
   /** Boards thrown away before giving up. */
   readonly max_attempts: number;
+  /**
+   * Raised whenever a seed would give another board with the same numbers. Online
+   * a page makes the board, and the server refuses one from another version (GDD §11.8).
+   */
+  readonly version: number;
 }
 
 /** How the report turns Andrei's words about the board into checks (GDD §2). */
@@ -194,6 +199,20 @@ export interface ComputerPage {
   readonly slice_ms: number;
 }
 
+/** Setting up and storing games online. Andrei's numbers for it are in `play`. */
+export interface OnlineKnobs {
+  /** Characters in the longest name of a game. */
+  readonly game_name_max_characters: number;
+  /** Characters in the longest password, so that a request cannot have the server hash megabytes. */
+  readonly password_max_characters: number;
+  /** Rounds of hashing a new password gets. A stored one names its own number. */
+  readonly password_hash_rounds: number;
+  /** Characters in a game's id, which is part of its address. */
+  readonly game_id_characters: number;
+  /** Seconds before a page that lost the server tries again: after the first try, and at most. */
+  readonly reconnect_seconds: { readonly first: number; readonly most: number };
+}
+
 /**
  * Numbers the code needs for itself and the GDD does not name, kept apart so
  * that what Andrei decided and what the code added cannot be confused.
@@ -204,6 +223,7 @@ export interface EngineeringConfig {
   readonly board_page: BoardPage;
   readonly game_page: GamePage;
   readonly computer_page: ComputerPage;
+  readonly online: OnlineKnobs;
   readonly standin: StandInKnobs;
   readonly game_report: GameReport;
   readonly computer_report: ComputerReport;

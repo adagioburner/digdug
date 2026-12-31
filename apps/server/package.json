@@ -3,7 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "dependencies": {
+    "@digdug/config": "workspace:*",
+    "@digdug/core": "workspace:*",
+    "@digdug/protocol": "workspace:*",
+    "@digdug/session": "workspace:*"
+  },
   "devDependencies": {
+    "@digdug/boardgen": "workspace:*",
     "@cloudflare/workers-types": "^5.20261217.1",
     "wrangler": "4.177.0"
   }
