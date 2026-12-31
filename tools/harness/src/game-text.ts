@@ -21,20 +21,31 @@ import type { PlayedGame } from './play-game.ts';
 /** What the stand-ins are called, by seat: names only so that a game can be read. */
 const NAMES = ['Ann', 'Ben', 'Cat', 'Dan', 'Eve', 'Fay'] as const;
 
+interface GameNotes {
+  /** Who played it. */
+  readonly players?: string;
+  /** Something to say before what happened in a turn, by its number. */
+  readonly notes?: ReadonlyMap<number, string>;
+}
+
 /**
  * A whole game in words, turn by turn, so that every rule and every coin can be
  * checked by reading. It is written from the events alone, as a turn log on the
  * screen will be; only the line that ends a turn is read off the game itself.
  */
-export function gameToText(game: PlayedGame, seed: Seed): string {
+export function gameToText(game: PlayedGame, seed: Seed, { players: who = 'stand-ins', notes = new Map<number, string>() }: GameNotes = {}): string {
   const { setup, steps, end } = game;
   const { board } = setup;
   const start = createGame(setup);
   const players = start.players.length;
   const gold = nuggets(board).length;
+  const heading = (turn: number, seat: Seat): string[] => {
+    const note = notes.get(turn);
+    return [...turnHeading(turn, seat, players), ...(note === undefined ? [] : [`  ${note}`])];
+  };
 
   const lines: string[] = [
-    `# The game for the seed "${seed}" and ${players} players, played by stand-ins.`,
+    `# The game for the seed "${seed}" and ${players} players, played by ${who}.`,
     `# ${howItEnded(end)} ${end.players.map(({ money }, seat) => `${name(seat)} ${money}`).join(', ')}: ${whoWon(end)}.`,
     '# c4 r3 is the third hex from the top of the fourth column. docs/ARCHITECTURE.md says how to read a board.',
     '',
@@ -43,13 +54,13 @@ export function gameToText(game: PlayedGame, seed: Seed): string {
     boardToText(board),
     ...start.players.map(({ money, tools }, seat) => `${name(seat)} starts with ${coins(money)} and tools for ${rocksOf(tools)}.`),
     `The market: ${marketOf(start)}.`,
-    ...turnHeading(1, 0, players),
+    ...heading(1, 0),
   ];
   for (const { events, state } of steps) {
     lines.push(...eventsToText(events, board));
     // Between two turns stands what everyone has by then.
     if (events.some(({ type }) => type === 'turnStarted')) {
-      lines.push(`  ${standing(state)} The market: ${marketOf(state)}.`, ...turnHeading(state.turn.number, state.onTurn, players));
+      lines.push(`  ${standing(state)} The market: ${marketOf(state)}.`, ...heading(state.turn.number, state.onTurn));
     }
   }
   lines.push(
@@ -68,7 +79,7 @@ export function gameToText(game: PlayedGame, seed: Seed): string {
 
 /** What happened in one step, a line for each thing a reader has to follow. */
 function eventsToText(events: readonly GameEvent[], board: Board): string[] {
-  const place = (hex: HexId): string => `c${colOf(board, hex) + 1} r${rowOf(board, hex) + 1}`;
+  const place = (hex: HexId): string => placeOf(board, hex);
   const lines: string[] = [];
   /** Adds to the line before: what belongs to one move reads as one sentence. */
   const goOn = (words: string): void => {
@@ -112,6 +123,11 @@ function eventsToText(events: readonly GameEvent[], board: Board): string[] {
     }
   }
   return lines;
+}
+
+/** A hex by its column and its row, as the text says them. */
+export function placeOf(board: Board, hex: HexId): string {
+  return `c${colOf(board, hex) + 1} r${rowOf(board, hex) + 1}`;
 }
 
 /** The lines that open a turn, and a round before its first. */

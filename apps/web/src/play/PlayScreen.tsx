@@ -1,5 +1,5 @@
 import { DEFAULT_CONFIG } from '@digdug/config';
-import { type Action, canStartOver, endingIsAPass, type GameState, passEndsTheGame, playerOnTurn, roundOf } from '@digdug/core';
+import { type Action, canStartOver, endingIsAPass, type GameState, type HexId, passEndsTheGame, playerOnTurn, roundOf } from '@digdug/core';
 import { type CSSProperties, useMemo, useState } from 'react';
 
 import { Excavator } from '../art/excavators.tsx';
@@ -13,6 +13,7 @@ import { nameOf } from '../game/words.ts';
 import { EndCard } from './EndCard.tsx';
 import { MarketRow, ToolsToGo } from './Rows.tsx';
 import { PlayerCards } from './PlayerCards.tsx';
+import { ThinkingBar } from './ThinkingBar.tsx';
 import { ToolsLeft } from './ToolsLeft.tsx';
 import { TurnLog } from './TurnLog.tsx';
 import { Zoomable } from './Zoomable.tsx';
@@ -34,25 +35,33 @@ interface Props {
  * it the buttons that end a turn and, next to the board, everyone's tools that are
  * left for it (Q61). Only the board goes on sideways. It shows what the source has and
  * sends back what the player on turn does. What may be done, what it costs and
- * what came of it are all the rules engine's word (game/view.ts).
+ * what came of it are all the rules engine's word (game/view.ts). While a computer
+ * is on turn there is nothing to tap but the Menu (GDD §11.7).
  */
 export function PlayScreen({ source, onNewGame }: Props) {
   const view = useGame(source);
   const { state, steps } = view;
   const { seats } = source;
   const over = state.result !== null;
+  const ours = source.localSeats.has(state.onTurn);
   /** The market spot tapped, while the player still has to say which of their tools goes for it. */
   const [buying, setBuying] = useState<number | null>(null);
   const [open, setOpen] = useState<Open | null>(over ? 'end' : null);
+  // Whoever ends the game, the result comes up with its last move, over whatever is open.
+  const [wasOver, setWasOver] = useState(over);
+  if (over && !wasOver) {
+    setWasOver(true);
+    setOpen('end');
+  }
   // What was played before the page was opened is not shown again.
-  const [openedOn] = useState(steps.at(-1));
+  const [playedBefore] = useState(steps);
 
-  const digs = useMemo(() => digsNow(state), [state]);
+  const digs = useMemo(() => (ours ? digsNow(state) : new Map<HexId, number>()), [state, ours]);
 
   const play = (action: Action): void => {
     source.act(action);
     setBuying(null);
-    setOpen(source.view().state.result === null ? null : 'end');
+    setOpen(null);
   };
   /** Buys the tool, or first asks which one goes. Tapping it again lets go of it. */
   const tapOffer = ({ spot, purchases }: Offer): void => {
@@ -60,8 +69,10 @@ export function PlayScreen({ source, onNewGame }: Props) {
     if (atOnce !== undefined) play(atOnce);
     else setBuying(buying === spot ? null : spot);
   };
-  const last = steps.at(-1);
-  const collected = last === openedOn ? [] : (last?.events ?? []).flatMap((event) => (event.type === 'nuggetCollected' ? [event] : []));
+  // All of them, not the last alone: a computer takes its next step before the coins of this one have risen.
+  const collected = steps.flatMap((step, number) =>
+    step === playedBefore[number] ? [] : step.events.flatMap((event) => (event.type === 'nuggetCollected' ? [{ ...event, number }] : [])),
+  );
 
   const turnBar = over ? (
     <div className="turn-bar">
@@ -73,7 +84,7 @@ export function PlayScreen({ source, onNewGame }: Props) {
         Result
       </button>
     </div>
-  ) : (
+  ) : ours ? (
     <TurnBar
       state={state}
       seats={seats}
@@ -83,6 +94,8 @@ export function PlayScreen({ source, onNewGame }: Props) {
       }}
       onEndTurn={() => (endingIsAPass(state) ? setOpen('pass') : play({ type: 'endTurn' }))}
     />
+  ) : (
+    <OthersTurn state={state} seats={seats} />
   );
   const toolsLeft = !over && <ToolsLeft state={state} seats={seats} />;
 
@@ -100,7 +113,7 @@ export function PlayScreen({ source, onNewGame }: Props) {
 
         <section>
           <h2>Market</h2>
-          <MarketRow offers={offers(state)} chosen={buying} onTap={tapOffer} />
+          <MarketRow offers={offers(state)} chosen={buying} onTap={ours ? tapOffer : null} />
           {buying !== null && (
             <ToolsToGo tools={playerOnTurn(state).tools} onChoose={(discard) => play({ type: 'buy', spot: buying, discard })} />
           )}
@@ -110,10 +123,10 @@ export function PlayScreen({ source, onNewGame }: Props) {
         {toolsLeft}
         <Zoomable screens={drawingSize(state.board).width / drawingSize({ ...state.board, width: hexes_across }).width}>
           <BoardView board={state.board} empty={state.empty} digs={digs} onTap={(hex) => digs.has(hex) && play({ type: 'dig', hex })}>
-            {collected.map(({ hex, coins }) => {
+            {collected.map(({ number, hex, coins }) => {
               const { x, y } = middleOf(state.board, hex);
               return (
-                <text key={`${steps.length}-${hex}`} className="gain" x={x} y={y}>
+                <text key={`${number}-${hex}`} className="gain" x={x} y={y}>
                   +{coins}
                 </text>
               );
@@ -164,6 +177,21 @@ function Notice({ seat }: { readonly seat: SeatInfo | undefined }) {
       <Excavator picture={seat.picture} width={56} />
       {seat.name}’s turn
     </p>
+  );
+}
+
+/**
+ * The turn of a seat that nobody at this page plays: a computer's thoughts, until it
+ * has done something, and then its turn playing out.
+ */
+function OthersTurn({ state, seats }: { readonly state: GameState; readonly seats: readonly SeatInfo[] }) {
+  const name = nameOf(seats, state.onTurn);
+  const seconds = seats[state.onTurn]?.thinkingSeconds;
+  if (seconds !== undefined && !canStartOver(state)) return <ThinkingBar key={state.turn.number} words={`${name} is thinking…`} seconds={seconds} />;
+  return (
+    <div className="turn-bar">
+      <p>{name}’s turn</p>
+    </div>
   );
 }
 

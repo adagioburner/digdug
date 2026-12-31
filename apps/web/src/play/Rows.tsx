@@ -8,7 +8,8 @@ interface MarketRowProps {
   readonly offers: readonly (Offer | null)[];
   /** The spot tapped, while a tool has to go before it is bought. */
   readonly chosen: number | null;
-  readonly onTap: (offer: Offer) => void;
+  /** Null while nobody at this page is on turn: then the market is only looked at. */
+  readonly onTap: ((offer: Offer) => void) | null;
 }
 
 /** The tools for sale (GDD §6). The spot of one bought this turn is empty until the next turn (Q51). */
@@ -26,8 +27,9 @@ export function MarketRow({ offers, chosen, onTap }: MarketRowProps) {
             type="button"
             aria-pressed={spot === chosen}
             aria-label={`${offer.rock} tool, ${coins(offer.price)}`}
-            disabled={offer.purchases.length === 0}
-            onClick={() => onTap(offer)}
+            className={offer.purchases.length === 0 ? 'cannot-buy' : undefined}
+            disabled={onTap === null || offer.purchases.length === 0}
+            onClick={() => onTap?.(offer)}
           >
             <Swatch cell={offer.rock} />
             <span className="rock">{offer.rock}</span>

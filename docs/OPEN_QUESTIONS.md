@@ -4,13 +4,12 @@ Every point [`GDD.md`](../GDD.md) leaves open, as a question to Andrei. Nothing 
 
 When a question is answered, its heading is struck through and gains the answer and its date, Andrei's words are quoted under it, and the GDD changes to match. Numbers are never reused.
 
-**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28, with Q61 changed on 2026-12-29; Q62 on 2026-12-29, with Q11 changed by it. **Withdrawn:** Q41, Q42.
+**Answered:** Q1 to Q32 and Q34 to Q40 on 2026-12-25, with Q13 completed and Q27 changed on 2026-12-26; Q43 and Q45 to Q59 on 2026-12-26, with Q51 and Q55 changed on 2026-12-27; Q60 and Q61 on 2026-12-28, with Q61 changed on 2026-12-29; Q62 on 2026-12-29, with Q11 changed by it; Q33 and Q63 on 2026-12-31. **Withdrawn:** Q41, Q42.
 
-**Outstanding: 2.** Q33, how the computer chooses its move, and Q44, from the answer to Q31. When each is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
+**Outstanding: 1.** Q44, from the answer to Q31. When it is needed, by the phases of [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md):
 
 | Needed before | Questions |
 |---|---|
-| Computer players (phase 4) | [Q33](#q33), as a proposal brought to Andrei then |
 | Online play (phase 6) | [Q44](#q44) |
 
 **A rule added without a question.** Andrei, 2026-12-25 at 17:58 UTC: *"There's one more important rule: on one turn, one can only dig in one place, that is, cleared hexes should form a connected set (including those where nuggets were)"*. It is in GDD §4.
@@ -398,7 +397,7 @@ GDD §2, from Q26. Andrei, 2026-12-25 at 18:06 UTC: *"maybe if we use ice instea
 
 Q30 to Q34 are decisions of AdventureGame's that touch who plays and how and cannot be carried over unchanged (GDD §11.9). None has been adapted. Q35 and Q36 are two things the same setup left undecided here. "Recommended" marks the option Claude would have built if asked to choose; it was not a decision.
 
-All are answered but [Q33](#q33). Q36 was answered at 19:27 UTC. Andrei, 2026-12-25 at 19:56 UTC, answered the rest in one message, quoted here in full and cited below as "the answers of 19:56":
+All are answered. Q36 was answered at 19:27 UTC, and [Q33](#q33) on 2026-12-31. Andrei, 2026-12-25 at 19:56 UTC, answered the rest in one message, quoted here in full and cited below as "the answers of 19:56":
 
 > 18. I liked playing digdug and digger when I was small, so I wanted this game to remind of them, at least in the name. Please suggest a name that would sound in the same vein
 > 19 A
@@ -440,7 +439,7 @@ GDD §11.4. In AdventureGame a player online may draw their next move while the 
 **Answered:** A ("32 A"), in the answers of 19:56.
 
 <a id="q33"></a>
-### Q33. How does the computer player choose its move?
+### Q33. ~~How does the computer player choose its move?~~ **Answered 2026-12-31: as proposed, for now**
 
 GDD §11.7. Carried over: it is MCTS with the standard defaults, thinking for a set number of seconds. Not carried over, because in AdventureGame each is built on that game's map:
 
@@ -448,9 +447,22 @@ GDD §11.7. Carried over: it is MCTS with the standard defaults, thinking for a 
 - how the games it imagines are played out (there: each player heads for a random one of their closest sites);
 - how an imagined game is scored (there: by the lead in gold).
 
-Nothing to answer now. A proposal for all three comes at the start of the computer player phase (phase 4), for Andrei to rule on, as happened in AdventureGame.
+As first asked, there was nothing to answer: a proposal for all three was to come at the start of the computer player phase (phase 4), for Andrei to rule on, as happened in AdventureGame.
 
 Added 2026-12-25, from Q35: starting tools are set on the setup screen. The same proposal asks whether a computer seat's starting tool is chosen by the computer or by whoever sets up the game. Since 2026-12-26 that is two starting tools for each seat ([Q13](#q13)).
+
+**The proposal, put to Andrei on 2026-12-29.** He wrote "phase 4 can start now" at 09:13 UTC. What follows is what Claude proposed to build, in four parts, each his to change. [`plans/PHASE_4.md`](./plans/PHASE_4.md) §3 has the reasons, what else could be chosen, and the table of everything that was measured: some forty matches between candidate designs on a prototype that is not in the repository. Every number in it (10, 4, 3, 4) was part of the proposal.
+
+- **a. What it weighs on its turn.** At every point of its turn: collecting one of the 10 nuggets that are cheapest to collect from there, each by its cheapest run of at most 4 digs (its own tools first, then other players' at the fee, buying from the market what the run still lacks); or ending the turn. When no nugget pays for itself, also one dig with a tool of its own, the one that brings it nearest to a nugget. It never buys a tool it will not dig with that turn.
+- **b. How the games it imagines are played.** Every player in them plays by one rule. A player who has more money than anyone else and whose pass would end the game passes. Otherwise the player collects nuggets while one pays for itself, each time one of the 3 cheapest, picked at random. With none that pays, the player with more money than anyone else ends the turn, and any other player who has collected nothing yet this turn takes the cheapest nugget in reach, even at a loss. The market's new tools are drawn from the computer's own dice, so it does not know what the real market will bring. A game is imagined 4 rounds ahead, not to its end.
+- **c. How an imagined game is scored.** One that ended within those rounds: 1 for a win, its share of 1 for a shared win (½ with two winners, ⅓ with three; as first put, ½ always; changed the same day, with no clear difference to how it plays), 0 for a loss. One that was cut short: AdventureGame's formula on the lead in money, `(lead / (|lead| + 1) + 1) / 2`, the lead being its money less the richest other player's.
+- **d. Who chooses a computer seat's starting tools.** The computer chooses its own, the way it chooses a move. When the game starts, the computer seats choose in turn order, after the people: each imagines games with every pair it could take, given the tools already chosen in the other seats, and takes the pair it looked at most. It thinks about it as long as about a move, under "<name> is choosing its tools…". The other ways: B, a plain rule with no thinking (the two rocks that by themselves open the way to the most nuggets), shown on its seat on the New game screen, with which every computer in a game takes the same pair; and C, whoever sets up the game chooses.
+
+What was measured, in short, with 2 players and a third of a second to think: the proposal beat the stand-ins in 98% of 80 games; between two of them, 77 games of 80 ended by the last nugget; and thinking four times as long made it no stronger.
+
+**Answered** at 08:45 UTC on 2026-12-31, with the computers built to the proposal and on the preview site since 2026-12-29: *"the computer players are strong enough for now, let us finish that pr and keep moving forward. We can work on improving them later"*. He did not go through the parts. It is read as all four as proposed, with the shared win counted as its share, and as the pace of [Q63](#q63) too, since that is what the pull request he asks to finish holds. It is in GDD §11.7, and its numbers in §9.
+
+"For now" and "later" leave the computer open to be improved. What was measured of games between computers, in [`plans/PHASE_4.md`](./plans/PHASE_4.md#3g-what-the-harness-measured), was put to him on 2026-12-29 and he has said nothing on it: they are shorter than the aim of [Q49](#q49), the last seats win less often, and a few in a hundred end by everyone passing. Nothing follows from it until he does.
 
 <a id="q34"></a>
 ### Q34. ~~Can every player see everyone's money and tools at all times?~~ **Answered 2026-12-25: yes**
@@ -471,7 +483,7 @@ GDD §3 and §11.2. ¶4 gives each player "one tool of their choice", free, of a
 - B: In turn order once the game starts, each player seeing the choices made before theirs. Gives later seats something for moving later.
 - C: All at once and in secret, shown together.
 
-**Answered:** A ("35 A"), in the answers of 19:56. It is in GDD §3 and §11.2. Who chooses for a computer seat is asked under [Q33](#q33).
+**Answered:** A ("35 A"), in the answers of 19:56. It is in GDD §3 and §11.2. Who chooses for a computer seat is answered under [Q33](#q33): the computer.
 
 Since 2026-12-26 a player starts with two tools ([Q13](#q13)). Both are read as set this way, which is marked `[INFERRED]` in GDD §3.
 
@@ -949,3 +961,23 @@ What follows from it:
 - A tool that comes onto the market is drawn from the rocks that no tool staying there is for, each equally likely, which is how [Q39](#q39) is read now. It is marked `[INFERRED]` in the GDD for Andrei to strike.
 - The rock of a tool that was just sold, or that just reached 0, may come back at once, as [Q24](#q24) has it.
 - A game that was begun before the change, and is kept in a browser, goes on with the market it had.
+
+---
+
+## M. The details of the computer's screens
+
+[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) §2: a phase that builds screens opens with a details page. This is phase 4's, put to Andrei on 2026-12-29 with the proposal for [Q33](#q33). GDD §11.7 already says most of what these screens show, in AdventureGame's words: Human and Computer on every seat, a thinking time from 1 to 60 seconds, a name and a picture chosen as a person's are, "<name> is thinking…" over a bar that fills, and the turn's buttons hidden. One thing it does not say.
+
+<a id="q63"></a>
+### Q63. ~~How fast does the computer's turn play out?~~ **Answered 2026-12-31: a step every half second, and the page does not scroll by itself**
+
+GDD §11.7: "Its move then plays out as a person's does." A person's dig happens at the tap ([Q51](#q51)). A computer's whole turn is known the moment it stops thinking, and a turn can be ten steps.
+
+- A: One step at a time, half a second apart: each purchase and each dig, with the same "+5" over a nugget as for a person, and then the end of the turn. The page does not scroll by itself to where the computer digs ([Q56](#q56): everything scrolls, and nothing moves under a finger). The turn log has every step, as for a person.
+- B: All at once, the moment it stops thinking.
+- C: As A, and the board scrolls to each dig.
+
+Recommended: A.
+
+**Answered:** A, as built on the preview site, in the words quoted under [Q33](#q33). It is in GDD §11.7, and the half second in §9.
+

@@ -64,7 +64,7 @@ describe('GDD_ROWS', () => {
 });
 
 describe('the numbers the code adds', () => {
-  const { boardgen, board_checks, board_page, game_page, standin, game_report } = ENGINEERING_CONFIG;
+  const { boardgen, board_checks, board_page, game_page, computer_page, standin, game_report, computer_report } = ENGINEERING_CONFIG;
 
   it('keeps every share between 0 and 1', () => {
     const shares = {
@@ -101,7 +101,8 @@ describe('the numbers the code adds', () => {
 
   it('counts games, digs and characters in whole numbers above 0', () => {
     const { name_max_characters, seed_max_characters, hexes_across } = game_page;
-    for (const count of [standin.run_digs_max, game_report.games, ...game_report.depths, name_max_characters, seed_max_characters, hexes_across]) {
+    const reports = [game_report.games, ...game_report.depths, computer_report.boards, computer_report.imagined];
+    for (const count of [standin.run_digs_max, ...reports, name_max_characters, seed_max_characters, hexes_across]) {
       expect(count).toBeGreaterThan(0);
       expect(Number.isInteger(count)).toBe(true);
     }
@@ -112,6 +113,11 @@ describe('the numbers the code adds', () => {
     expect(game_page.finger_rest_seconds).toBeGreaterThan(0);
     expect(game_page.zoom_of_wheel).toBeGreaterThan(0);
     expect(game_page.zoom_of_wheel).toBeLessThan(0.01);
+  });
+
+  it('lets the page draw between two slices of thought', () => {
+    expect(computer_page.slice_ms).toBeGreaterThan(0);
+    expect(computer_page.slice_ms).toBeLessThan(1000 / 60);
   });
 
   it("compares the game's own depths with each other (Q48)", () => {

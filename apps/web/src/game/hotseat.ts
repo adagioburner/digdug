@@ -34,9 +34,10 @@ export interface HotseatGame extends PlaySource {
 }
 
 /**
- * A game on this device (GDD §11.6): the engine runs in the page, every seat is
- * played here, and the market is drawn from the game's own seed. The same start
- * and the same actions always give the same game.
+ * A game on this device (GDD §11.6): the engine runs in the page, every person
+ * plays here, and the market is drawn from the game's own seed. The same start
+ * and the same actions always give the same game. What the computers do comes
+ * through `act` like everything else (computer.ts).
  */
 export function hotseatGame(start: HotseatStart): HotseatGame {
   const { seed, marketSeed, seats, rules, board, tools } = start;
@@ -71,7 +72,7 @@ export function hotseatGame(start: HotseatStart): HotseatGame {
     seed,
     marketSeed,
     seats,
-    localSeats: new Set(seats.keys()),
+    localSeats: new Set(seats.flatMap(({ thinkingSeconds }, seat) => (thinkingSeconds === undefined ? [seat] : []))),
     view: () => view,
     act,
     startOver,

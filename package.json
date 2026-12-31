@@ -16,6 +16,8 @@
     "board:batch": "node tools/harness/src/cli.ts batch",
     "game": "node tools/harness/src/cli.ts game",
     "game:batch": "node tools/harness/src/cli.ts games",
+    "computer": "node tools/harness/src/cli.ts computer",
+    "computer:batch": "node tools/harness/src/cli.ts computers",
     "dev": "pnpm --filter @digdug/web dev",
     "build": "pnpm --filter @digdug/web build"
   },

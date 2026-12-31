@@ -36,7 +36,11 @@ export interface GamesMeasure {
 }
 
 export function measureGames(players: number, config: Config, games: number): GamesMeasure {
-  const played = Array.from({ length: games }, (_, i) => summary(playStandInGame(gameSeed(i + 1), players, config)));
+  return measure(players, config, Array.from({ length: games }, (_, i) => summary(playStandInGame(gameSeed(i + 1), players, config))));
+}
+
+/** Counts over games that were played at one number of players. */
+export function measure(players: number, config: Config, played: readonly GameSummary[]): GamesMeasure {
   const passedOut = played.filter(({ reason }) => reason === 'everyone passed');
   return {
     players,
@@ -56,7 +60,9 @@ export function measureGames(players: number, config: Config, games: number): Ga
 }
 
 /** The numbers of one game, so that a batch does not hold every state of every game. */
-function summary({ setup, steps, end }: PlayedGame) {
+export type GameSummary = ReturnType<typeof summary>;
+
+export function summary({ setup, steps, end }: PlayedGame) {
   // The game as each turn began: at the start, and after every turn that ended without ending the game.
   const turnStarts = [createGame(setup), ...steps.filter(({ action }) => action.type === 'endTurn').map(({ state }) => state)];
   return {
@@ -73,7 +79,7 @@ function summary({ setup, steps, end }: PlayedGame) {
 }
 
 /** Every number of players the game takes. */
-function everyNumberOfPlayers({ game }: Config): number[] {
+export function everyNumberOfPlayers({ game }: Config): number[] {
   return Array.from({ length: game.players.max - game.players.min + 1 }, (_, i) => game.players.min + i);
 }
 
@@ -140,33 +146,33 @@ function explanation({ game: { turns, players } }: Config): string[] {
   ];
 }
 
-function seeds(games: number): string {
+export function seeds(games: number): string {
   return games === 1 ? `seed ${gameSeed(1)}` : `seeds ${gameSeed(1)} to ${gameSeed(games)}`;
 }
 
 /** Rows of text under their headings, each column as wide as it needs. */
-function table(headings: readonly string[], rows: readonly (readonly string[])[]): string {
+export function table(headings: readonly string[], rows: readonly (readonly string[])[]): string {
   const widths = headings.map((heading, i) => Math.max(heading.length, ...rows.map((row) => (row[i] as string).length)));
   return [headings, ...rows].map((row) => row.map((cell, i) => cell.padStart(widths[i] as number)).join('   ')).join('\n');
 }
 
 /** The value that a share of the sorted values lies below. */
-function percentile(sorted: readonly number[], share: number): number {
+export function percentile(sorted: readonly number[], share: number): number {
   return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))] as number;
 }
 
-function average(values: readonly number[]): number {
+export function average(values: readonly number[]): number {
   return values.length === 0 ? 0 : sum(values) / values.length;
 }
 
-function sum(values: readonly number[]): number {
+export function sum(values: readonly number[]): number {
   return values.reduce((total, value) => total + value, 0);
 }
 
-function percent(part: number, of: number): string {
+export function percent(part: number, of: number): string {
   return `${Math.round((100 * part) / of)}%`;
 }
 
-function count(things: number, what: string): string {
+export function count(things: number, what: string): string {
   return `${things} ${what}${things === 1 ? '' : 's'}`;
 }

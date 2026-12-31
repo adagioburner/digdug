@@ -20,7 +20,7 @@ tools/
 golden/       Committed reference outputs.
 ```
 
-After phase 3, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `web` has the game on one device and the board page, `server` its settings, and `harness` the commands that print boards and games, the stand-in players, and the tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
+After phase 4, `config` and `core` are complete for the game as it is decided, `boardgen` makes and measures boards, `ai` has the computer player, `web` has the game on one device, with people and computers, and the board page, `server` its settings, and `harness` the commands that print boards and games and play batches of them, the stand-in players, and the tests of the repository. The others are empty, and each says in its `src/index.ts` which phase fills it.
 
 ## The five rules
 
@@ -40,7 +40,7 @@ Each comes from the project's rules.
 |---|---|
 | `game` | The first table of GDD §9: the game itself |
 | `play` | The second table of GDD §9: who plays and how |
-| `engineering` | Numbers the code needs for itself, in six groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `game_page`, the longest name and seed, and how long a notice stays; `standin`, how far a stand-in player looks; `game_report`, how many games a batch plays and on which depths |
+| `engineering` | Numbers the code needs for itself, in eight groups: `boardgen`, the generator's knobs; `board_checks`, how the report reads Andrei's words; `board_page`, what the board page offers to try; `game_page`, the longest name and seed, and how long a notice stays; `computer_page`, how long a computer thinks between two drawings of the page; `standin`, how far a stand-in player looks; `game_report` and `computer_report`, how many games a batch plays and on which depths |
 
 Six names are Andrei's, letter for letter: `board_width`, `board_height`, `n_rock_types`, `n_tools_max`, `starting_money`, `market_size`. The other rows of §9 are numbers he gave without naming them, and the code's names for those follow the same style.
 
@@ -120,9 +120,29 @@ pnpm board:batch --players=4             # the report on 200 boards
 
 Without `--players` it is 2. `--height=` tries another depth than the game's.
 
+## `ai`: the computer player
+
+It is a Monte Carlo tree search (GDD §11.7): it plays many games in its head, looks longest at what does best in them, and plays what it looked at most. How it does so is Andrei's answer to [Q33](./OPEN_QUESTIONS.md#q33), and [`plans/PHASE_4.md`](./plans/PHASE_4.md) §3 has what was measured for it. Every imagined game is played by `applyAction`, so the computer cannot plan what the rules refuse.
+
+| File | What it is |
+|---|---|
+| `search.ts` | The search, which knows nothing of this game. It looks next at what UCT picks, for as long as the clock it is given says, a slice at a time. |
+| `ways.ts` | The cheapest way to each nugget in reach this turn: which hexes, whose tools, what to buy and what to get rid of. |
+| `weigh.ts` | Part a of Q33: what there is to choose from. The cheapest nuggets, a step towards one when none pays, or the end of the turn. |
+| `imagine.ts` | Part b: what everyone does in an imagined game. |
+| `score.ts` | Part c: what the end of an imagined game is worth. |
+| `versions.ts` | The three parts and their numbers under one name, so that one can be changed without the others and two versions can play each other. |
+| `turn.ts`, `tools.ts` | What a page or the harness calls: the computer thinking about its turn, and about its starting tools (part d). |
+
+**The tree holds only the computer's own decisions.** What the others do between them, and what comes onto the market, is drawn anew each time a decision is passed through, so a branch is worth what it brings on average.
+
+**It thinks once a turn.** Nothing in a turn is left to chance, since new tools come only as it ends, so the search gives the whole turn: from the top of the tree down, what it looked at most.
+
+**Its dice are its own.** They come from the seed of the game's market, in streams named for the turn or the seat, and say nothing about what the market will bring. So a turn thought out over the same number of imagined games is the same turn. A thinking time in seconds gives a different number of them on every machine, and each run.
+
 ## `harness`: stand-in players
 
-To write out a whole game, and to count how long games last, somebody has to play them. The stand-ins (`standin.ts`) do, by a fixed rule. They are measuring tools: neither people nor the computer player of phase 4, and nothing in them answers Q33.
+To write out a whole game, and to count how long games last, somebody has to play them. The stand-ins (`standin.ts`) do, by a fixed rule. They are measuring tools: neither people nor the computer player, and nothing in them is part of the answer to Q33.
 
 Every stand-in starts with tools for the two rocks there are most of in the top quarter of the board. On its turn it does the first of these that it can, and asks again after each action:
 
@@ -145,6 +165,19 @@ pnpm game:batch 100 --depths=30,60       # turns on boards of these depths, each
 
 `golden/games/` holds the game for the seed `digdug`, and the batch.
 
+## `harness`: games between computers
+
+`computer.ts` is a computer as a player of the harness, which chooses its own tools and thinks for some seconds a turn or for a number of imagined games. The seconds are what a person meets, and depend on the machine. The number gives the same games everywhere, so the tests use it. `computers-report.ts` plays a batch on every core there is and measures it as the stand-ins' games are measured.
+
+```sh
+pnpm computer kodami --players=2                                     # one game, with what the computer weighed on each turn
+pnpm computer:batch 200 --players=4 --seconds=0.3                    # 200 games between computers
+pnpm computer:batch 40 --who=roundsAhead=6 --against=computer        # one version against another, every board from every seating
+pnpm computer:batch 40 --against=standins                            # or against the stand-ins
+```
+
+Nothing of these is in `golden/`: a change to the search changes every game, and none of them is wrong.
+
 ## `web`: the game on one device
 
 **Two pages** (`App.tsx`). The address opens the game: the one this browser has kept, or New game when there is none. `?page=board` opens the board page.
@@ -154,20 +187,24 @@ pnpm game:batch 100 --depths=30,60       # turns on boards of these depths, each
 | File | What it is |
 |---|---|
 | `source.ts` | `PlaySource`, what the play screen plays: the game so far, a way to play an action, a way to start the turn over, and a way to hear of changes. From phase 6 a game on the server is another one, and the screen stays the same. |
-| `hotseat.ts` | The source on one device: the engine in the page, every seat played here, and the market drawn from the game's own seed (Q59). |
+| `hotseat.ts` | The source on one device: the engine in the page, every person's seat played here, and the market drawn from the game's own seed (Q59). |
+| `computer.ts` | The computers of a game on one device. Whenever one is on turn it thinks, and then plays its turn out through the source as a person would, a step at a time (Q63). |
+| `clock.ts` | The page's time, passed to whatever thinks or waits, so that a test moves it by hand. |
 | `view.ts` | What the screen shows of a game, all of it asked of `core`. A test holds that what it offers is exactly `legalActions`, over whole random games. No component decides what may be done. |
 | `kept.ts` | The game as the browser keeps it: its start, with its own rules and board, and every action since. It is played again on opening the page. |
 | `journal.ts`, `words.ts` | The turn log, and everything else a page of the game says. |
 
-**`setup/`** is New game: `local.ts` has the seats and what may be done with them, `start.ts` makes a game of them, and `SetupScreen.tsx` shows them. **`play/`** is the play screen and its parts. Nothing on it stays in place while the page scrolls (Q56). A tap digs or buys at once, since the turn can be started over (Q51), and `BoardView` outlines the hexes it is given by what each costs (Q55). `ToolsLeft`, right above the board and right below it, has everyone's tools that are left for the turn (Q61). It is as tall at the end of a turn as at its start, so that the board stays where it is while someone digs. A test holds that the outlines and the band say the same.
+**`setup/`** is New game: `local.ts` has the seats and what may be done with them, `start.ts` makes a start of them, and `SetupScreen.tsx` shows them. Between Start and the first turn the computers choose their tools one after another (`choosing.ts`, `ChoosingScreen.tsx`), and only then is there a game to keep. **`play/`** is the play screen and its parts. Nothing on it stays in place while the page scrolls (Q56). A tap digs or buys at once, since the turn can be started over (Q51), and `BoardView` outlines the hexes it is given by what each costs (Q55). `ToolsLeft`, right above the board and right below it, has everyone's tools that are left for the turn (Q61). It is as tall at the end of a turn as at its start, so that the board stays where it is while someone digs. A test holds that the outlines and the band say the same.
 
 **The board scrolls and zooms** (Q60, `Zoomable.tsx`). The whole play screen is one element that scrolls both ways, so one finger can take the board in any direction with the browser's own scrolling, and everything but the board is held in place sideways by CSS alone. Two fingers are the page's own work, since a browser's zoom would take the buttons with it: while they move, the board is only stretched, and when they let go it is drawn at its new size and scrolled so that what was between the fingers still is. The arithmetic is in `zoom.ts`, apart from the page. How far it zooms is in the config, under `game_page`.
 
 Which fingers count is in `hand.ts`. A browser's list of touches may hold a finger that is long gone or only rests on the edge of the phone, and such a finger, taken for the second of two, makes every drag a zoom and swallows every tap. That is most likely what Andrei met on 2026-12-28, on a phone, until the page was loaded again. So only fingers that came down or moved in the last half second can begin a zoom, and a touch is kept from being a tap only after a zoom really happened. The browser's own zoom is off on the play screen, except on a page that came to it zoomed, which would otherwise have no way back.
 
+**The computers think on the page itself,** in slices of a few milliseconds, and the page is drawn between two slices, so it scrolls and zooms as ever while one thinks. The bar over the board is filled by CSS alone. The play screen asks the source which seats are played at this page (`localSeats`). While another seat is on turn it outlines nothing, takes no taps but on the Menu, and says that a computer is thinking until the turn has something done in it. If the page is closed in the middle of a computer's turn, that turn is started over and thought out again.
+
 **Randomness is passed in here too** (`random.ts`): whatever draws takes a `Draw`, and only the pages hand it the browser's secure source. The scan of `packages/` does not cover the pages.
 
-**The scripted game** (`e2e/game.spec.ts`) plays a whole game by taps on the built pages, in a browser with no window. It chooses what to tap by what the page says and nothing else, and at the end compares the page with the engine playing the kept game again. [`STACK.md`](./STACK.md#the-tests) says how it runs.
+**The scripted games** (`e2e/`) are played by taps on the built pages, in a browser with no window. What to tap is chosen by what the page says and nothing else (`hands.ts`). In `game.spec.ts` two people play, and at the end the page is compared with the engine playing the kept game again. In `computers.spec.ts` a person plays a computer, and two computers play each other with nobody touching the page. [`STACK.md`](./STACK.md#the-tests) says how it runs.
 
 ## `web`: the board page
 

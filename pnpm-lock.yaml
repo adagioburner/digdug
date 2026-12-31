@@ -26,6 +26,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@digdug/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@digdug/boardgen':
         specifier: workspace:*
         version: link:../../packages/boardgen
@@ -55,7 +58,18 @@ importers:
         specifier: ^8.4.6
         version: 8.4.6(@types/node@22.20.8)(esbuild@0.28.2)
 
-  packages/ai: {}
+  packages/ai:
+    dependencies:
+      '@digdug/config':
+        specifier: workspace:*
+        version: link:../config
+      '@digdug/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@digdug/boardgen':
+        specifier: workspace:*
+        version: link:../boardgen
 
   packages/boardgen:
     dependencies:
@@ -80,6 +94,9 @@ importers:
 
   tools/harness:
     dependencies:
+      '@digdug/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@digdug/boardgen':
         specifier: workspace:*
         version: link:../../packages/boardgen

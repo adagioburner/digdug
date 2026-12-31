@@ -6,15 +6,20 @@ import { FORBIDDEN, memoryStore } from '../game/testing.ts';
 import {
   keepSeats,
   limitsOf,
+  type LocalSeat,
   type LocalSetup,
   nameInSetup,
   newLocalSetup,
   readSeats,
   startingOrder,
   stillChoosing,
+  thinkingSeconds,
+  withComputer,
   withCount,
   withName,
+  withoutThinkingTime,
   withPicture,
+  withThinking,
   withTool,
 } from './local.ts';
 
@@ -23,11 +28,12 @@ const setupFor = (count: number): LocalSetup => withCount(newLocalSetup(LIMITS, 
 const pictures = ({ seats }: LocalSetup) => seats.map(({ picture }) => picture);
 
 describe('a new setup', () => {
-  it('has the fewest seats, each with a picture of its own and no tool chosen', () => {
+  it('has the fewest seats, each a person with a picture of their own and no tool chosen', () => {
     const setup = setupFor(2);
+    const person = { name: '', tools: [null, null], computer: false, thinking: '10' };
     expect(setup.seats).toEqual([
-      { id: 1, name: '', picture: PICTURES[0], tools: [null, null] },
-      { id: 2, name: '', picture: PICTURES[1], tools: [null, null] },
+      { ...person, id: 1, picture: PICTURES[0] },
+      { ...person, id: 2, picture: PICTURES[1] },
     ]);
     expect(setup.shuffleSeats).toBe(false);
   });
@@ -64,6 +70,33 @@ describe('withPicture', () => {
   });
 });
 
+describe('a computer seat (GDD §11.7)', () => {
+  const setup = withTool(withPicture(withName(setupFor(3), 2, 'Ben'), 2, 'grey'), 2, 0, 'ice');
+
+  it('is the same seat when it is switched to a computer and back, its thinking time included', () => {
+    const computer = withThinking(withComputer(setup, 2, true), 2, '25');
+    expect(computer.seats[1]).toEqual({ ...setup.seats[1], computer: true, thinking: '25' });
+    const person = withComputer(computer, 2, false);
+    expect(person.seats[1]).toEqual({ ...setup.seats[1], thinking: '25' });
+    expect(withComputer(person, 2, true)).toEqual(computer);
+  });
+
+  it('is not waited for while people choose their tools', () => {
+    expect(stillChoosing(withComputer(setup, 2, true)).map(({ id }) => id)).toEqual([1, 3]);
+  });
+
+  it('thinks for a whole number of seconds from 1 to 60, and holds the game back with anything else', () => {
+    const typed = (thinking: string) => withThinking(withComputer(setup, 2, true), 2, thinking);
+    const seconds = (thinking: string) => thinkingSeconds(typed(thinking).seats[1] as LocalSeat, LIMITS);
+    expect(['1', '10', '60'].map(seconds)).toEqual([1, 10, 60]);
+    for (const wrong of ['', '0', '61', '2.5', '-3', '1e1', ' ']) {
+      expect(seconds(wrong), wrong).toBeNull();
+      expect(withoutThinkingTime(typed(wrong), LIMITS).map(({ id }) => id)).toEqual([2]);
+      expect(withoutThinkingTime(withComputer(typed(wrong), 2, false), LIMITS)).toEqual([]);
+    }
+  });
+});
+
 describe('the names', () => {
   it('are "Player 1" and so on until they are typed, blanks included', () => {
     const setup = withName(withName(setupFor(3), 1, ' Ann '), 3, '  ');
@@ -91,15 +124,25 @@ describe('startingOrder', () => {
 });
 
 describe('the seats of the last game', () => {
-  it('come back with their names, pictures and the switch, and with no tool chosen', () => {
+  it('come back with their names, pictures, computers and the switch, and with no tool chosen', () => {
     const store = memoryStore();
     let setup = withPicture(withName({ ...setupFor(4), shuffleSeats: true }, 2, 'Ben'), 2, 'grey');
-    setup = withTool(setup, 2, 1, 'slate');
+    setup = withThinking(withComputer(withTool(setup, 2, 1, 'slate'), 3, true), 3, '4');
     keepSeats(store, setup);
     const next = newLocalSetup(LIMITS, 'other', readSeats(store));
     expect(next).toMatchObject({ seed: 'other', shuffleSeats: true });
     expect(next.seats).toEqual(setup.seats.map((seat) => ({ ...seat, tools: [null, null] })));
-    expect(stillChoosing(next)).toHaveLength(4);
+    expect(stillChoosing(next)).toHaveLength(3);
+  });
+
+  it('are people where they were kept before there were computers', () => {
+    const store = memoryStore();
+    store.setItem('digdug.seats.1', JSON.stringify({ shuffleSeats: false, seats: [{ name: 'Ann', picture: 'grey' }, { name: '', picture: PICTURES[0] }] }));
+    const next = newLocalSetup(LIMITS, 'digdug', readSeats(store));
+    expect(next.seats.map(({ name, computer, thinking }) => ({ name, computer, thinking }))).toEqual([
+      { name: 'Ann', computer: false, thinking: '10' },
+      { name: '', computer: false, thinking: '10' },
+    ]);
   });
 
   it('are a new setup where there are none, or the browser forbids it', () => {
